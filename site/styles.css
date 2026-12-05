@@ -614,7 +614,7 @@ body{font-size:16.5px;line-height:1.75;font-feature-settings:'ss06' 0}
 
 /* ---- v13: second review ---- */
 /* phone first screen: shorter portrait so the ministry starts in view */
-@media (max-width:859px){.hero-photo{aspect-ratio:5/4}.hero-photo img{object-position:50% 30%}.hero{gap:16px}.hero-name{margin-top:2px}}
+@media (max-width:859px){.hero-photo{aspect-ratio:5/4}.hero-photo img{object-position:50% 57%}.hero{gap:16px}.hero-name{margin-top:2px}}
 /* desktop: centered column for reading sections; wide sections keep the 1080 grid */
 @media (min-width:860px){.wrap.narrow{width:min(760px,100% - 2*var(--pad))}.wrap.narrow > *{max-width:none}.hero{min-height:0;padding-top:24px}}
 /* CCC: only the logo and motto sit on the photo, over the sky and trees */
@@ -646,7 +646,7 @@ body{font-size:16.5px;line-height:1.75;font-feature-settings:'ss06' 0}
 /* ---- footer: template guide for other staff ---- */
 .make{margin-top:28px;padding:22px 20px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
 .make-t{margin:0;font-size:18px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
-.make-l{margin:8px 0 0;font-size:15px;line-height:1.7;color:var(--soft)}
+.make-l{margin:6px 0 0;font-size:15px;line-height:1.7;color:var(--soft)}
 .make-p{margin:14px 0 0;padding:14px 16px;border-radius:12px;background:var(--bg);border:1px dashed var(--line);font:500 14px/1.7 inherit;font-family:inherit;color:var(--ink);white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;user-select:all}
 .make-a{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
 .make-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--me-fill);color:var(--on-me);font:700 15px/1 inherit;font-family:inherit;cursor:pointer}

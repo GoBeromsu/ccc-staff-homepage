@@ -290,10 +290,10 @@
     "copiedAcct": "계좌번호를 복사했어요",
     "letterPast": "지난 기도편지",
     "copiedPray": "기도제목을 복사했어요",
-    "makeTitle": "간사님도 이런 홈페이지를 만들 수 있어요",
-    "makeLead": "아래 문장을 복사해 Claude나 ChatGPT(Codex) 같은 AI 에이전트에게 붙여 넣으세요. AI가 하나씩 물어보며 간사님의 홈페이지로 바꾸고, 배포까지 도와드려요.",
-    "makePrompt": "CCC 간사 홈페이지 템플릿으로 내 홈페이지를 만들어 줘.\n{repo}\n이 저장소의 AGENTS.md 온보딩 순서대로 나에게 하나씩 물어보고,\n내 이름·부서·사명·사역·연락처·기도편지로 바꿔서 내 GitHub와 Vercel에 배포까지 도와줘.",
-    "makeCopy": "AI에게 줄 문장 복사",
+    "makeTitle": "간사님도 만들어 보세요",
+    "makeLead": "이 문장을 AI에게 붙여 넣으면 함께 만들어 드려요.",
+    "makePrompt": "CCC 간사 홈페이지 템플릿으로 내 홈페이지를 만들어 줘.\n{repo}\nAGENTS.md 순서대로 물어보고 배포까지 도와줘.",
+    "makeCopy": "문장 복사",
     "copiedPrompt": "문장을 복사했어요",
     "makeMore": "자세한 안내"
   }
