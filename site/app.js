@@ -8,6 +8,8 @@
   const ext = 'target="_blank" rel="noopener"';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const tel = x => String(x).replace(/[^\d+]/g, '');
+  // Phone numbers inside original text become tappable without changing the words.
+  const telLinks = html => String(html).replace(/(^|>)([^<]*)/g, (m, g, txt) => g + txt.replace(/(0\d{1,2}-\d{3,4}-\d{4})/g, n => `<a class="tel" href="tel:${tel(n)}">${n}</a>`));
   const LINK_IC = { instagram: 'ig', youtube: 'yt' };
   const linkBtns = (links = [], cls = 'ibtn ring') => links.map(l => `<a class="${cls}" href="${esc(l.url)}" ${ext} aria-label="${esc(l.label || l.type)}">${ic(LINK_IC[l.type] || 'globe')}</a>`).join('');
   let C, LS = [], sheetOpen = false, lastFocus = null;
@@ -163,7 +165,7 @@
       <div class="prose reveal">${s.intro}</div>
       <div class="ways">
         <details class="way reveal" open><summary><span>${esc(s.regTitle)}</span>${ic('plus', 'i pm')}</summary>
-          <div class="prose">${s.regText}</div><a class="btn btn-me" href="tel:${tel(s.regPhone)}">${ic('phone')}${esc(s.regPhone)}</a></details>
+          <div class="prose">${telLinks(s.regText)}</div></details>
         <details class="way reveal"><summary><span>${esc(s.cmsTitle)}</span>${ic('plus', 'i pm')}</summary>
           <div class="prose cms">${s.cms}</div><a class="btn btn-me" href="${esc(s.online)}" ${ext}>${ic('out')}${esc(s.onlineText)}</a></details>
         <details class="way reveal"><summary><span>${esc(s.lumpTitle)}</span>${ic('plus', 'i pm')}</summary>

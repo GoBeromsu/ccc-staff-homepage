@@ -573,3 +573,6 @@ body{font-size:16.5px;line-height:1.75;font-feature-settings:'ss06' 0}
 .foot-gh{display:inline-flex;align-items:center;gap:6px}
 .foot-gh .i{width:17px;height:17px}
 @media (min-width:860px){.foot{padding-bottom:40px}}
+/* ---- v11 finish ---- */
+.pull{max-width:720px}
+.prose a.tel{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
