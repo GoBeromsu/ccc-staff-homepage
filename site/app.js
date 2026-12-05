@@ -117,7 +117,7 @@
       return `<li class="tl-item${i === 0 ? ' is-latest' : ''} reveal">
         <span class="tl-when" aria-hidden="true"><small>${y}</small><b>${m}월</b></span>
         <button type="button" class="tl-card" data-read="${x.id}" aria-haspopup="dialog" aria-label="${esc(x.date)} ${esc(x.title)}">
-          <span class="tl-cover">${x.pages[0] ? pic(x.pages[0], { ws: [240, 360], sizes: '(min-width:640px) 132px, 96px', w: 990, h: 1400 }) : `<span class="lcover-blank"></span>`}
+          <span class="tl-cover">${x.pages[0] ? pic(x.pages[0], { ws: [320, 480], sizes: '(min-width:640px) 132px, 96px', w: 990, h: 1400 }) : `<span class="lcover-blank"></span>`}
             ${x.pages.length ? `<span class="lcover-badge">${ic('pages')}${x.pages.length}</span>` : ''}</span>
           <span class="tl-body">
             <span class="tl-meta">${i === 0 ? `<span class="chip chip-new">${esc(C.ui.letterNew)}</span>` : ''}${x.label ? `<span class="tl-label">${esc(x.label)}</span>` : ''}</span>
