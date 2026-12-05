@@ -110,31 +110,31 @@
       <button type="button" class="ibtn ring" data-pshare="${id}" aria-label="기도제목 공유">${ic('share')}</button></div>`;
 
   const letter = () => {
+    if (!LS.length) return '';
     const L = LS[0];
-    if (!L) return '';
-    const past = LS.slice(1);
+    const item = (x, i) => {
+      const [y, m] = x.id.split('-').map(Number);
+      return `<li class="tl-item${i === 0 ? ' is-latest' : ''} reveal">
+        <span class="tl-when" aria-hidden="true"><small>${y}</small><b>${m}월</b></span>
+        <button type="button" class="tl-card" data-read="${x.id}" aria-haspopup="dialog" aria-label="${esc(x.date)} ${esc(x.title)}">
+          <span class="tl-cover">${x.pages[0] ? pic(x.pages[0], { ws: [240, 360], sizes: '(min-width:640px) 132px, 96px', w: 990, h: 1400 }) : `<span class="lcover-blank"></span>`}
+            ${x.pages.length ? `<span class="lcover-badge">${ic('pages')}${x.pages.length}</span>` : ''}</span>
+          <span class="tl-body">
+            <span class="tl-meta">${i === 0 ? `<span class="chip chip-new">${esc(C.ui.letterNew)}</span>` : ''}${x.label ? `<span class="tl-label">${esc(x.label)}</span>` : ''}</span>
+            <b class="tl-title">${esc(x.title)}</b>
+            ${x.figs.length ? `<span class="tl-figs">${x.figs.map(f => `<span><b>${esc(f.v)}</b> ${esc(f.l)}</span>`).join('')}</span>` : ''}
+          </span>
+          ${ic('chev', 'i tl-go')}
+        </button>
+      </li>`;
+    };
     return `
   <section class="sec sec-letter" id="letter" data-theme="me">
     <div class="wrap narrow">
       ${head('letter')}
       <p class="sec-lead reveal">${esc(C.letters.lead)}</p>
-      <article class="lcard reveal">
-        <button type="button" class="lcover" data-read="${L.id}" aria-label="${esc(L.title)} 편지지로 읽기">
-          ${L.pages[0] ? pic(L.pages[0], { ws: [320, 480, 720], sizes: '(min-width:640px) 220px, 90vw', w: 990, h: 1400 }) : `<span class="lcover-blank"><span>${esc(L.title)}</span></span>`}
-          ${L.pages.length ? `<span class="lcover-badge">${ic('pages')}${L.pages.length}</span>` : ''}
-        </button>
-        <div class="lbody">
-          <p class="lmeta"><span class="chip">${esc(L.date)}</span><span class="chip chip-new">${esc(C.ui.letterNew)}</span></p>
-          <h3 class="ltitle">${esc(L.title)}</h3>
-          ${L.figs.length ? `<ul class="figs" role="list">${L.figs.map(f => `<li><b>${esc(f.v)}</b><span>${esc(f.l)}</span></li>`).join('')}</ul>` : ''}
-          <div class="lactions">
-            ${L.pages.length ? `<button type="button" class="btn btn-me" data-read="${L.id}" data-view="paper">${ic('pages')}편지지로 읽기</button>` : ''}
-            <button type="button" class="btn btn-soft" data-read="${L.id}" data-view="text">${ic('text')}글로 읽기</button>
-          </div>
-        </div>
-      </article>
+      <ol class="letters" role="list">${LS.map(item).join('')}</ol>
       ${L.prayers.length ? `<div class="pray-block reveal"><div class="row-head tight"><h3 class="h3">${esc(L.prayTitle)}</h3>${prayerTools(L.id)}</div>${prayerList(L)}</div>` : ''}
-      ${past.length ? `<h3 class="h4">${esc(C.ui.letterPast)}</h3><ul class="past" role="list">${past.map(p => `<li><button type="button" data-read="${p.id}">${p.pages[0] ? pic(p.pages[0], { ws: [160] }) : '<span class="lcover-blank"></span>'}<span><small>${esc(p.date)}</small><b>${esc(p.title)}</b></span></button></li>`).join('')}</ul>` : ''}
     </div>
   </section>`;
   };
@@ -181,9 +181,12 @@
   </section>`; };
 
   const footer = () => `
-  <footer class="foot"><div class="wrap foot-in">
-    <div class="foot-id"><img src="/icon.svg" width="26" height="26" alt=""><b>${esc(C.site.name)}</b><span class="label">TEAM : VINE - BRANCH</span></div>
-    <div class="social"><a class="ibtn ring" href="${esc(C.site.instagram)}" ${ext} aria-label="인스타그램">${ic('ig')}</a><a class="ibtn ring" href="mailto:${esc(C.support.email)}" aria-label="${esc(C.ui.supMail)}">${ic('mail')}</a></div>
+  <footer class="foot"><div class="wrap">
+    <div class="foot-in">
+      <div class="foot-id"><img src="/icon.svg" width="26" height="26" alt=""><b>${esc(C.site.name)}</b><span class="label">TEAM : VINE - BRANCH</span></div>
+      <div class="social"><a class="ibtn ring" href="${esc(C.site.instagram)}" ${ext} aria-label="인스타그램">${ic('ig')}</a><a class="ibtn ring" href="mailto:${esc(C.support.email)}" aria-label="${esc(C.ui.supMail)}">${ic('mail')}</a></div>
+    </div>
+    <p class="credit"><span>제작 <a href="${esc(C.site.makerUrl)}" ${ext}>${esc(C.site.maker)}</a></span><a class="credit-gh" href="${esc(C.site.repo)}" ${ext}>${ic('gh', 'i sm')}템플릿으로 내 홈페이지 만들기</a></p>
   </div></footer>`;
 
   /* ---------- sheets ---------- */

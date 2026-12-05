@@ -80,6 +80,14 @@ rmSync(DIST, { recursive: true, force: true });
 copyDir(join(ROOT, 'site'), DIST);
 copyFileSync(join(ROOT, 'content', 'site.json'), join(DIST, 'content.json'));
 
+// Fill {{name}}, {{description}}, {{share}}, {{url}} in the page head and app manifest from content/site.json.
+const SITE = JSON.parse(readFileSync(join(ROOT, 'content', 'site.json'), 'utf8')).site;
+const attr = s => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
+for (const f of ['index.html', 'manifest.webmanifest']) {
+  const p = join(DIST, f);
+  writeFileSync(p, readFileSync(p, 'utf8').replace(/\{\{(\w+)\}\}/g, (_, k) => attr(k === 'description' ? SITE.desc : k === 'url' ? String(SITE.url || '').replace(/\/$/, '') : SITE[k])));
+}
+
 const lettersDir = join(ROOT, 'letters');
 const letters = [];
 for (const id of readdirSync(lettersDir).filter(d => /^\d{4}-\d{2}$/.test(d)).sort().reverse()) {

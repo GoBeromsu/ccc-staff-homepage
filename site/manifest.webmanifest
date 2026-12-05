@@ -1,7 +1,7 @@
 {
-  "name": "심주영",
-  "short_name": "심주영",
-  "description": "CCC 청소년사역팀 SHINE 심주영 간사의 부르심, 사역 소개, 기도편지와 후원 안내",
+  "name": "{{name}}",
+  "short_name": "{{name}}",
+  "description": "{{description}}",
   "lang": "ko",
   "start_url": "/",
   "scope": "/",
@@ -9,9 +9,26 @@
   "background_color": "#FAF9F4",
   "theme_color": "#F05848",
   "icons": [
-    {"src": "/icon-192.png", "sizes": "192x192", "type": "image/png"},
-    {"src": "/icon-512.png", "sizes": "512x512", "type": "image/png"},
-    {"src": "/icon-maskable.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"},
-    {"src": "/icon.svg", "sizes": "any", "type": "image/svg+xml"}
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-maskable.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
   ]
 }
