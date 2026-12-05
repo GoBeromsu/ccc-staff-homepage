@@ -4,7 +4,9 @@
 
 **한국CCC 간사님의 사역과 기도편지를 링크 하나로 전하는 홈페이지**
 
-[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FGoBeromsu%2Fshimjuyoung&project-name=ccc-staff-homepage&repository-name=ccc-staff-homepage)
+[![Use this template](https://img.shields.io/badge/Use%20this%20template-2E2622?style=for-the-badge&logo=github&logoColor=white)](https://github.com/GoBeromsu/ccc-staff-homepage/generate)
+&nbsp;
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FGoBeromsu%2Fccc-staff-homepage&project-name=ccc-staff-homepage&repository-name=ccc-staff-homepage)
 &nbsp;
 [예시 보기](https://shimjuyoung.vercel.app) · [에이전트 안내](AGENTS.md) · [디자인 기준](docs/DESIGN.md) · [사진 가이드](docs/MEDIA.md)
 
@@ -24,7 +26,7 @@ Claude, ChatGPT, Codex 같은 에이전트에게 아래 문장을 그대로 붙�
 
 ```text
 CCC 간사 홈페이지 템플릿으로 내 홈페이지를 만들어 줘.
-https://github.com/GoBeromsu/shimjuyoung
+https://github.com/GoBeromsu/ccc-staff-homepage
 이 저장소의 AGENTS.md 온보딩 순서대로 나에게 하나씩 물어보고,
 내 이름·부서·사명·사역·연락처·기도편지로 바꿔서 내 GitHub와 Vercel에 배포까지 도와줘.
 ```
@@ -35,9 +37,18 @@ https://github.com/GoBeromsu/shimjuyoung
 - 지금까지 보낸 기도편지 (이미지나 PDF)
 - 인스타그램 주소, 간사번호, CMS에 표시되는 이름
 
-### 방법 2. Vercel로 바로 배포하기
+### 방법 2. 템플릿으로 내 저장소 만들고 배포하기
 
-먼저 내 저장소와 사이트를 만들고, 내용은 나중에 바꾸는 방법입니다.
+이 저장소는 GitHub 템플릿입니다. 먼저 내 저장소와 사이트를 만들고, 내용은 나중에 바꾸는 방법입니다. 아래 두 길 중 하나를 고르세요.
+
+**2-1. Use this template (GitHub에서 시작)**
+
+1. 위의 **Use this template** 버튼(또는 저장소 오른쪽 위 **Use this template → Create a new repository**)을 누릅니다.
+2. 저장소 이름(예: `hong-gildong`)을 정하고 공개(**Public**)로 두고 **Create repository**를 누릅니다. 이 템플릿의 파일이 커밋 기록 없이 깨끗하게 복사됩니다.
+3. [vercel.com/new](https://vercel.com/new)에서 GitHub로 로그인하고, 방금 만든 저장소의 **Import → Deploy**를 누릅니다. 설정은 그대로 두면 됩니다.
+4. 아래 2-2의 3번부터 이어서 합니다.
+
+**2-2. Deploy with Vercel (Vercel에서 한 번에)**
 
 1. 위의 **Deploy with Vercel** 버튼을 누릅니다.
 2. GitHub 계정으로 로그인하고, 저장소 이름(예: `hong-gildong`)을 정해 **Create**를 누릅니다. 내 GitHub에 이 템플릿이 복사되고 Vercel이 바로 배포를 시작합니다.
