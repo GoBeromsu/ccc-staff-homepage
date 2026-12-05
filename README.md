@@ -8,7 +8,7 @@
 &nbsp;
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FGoBeromsu%2Fccc-staff-homepage&project-name=ccc-staff-homepage&repository-name=ccc-staff-homepage)
 &nbsp;
-[예시 보기](https://shimjuyoung.vercel.app) · [에이전트 안내](AGENTS.md) · [디자인 기준](docs/DESIGN.md) · [사진 가이드](docs/MEDIA.md)
+[예시 보기](https://simjuyeong.vercel.app) · [에이전트 안내](AGENTS.md) · [디자인 기준](docs/DESIGN.md) · [사진 가이드](docs/MEDIA.md)
 
 <img src="docs/preview.jpg" alt="휴대폰에서 본 홈페이지: 소개, 사역 사진, 기도편지 보기, 다크 모드" width="100%">
 

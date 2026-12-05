@@ -86,7 +86,7 @@
   const ccc = () => { const c = C.ccc; return `
   <section class="sec sec-ccc" id="ccc" data-theme="ccc">
     <div class="ccc-hero">
-      ${pic('/img/ccc/ccc-bg.jpg', { ws: [640, 1280, 1920], sizes: '100vw', cls: 'ccc-bg' })}
+      ${pic('/img/ccc/ccc-bg.jpg', { ws: [640, 960, 1280, 1920], sizes: '(min-width:860px) 560px, 100vw', cls: 'ccc-bg' })}
       <div class="wrap ccc-hero-in">
         <h2 class="logo-title">${fixed('img/brand/ccc-logo.webp', 34, 'CCC')}<span class="vh">${esc(C.pageTitle.ccc)}</span></h2>
         <p class="ccc-ko">${c.motto}</p>

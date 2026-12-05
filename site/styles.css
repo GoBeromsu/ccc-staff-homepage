@@ -661,3 +661,18 @@ p,li,dd,figcaption,.sec-lead,.prose p,.make-l{text-wrap:pretty}
 .make-p{overflow-wrap:break-word}
 .make-p .nw{white-space:nowrap}
 .make-l{text-wrap:balance}
+
+/* ---- desktop CCC: motto beside the whole photo (a wide band cut the faces under the title) ---- */
+@media (min-width:860px){
+  .ccc-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:center;gap:56px;width:min(1080px,100% - 2*var(--pad));margin:0 auto;padding:72px 0 8px;min-height:0;background:none;overflow:visible}
+  .ccc-hero::after{display:none}
+  .ccc-bg{position:static;grid-column:2;grid-row:1;width:100%;height:auto;aspect-ratio:4/3;object-position:50% 50%;border-radius:24px}
+  .ccc-hero-in{grid-column:1;grid-row:1;width:auto;margin:0;padding:0;color:var(--ink)}
+  .ccc-hero .logo-title img{filter:none}
+  .ccc-hero .ccc-ko{color:var(--ink)}
+  .ccc-hero .ccc-en{color:var(--soft);opacity:1}
+  :root[data-mode=dark] .ccc-hero .logo-title img{filter:brightness(0) invert(1)}
+  .ccc-body{padding-top:40px}
+  .foot .wrap{width:min(760px,100% - 2*var(--pad))}
+}
+@media (min-width:860px) and (prefers-color-scheme:dark){:root:not([data-mode=light]) .ccc-hero .logo-title img{filter:brightness(0) invert(1)}}
