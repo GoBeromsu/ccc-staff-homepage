@@ -24,61 +24,69 @@
   /* ---------- sections ---------- */
   const head = (id, extra = '') => `<header class="sec-head"><p class="eyebrow">${esc(C.eyebrow[id])}</p>${extra || `<h2 class="sec-title">${esc(C.pageTitle[id])}</h2>`}</header>`;
 
+  /* images: Vercel resizes and converts to AVIF/WebP; plain files when previewing locally */
+  const OPT = location.protocol === 'https:' && !/^(localhost|127\.)/.test(location.hostname);
+  const opt = (u, w, q = 72) => OPT ? `/_vercel/image?url=${encodeURIComponent(u)}&w=${w}&q=${q}` : u;
+  const pic = (u, { ws = [480, 960], sizes = '100vw', alt = '', cls = '', eager = false, w = '', h = '' } = {}) =>
+    `<img class="fade ${cls}" src="${opt(u, ws[0])}"${OPT ? ` srcset="${ws.map(x => `${opt(u, x)} ${x}w`).join(', ')}" sizes="${sizes}"` : ''} alt="${esc(alt)}"${w ? ` width="${w}" height="${h}"` : ''}${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">`;
+
   const hero = () => `
   <section class="hero" id="top" aria-label="소개">
     <figure class="hero-photo">
-      <img src="/img/portrait.jpg" width="791" height="1100" alt="심주영 간사" fetchpriority="high" decoding="async">
+      ${pic('/img/portrait.jpg', { ws: [640, 960, 1280], sizes: '(min-width:860px) 520px, 100vw', alt: '심주영 간사', eager: true, w: 791, h: 1100 })}
       <figcaption><img src="/img/brand/shine-logo.png" alt="SHINE" width="86" height="20"></figcaption>
     </figure>
     <div class="hero-text">
       <p class="hero-role">${esc(C.site.role)}</p>
       <h1 class="hero-name">${esc(C.site.name)}</h1>
       <p class="hero-tag"><span>${esc(C.site.tagline)}</span></p>
-      <p class="hero-lead">${esc(C.shine.lead)}</p>
     </div>
   </section>`;
 
-  const workCard = (w, i) => `<li class="work reveal" style="--d:${i * 50}ms">
+  const workCard = (w, i) => `<li class="work reveal" style="--d:${i * 40}ms">
     <button type="button" class="work-btn" data-work="${i}" aria-haspopup="dialog">
-      <span class="work-cover${w.photos[0] ? '' : ' is-empty'}">
-        ${w.photos[0] ? `<img src="/${w.photos[0]}-s.jpg" alt="" loading="lazy" decoding="async" width="520" height="347">` : `<span class="work-num">${String(i + 1).padStart(2, '0')}</span>`}
-        ${w.photos.length > 1 ? `<span class="work-count">${ic('pages')}${w.photos.length}</span>` : ''}
-      </span>
+      <span class="work-cover">${pic('/' + w.photos[0], { ws: [400, 640, 960], sizes: '(min-width:860px) 340px, 50vw' })}
+        ${w.photos.length > 1 ? `<span class="work-count">${ic('pages')}${w.photos.length}</span>` : ''}</span>
       <span class="work-txt"><b>${esc(w.t)}</b><span>${esc(w.d)}</span></span>
-      <span class="work-more">${esc(C.ui.more)}${ic('chev')}</span>
     </button></li>`;
 
   const shine = () => { const s = C.shine; return `
   <section class="sec sec-shine" id="shine" data-theme="shine">
     <div class="wrap">
-      ${head('shine', `<h2 class="sec-title logo-title"><img src="/img/brand/shine-logo.png" alt="SHINE" width="172" height="40"></h2>`)}
-      <p class="sec-lead reveal">${esc(s.lead)}</p>
-      <div class="lineage reveal" aria-label="${esc(s.placeTitle)}">
-        <a href="#ccc" data-jump="ccc" class="lin lin-ccc">CCC</a><span class="lin-arrow" aria-hidden="true"></span>
-        <span class="lin lin-slm">SLM</span><span class="lin-arrow" aria-hidden="true"></span><span class="lin lin-shine">SHINE</span>
-      </div>
-      <p class="note reveal">${s.cccNote}</p>
-      <div class="row-head"><h3 class="h3">${esc(s.worksTitle)}</h3>
+      <header class="sec-head shine-head">
+        <h2 class="logo-title"><img src="/img/brand/shine-logo.png" alt="SHINE" width="172" height="40"></h2>
         <div class="social"><a class="ibtn ring" href="${esc(s.youtube)}" ${ext} aria-label="SHINE 유튜브">${ic('yt')}</a><a class="ibtn ring" href="${esc(s.insta)}" ${ext} aria-label="SHINE 인스타그램">${ic('ig')}</a></div>
-      </div>
+      </header>
+      <p class="sec-lead reveal">${esc(s.lead)}</p>
+      <p class="note reveal">${s.cccNote}</p>
+      <h3 class="h3">${esc(s.worksTitle)}</h3>
+      <ul class="works" role="list">${s.works.map(workCard).join('')}</ul>
+      <figure class="pull reveal">
+        <figcaption class="h3">${esc(s.whyTitle)}</figcaption>
+        <blockquote>${esc(s.quote)}</blockquote>
+        <p class="pull-by">${esc(s.quoteBy)}</p>
+        <p class="pull-line">${s.why}</p>
+      </figure>
     </div>
-    <ul class="works" role="list">${s.works.map(workCard).join('')}</ul>
-    <div class="wrap"><figure class="why reveal"><figcaption class="h3">${esc(s.whyTitle)}</figcaption>
-      <blockquote>${esc(s.quote)}<cite>${esc(s.quoteBy)}</cite></blockquote><p class="why-line">${s.why}</p></figure></div>
   </section>`; };
 
   const ccc = () => { const c = C.ccc; return `
   <section class="sec sec-ccc" id="ccc" data-theme="ccc">
-    <div class="wrap">
-      ${head('ccc', `<h2 class="sec-title logo-title"><img src="/img/brand/ccc-logo.webp" alt="CCC" width="134" height="40"><span class="vh">${esc(C.pageTitle.ccc)}</span></h2>`)}
-      <div class="ccc-motto reveal"><p class="ccc-ko">${c.motto}</p><p class="ccc-en">${esc(c.mottoEn)}</p></div>
-      <dl class="ccc-vision reveal"><dt>${esc(C.ui.cccVision)}</dt><dd><b>${esc(c.vision)}</b><span>${esc(c.visionKo)}</span></dd></dl>
+    <div class="ccc-hero">
+      ${pic('/img/ccc/ccc-bg.jpg', { ws: [640, 1280, 1920], sizes: '100vw', cls: 'ccc-bg' })}
+      <div class="wrap ccc-hero-in">
+        <h2 class="logo-title"><img src="/img/brand/ccc-logo.webp" alt="CCC" width="134" height="40"><span class="vh">${esc(C.pageTitle.ccc)}</span></h2>
+        <p class="ccc-ko">${c.motto}</p>
+        <p class="ccc-en">${esc(c.mottoEn)}</p>
+        <p class="ccc-vision"><small>${esc(C.ui.cccVision)}</small><b>${esc(c.vision)}</b><span>${esc(c.visionKo)}</span></p>
+      </div>
+    </div>
+    <div class="wrap ccc-body">
       <h3 class="h3 reveal">${esc(c.placeTitle)}</h3>
       <div class="prose reveal">${c.place}</div>
       <h4 class="h4 reveal">${esc(c.statsTitle)}</h4>
       <ul class="stats reveal" role="list">${c.stats.map(s => `<li><span>${esc(s.k)}</span><b>${esc(s.n)}</b></li>`).join('')}</ul>
-      <div class="actions reveal"><button type="button" class="btn btn-ccc" data-sheet="ccc" aria-haspopup="dialog">${esc(C.ui.cccBtn)}${ic('chev')}</button>
-        <a class="ibtn ring" href="${esc(c.homepage)}" ${ext} aria-label="${esc(C.ui.homeLabel)}">${ic('globe')}</a></div>
+      <button type="button" class="more-link reveal" data-sheet="ccc" aria-haspopup="dialog"><span>${esc(C.ui.cccBtn)}</span>${ic('chev')}</button>
     </div>
   </section>`; };
 
@@ -87,7 +95,7 @@
     <div class="wrap narrow">
       ${head('calling')}
       <p class="sec-lead reveal">${esc(k.lead)}</p>
-      <figure class="motto reveal"><span class="window" aria-hidden="true"></span><blockquote>${esc(k.motto)}</blockquote><figcaption>${esc(k.mottoLabel)}</figcaption></figure>
+      <figure class="motto reveal"><blockquote>${esc(k.motto)}</blockquote><figcaption>${esc(k.mottoLabel)}</figcaption></figure>
       <div class="prose fold" id="calling-body" data-open="false">${paras[0]}<div class="fold-rest">${paras.slice(1).join('')}</div></div>
       <button type="button" class="readon" data-fold="calling-body" aria-controls="calling-body" aria-expanded="false"><span>${esc(C.ui.readOn)}</span>${ic('down')}</button>
       <figure class="verse reveal"><blockquote>${esc(k.verse)}</blockquote><figcaption>${esc(k.verseRef)}</figcaption></figure>
@@ -112,7 +120,7 @@
       <p class="sec-lead reveal">${esc(C.letters.lead)}</p>
       <article class="lcard reveal">
         <button type="button" class="lcover" data-read="${L.id}" aria-label="${esc(L.title)} 편지지로 읽기">
-          ${L.pages[0] ? `<img src="${L.pages[0]}" alt="" width="990" height="1400" loading="lazy" decoding="async">` : `<span class="lcover-blank"><span>${esc(L.title)}</span></span>`}
+          ${L.pages[0] ? pic(L.pages[0], { ws: [320, 480, 720], sizes: '(min-width:640px) 220px, 90vw', w: 990, h: 1400 }) : `<span class="lcover-blank"><span>${esc(L.title)}</span></span>`}
           ${L.pages.length ? `<span class="lcover-badge">${ic('pages')}${L.pages.length}</span>` : ''}
         </button>
         <div class="lbody">
@@ -126,7 +134,7 @@
         </div>
       </article>
       ${L.prayers.length ? `<div class="pray-block reveal"><div class="row-head tight"><h3 class="h3">${esc(L.prayTitle)}</h3>${prayerTools(L.id)}</div>${prayerList(L)}</div>` : ''}
-      ${past.length ? `<h3 class="h4">${esc(C.ui.letterPast)}</h3><ul class="past" role="list">${past.map(p => `<li><button type="button" data-read="${p.id}">${p.pages[0] ? `<img src="${p.pages[0]}" alt="" loading="lazy">` : '<span class="lcover-blank"></span>'}<span><small>${esc(p.date)}</small><b>${esc(p.title)}</b></span></button></li>`).join('')}</ul>` : ''}
+      ${past.length ? `<h3 class="h4">${esc(C.ui.letterPast)}</h3><ul class="past" role="list">${past.map(p => `<li><button type="button" data-read="${p.id}">${p.pages[0] ? pic(p.pages[0], { ws: [160] }) : '<span class="lcover-blank"></span>'}<span><small>${esc(p.date)}</small><b>${esc(p.title)}</b></span></button></li>`).join('')}</ul>` : ''}
     </div>
   </section>`;
   };
@@ -179,20 +187,20 @@
   </div></footer>`;
 
   /* ---------- sheets ---------- */
-  const gallery = (list, alt) => `<div class="gal" tabindex="0" aria-label="${esc(alt)}">${list.map((src, i) => `<figure><img src="${src}" alt="${esc(alt)} ${i + 1}" loading="lazy" decoding="async"></figure>`).join('')}</div>${list.length > 1 ? `<p class="gal-count" aria-hidden="true"><span>1</span> / ${list.length}</p>` : ''}`;
+  const gallery = (list, alt) => `<div class="gal" tabindex="0" aria-label="${esc(alt)}">${list.map((src, i) => '<figure>' + pic(src, { ws: [640, 960, 1280], sizes: '(min-width:860px) 680px, 100vw', alt: alt + ' ' + (i + 1) }) + '</figure>').join('')}</div>${list.length > 1 ? `<p class="gal-count" aria-hidden="true"><span>1</span> / ${list.length}</p>` : ''}`;
 
   function dept(i) {
     const d = C.ccc.depts[i], groups = [];
     d.items.forEach(it => { let g = groups.find(x => x.g === it.g); if (!g) groups.push(g = { g: it.g, list: [] }); g.list.push(it); });
     return `<div class="dept"><p class="dept-head"><b>${esc(d.t)}</b><span>${esc(d.en)}</span></p><p class="prose-p">${esc(d.d)}</p>
-      ${groups.map(g => `${g.g ? `<h4 class="h5">${esc(g.g)}</h4>` : ''}<ul class="dgrid" role="list">${g.list.map(it => `<li>${it.img ? `<img src="/${it.img}" alt="" loading="lazy">` : ''}<b>${esc(it.t)}</b>${it.d ? `<span>${esc(it.d)}</span>` : ''}</li>`).join('')}</ul>`).join('')}</div>`;
+      ${groups.map(g => `${g.g ? `<h4 class="h5">${esc(g.g)}</h4>` : ''}<ul class="dgrid" role="list">${g.list.map(it => `<li>${it.img ? pic('/' + it.img, { ws: [320, 640], sizes: '(min-width:600px) 220px, 45vw' }) : ''}<b>${esc(it.t)}</b>${it.d ? `<span>${esc(it.d)}</span>` : ''}</li>`).join('')}</ul>`).join('')}</div>`;
   }
 
   const sheets = {
     work(i) {
       const w = C.shine.works[i], plain = w.detail.replace(/<[^>]+>/g, '').trim();
       return { title: w.t, theme: 'shine', html: `
-        ${w.photos.length ? gallery(w.photos.map(p => `/${p}.jpg`), w.t) : ''}
+        ${w.photos.length ? gallery(w.photos.map(p => '/' + p), w.t) : ''}
         ${plain === w.d ? '' : `<p class="sheet-lead">${esc(w.d)}</p>`}
         <div class="prose">${w.detail}</div>
         ${w.videos.length ? `<div class="stack">${w.videos.map(v => `<a class="link-row" href="${esc(v.url)}" ${ext}>${ic('play')}<span>${esc(v.t)}</span>${ic('out', 'i sm')}</a>`).join('')}</div>` : ''}` };
@@ -202,13 +210,13 @@
       return { title: C.pageTitle.ccc, theme: 'ccc', html: `
         <p class="sheet-lead">${esc(c.lead)}</p>
         <section class="s-block"><h3 class="h3">${esc(c.progTitle)}</h3><div class="prose">${c.prog}</div></section>
-        <section class="s-block"><img class="s-img" src="/img/ccc/cccwhy.jpg" alt="" loading="lazy"><h3 class="h3">${esc(c.whyTitle)}</h3><div class="prose">${c.why}</div></section>
+        <section class="s-block">${pic('/img/ccc/cccwhy.jpg', { ws: [640, 1280], sizes: '(min-width:860px) 680px, 100vw', cls: 's-img' })}<h3 class="h3">${esc(c.whyTitle)}</h3><div class="prose">${c.why}</div></section>
         <section class="s-block"><h3 class="h3">${esc(c.histTitle)}</h3><div class="prose">${c.hist}</div>
-          <div class="duo"><img src="/img/ccc/hist0.jpg" alt="" loading="lazy"><img src="/img/ccc/hist1.jpg" alt="" loading="lazy"></div></section>
+          <div class="duo">${pic('/img/ccc/hist0.jpg', { ws: [320, 640], sizes: '50vw' })}${pic('/img/ccc/hist1.jpg', { ws: [320, 640], sizes: '50vw' })}</div></section>
         <section class="s-block"><h3 class="h3">${esc(c.tlTitle)}</h3><p class="prose-p">${esc(c.tlLead)}</p>
-          <ol class="tl" role="list">${c.tl.map(t => `<li><img src="/${t.img}" alt="" loading="lazy"><div><span class="tl-y">${esc(t.y)}</span><b>${esc(t.t)}</b><p>${esc(t.d)}</p></div></li>`).join('')}</ol></section>
+          <ol class="tl" role="list">${c.tl.map(t => `<li>${pic('/' + t.img, { ws: [160, 320], sizes: '96px' })}<div><span class="tl-y">${esc(t.y)}</span><b>${esc(t.t)}</b><p>${esc(t.d)}</p></div></li>`).join('')}</ol></section>
         <section class="s-block"><h3 class="h3">${esc(c.stratTitle)}</h3>
-          <ul class="strat" role="list">${c.strat.map(s => `<li><img src="/${s.img}" alt="" loading="lazy"><div><span class="en">${esc(s.en)}</span><b>${esc(s.k)}</b><p>${esc(s.d)}</p></div></li>`).join('')}</ul></section>
+          <ul class="strat" role="list">${c.strat.map(s => `<li>${pic('/' + s.img, { ws: [160, 320], sizes: '96px' })}<div><span class="en">${esc(s.en)}</span><b>${esc(s.k)}</b><p>${esc(s.d)}</p></div></li>`).join('')}</ul></section>
         <section class="s-block"><h3 class="h3">${esc(c.deptsTitle)}</h3><p class="prose-p">${c.deptLead}</p>
           <div class="seg" role="tablist">${c.depts.map((d, i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-dept="${i}">${esc(d.k)}</button>`).join('')}</div>
           <div id="dept-pane" role="tabpanel">${dept(0)}</div></section>
@@ -248,7 +256,7 @@
     requestAnimationFrame(() => root.classList.add('on'));
     body.scrollTop = 0;
     $('.sheet', root).focus({ preventScroll: true });
-    bindGalleries(body);
+    bindGalleries(body); markLoaded();
     sheetOpen = true;
     if (push) history.pushState({ layer: 'sheet' }, '');
   }
@@ -296,8 +304,8 @@
     if (!L.pages.length) view = 'text';
     $('#reader-title').textContent = L.label || L.title;
     $('#reader-date').textContent = L.date;
-    track.innerHTML = L.pages.map((p, i) => `<div class="pg" data-i="${i}"><div class="pg-in"><img src="${p}" alt="${esc(L.date)} 기도편지 ${i + 1}쪽" decoding="async" ${i > 1 ? 'loading="lazy"' : ''} draggable="false"></div></div>`).join('');
-    thumbs.innerHTML = L.pages.map((p, i) => `<button type="button" data-rd-go="${i}" aria-label="${i + 1}쪽"><img src="${p}" alt="" loading="lazy"></button>`).join('');
+    track.innerHTML = L.pages.map((p, i) => `<div class="pg" data-i="${i}"><div class="pg-in"><img src="${opt(p, 960, 80)}"${OPT ? ` srcset="${opt(p, 640, 80)} 640w, ${opt(p, 960, 80)} 960w, ${opt(p, 1280, 80)} 1280w" sizes="(min-width:860px) 720px, 100vw"` : ''} alt="${esc(L.date)} 기도편지 ${i + 1}쪽" decoding="async" ${i > 1 ? 'loading="lazy"' : ''} draggable="false"></div></div>`).join('');
+    thumbs.innerHTML = L.pages.map((p, i) => `<button type="button" data-rd-go="${i}" aria-label="${i + 1}쪽"><img src="${opt(p, 160, 60)}" alt="" loading="lazy"></button>`).join('');
     $('#rd-total').textContent = L.pages.length;
     $('#rd-text').innerHTML = renderText(L);
     $('.rd-seg').hidden = !L.pages.length;
@@ -467,13 +475,16 @@
   });
   addEventListener('resize', () => { if (readerOpen && view === 'paper') { resetZoom(); track.scrollLeft = page * track.clientWidth; } });
 
+  document.addEventListener('load', e => { if (e.target.tagName === 'IMG') e.target.classList.add('ld'); }, true);
+  const markLoaded = () => $$('img.fade').forEach(i => { if (i.complete && i.naturalWidth) i.classList.add('ld'); });
+
   /* ---------- boot ---------- */
   Promise.all([fetch('/content.json').then(r => r.json()), fetch('/letters.json').then(r => r.json()).catch(() => [])]).then(([c, l]) => {
     C = c; LS = l;
     $('#app').innerHTML = hero() + shine() + ccc() + calling() + letter() + vine() + support() + footer();
     $('#app').removeAttribute('aria-busy');
     $('#tabs').innerHTML = `<div class="tabs-in">${C.nav.map(n => `<a href="#${n.id}" data-jump="${n.id}" data-t="${n.id}">${esc(n.label)}</a>`).join('')}</div>`;
-    paintMode(); spy(); reveal();
+    paintMode(); spy(); reveal(); markLoaded();
     const q = new URLSearchParams(location.search), h = location.hash.slice(1);
     if (q.get('letter')) { history.replaceState(null, '', location.pathname + '#letter'); requestAnimationFrame(() => { jump('letter'); openReader(q.get('letter'), q.get('view')); }); }
     else if (h && document.getElementById(h)) requestAnimationFrame(() => jump(h));

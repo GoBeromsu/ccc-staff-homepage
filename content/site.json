@@ -34,13 +34,13 @@
         "d": "하나님 자녀로서의 정체성을 회복하고, 학과 탐방과 진로 특강을 통해 말씀 안에서 자신의 걸음을 점검하는 캠프입니다.",
         "detail": "<p>하나님 자녀로서의 정체성을 회복하고, 학과 탐방과 진로 특강을 통해 말씀 안에서 자신의 걸음을 점검하는 캠프입니다.</p>",
         "photos": [
-          "img/work/work0-0",
-          "img/work/work0-1",
-          "img/work/work0-2",
-          "img/work/work0-3",
-          "img/work/work0-4",
-          "img/work/work0-5",
-          "img/work/work0-6"
+          "img/work/work0-0.jpg",
+          "img/work/work0-1.jpg",
+          "img/work/work0-2.jpg",
+          "img/work/work0-3.jpg",
+          "img/work/work0-4.jpg",
+          "img/work/work0-5.jpg",
+          "img/work/work0-6.jpg"
         ],
         "videos": [
           {
@@ -53,14 +53,21 @@
         "t": "샤인 커뮤니타스",
         "d": "샤인 커뮤니타스(SHINE COMMUNITAS)는 같은 비전을 가진 청소년이 복음으로 세상을 변화시키는 학생 주도 신앙공동체입니다.",
         "detail": "<p>샤인 커뮤니타스(SHINE COMMUNITAS)는 같은 비전을 가진 청소년이 복음으로 세상을 변화시키는 학생 주도 신앙공동체입니다.</p>",
-        "photos": [],
+        "photos": [
+          "img/work/communitas-2.jpg",
+          "img/work/communitas-3.jpg"
+        ],
         "videos": []
       },
       {
         "t": "샤인 멘토링봉사단",
         "d": "샤인 멘토링봉사단은 대학생 멘토를 연결하여 학생들이 진로에 대한 방향을 세우고, 그에 대한 구체적인 준비를 돕는 청소년 교육 봉사 단체입니다. 대학과 진로를 고민하는 청소년을 대학생 순장, 나사렛순장(또는 크리스천 직업인)과 연결해 대학생활과 학과, 직업 이야기를 듣고 꿈을 구체화하도록 돕습니다.",
         "detail": "<p>대학과 진로를 고민하는 청소년을 대학생 순장, 나사렛순장(또는 크리스천 직업인)과 연결해 대학생활과 학과, 직업 이야기를 듣고 꿈을 구체화하도록 돕습니다.</p>",
-        "photos": [],
+        "photos": [
+          "img/work/mentoring-1.jpg",
+          "img/work/mentoring-2.jpg",
+          "img/work/mentoring-3.jpg"
+        ],
         "videos": [
           {
             "t": "샤인멘토링봉사단 소개 영상",
@@ -72,7 +79,9 @@
         "t": "샤인 비전트립",
         "d": "청소년들이 CCC 대학생 순장들과 함께 ‘순’을 이루어 넓은 세상을 보며 하나님의 사랑을 체험하고, 자신을 향한 계획을 발견해 가는 비전 여행입니다.",
         "detail": "<p>청소년들이 CCC 대학생 순장들과 함께 ‘순’을 이루어 넓은 세상을 보며 하나님의 사랑을 체험하고, 자신을 향한 계획을 발견해 가는 비전 여행입니다.</p>",
-        "photos": [],
+        "photos": [
+          "img/work/visiontrip-1.jpg"
+        ],
         "videos": []
       },
       {
@@ -80,11 +89,11 @@
         "d": "광주·전남 CCC 청소년 캠프처럼, 지역의 청소년들이 복음의 능력을 깊이 경험하고 예수 그리스도의 제자로 살도록 돕는 캠프입니다.",
         "detail": "<p>청소년들이 복음의 능력을 깊이 경험하고 예수 그리스도의 제자로 살도록 돕는 지역 캠프입니다.</p><h3>광주·전남 CCC 청소년 캠프</h3><p>광주·전남 CCC가 주최하고 CCC SHINE이 주관하는 여름 청소년 캠프입니다. 2024년 캠프(8월 6~8일)에는 350여 명의 청소년과 100명의 대학생 리더 순장들이 함께했습니다.</p>",
         "photos": [
-          "img/work/work4-0",
-          "img/work/work4-1",
-          "img/work/work4-2",
-          "img/work/work4-3",
-          "img/work/work4-4"
+          "img/work/work4-0.jpg",
+          "img/work/work4-1.jpg",
+          "img/work/work4-2.jpg",
+          "img/work/work4-3.jpg",
+          "img/work/work4-4.jpg"
         ],
         "videos": [
           {
@@ -97,7 +106,10 @@
         "t": "고3 초청 채플",
         "d": "수능을 마친 예비 대학생을 위로하고 대학 생활을 준비하도록 격려하며 CCC를 알리는 채플입니다.",
         "detail": "<p>수능을 마친 예비 대학생을 위로하고 대학 생활을 준비하도록 격려하며 CCC를 알리는 채플입니다.</p>",
-        "photos": [],
+        "photos": [
+          "img/work/chapel-poster.jpg",
+          "img/work/chapel-1.jpg"
+        ],
         "videos": []
       }
     ]

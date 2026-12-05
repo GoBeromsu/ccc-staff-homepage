@@ -64,8 +64,6 @@ main:focus{outline:none}
 .tabs a{flex:none;padding:7px 13px;border-radius:999px;font-size:14px;font-weight:600;color:var(--soft);white-space:nowrap;transition:background .2s,color .2s}
 .tabs a:hover{color:var(--ink)}
 .tabs a[aria-current]{background:var(--me);color:var(--on-me)}
-body[data-sec=shine] .tabs a[aria-current]{background:var(--shine);color:#2b2105}
-body[data-sec=ccc] .tabs a[aria-current]{background:var(--ccc);color:#fff}
 
 /* hero */
 .hero{width:min(1080px,100% - 2*var(--pad));margin:8px auto 0;display:grid;gap:22px;padding-bottom:44px}
@@ -142,11 +140,6 @@ body[data-sec=ccc] .tabs a[aria-current]{background:var(--ccc);color:#fff}
 .work-txt span{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;margin-top:6px;font-size:14.5px;line-height:1.6;color:var(--soft)}
 .work-more{display:flex;align-items:center;gap:2px;padding:8px 16px 16px;font-size:13.5px;font-weight:700;color:var(--shine-ink)}
 .work-more .i{width:16px;height:16px}
-.why{margin:40px 0 0;padding:26px 22px;background:var(--raise);border-radius:var(--r);border-left:4px solid var(--shine)}
-.why .h3{margin:0 0 12px}
-.why blockquote{margin:0;font-family:var(--serif);font-size:18px;line-height:1.8;letter-spacing:-.02em}
-.why cite{display:block;margin-top:10px;font-family:var(--sans);font-style:normal;font-size:13.5px;color:var(--soft)}
-.why-line{margin:18px 0 0;font-weight:700;font-size:16.5px;line-height:1.7}
 
 /* CCC */
 .sec-ccc{background:var(--ccc-bg);color:var(--ccc-ink);border-top:0!important}
@@ -183,7 +176,7 @@ body[data-sec=ccc] .tabs a[aria-current]{background:var(--ccc);color:#fff}
 .fold[data-open=false]::after{content:'';position:absolute;left:0;right:0;bottom:0;height:72px;background:linear-gradient(transparent,var(--bg))}
 .readon{display:flex;align-items:center;gap:6px;margin:6px 0 0;min-height:44px;font-weight:700;font-size:15px;color:var(--accent)}
 .readon .i{transition:transform .25s}.readon[aria-expanded=true] .i{transform:rotate(180deg)}
-.verse{margin:30px 0;padding:0 0 0 18px;border-left:3px solid var(--light)}
+.verse{margin:30px 0}
 .verse blockquote{margin:0;font-family:var(--serif);font-size:clamp(20px,5.2vw,25px);line-height:1.6;letter-spacing:-.03em}
 .verse figcaption{margin-top:8px;font-size:13.5px;color:var(--soft)}
 .verse.small blockquote{font-size:18px}
@@ -405,10 +398,10 @@ details[open] > summary .pm{transform:rotate(45deg)}
 :root[data-mode=dark] .hero-tag span{background:linear-gradient(transparent 60%,color-mix(in srgb,var(--light) 30%,transparent) 60% 92%,transparent 92%)}
 @media (prefers-color-scheme:dark){:root:not([data-mode=light]) .hero-tag span{background:linear-gradient(transparent 60%,color-mix(in srgb,var(--light) 30%,transparent) 60% 92%,transparent 92%)}}
 .tabs a[aria-current]{background:var(--ink);color:var(--bg)}
-.motto{background:var(--me-tint);color:var(--ink);border-left:4px solid var(--me)}
+
 .motto .window{display:none}
 .motto figcaption{color:var(--accent);opacity:1}
-.verse{border-left-color:var(--me)}
+
 .sec-letter{background:var(--card)}
 .chip-new{background:var(--light);color:#2E2622}
 .pn{background:var(--brown);color:var(--bg)}
@@ -419,3 +412,67 @@ details[open] > summary .pm{transform:rotate(45deg)}
 .rd-thumbs button[aria-current]{outline-color:var(--me)}
 .foot-id .label{font-size:12.5px;font-weight:800;letter-spacing:.04em;color:var(--ink);display:flex;align-items:center;gap:7px}
 .foot-id .label::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--me)}
+
+/* ---- v6: no side-bar cards; quotes are typographic, not boxed ---- */
+.motto,.verse,.pull{border:0!important;background:none!important;border-radius:0!important;box-shadow:none!important}
+.motto{margin:6px 0 30px;padding:0;color:var(--ink)}
+.motto::before,.pull blockquote::before{content:'\201C';display:block;font-family:var(--serif);font-size:64px;line-height:.7;color:var(--me);margin-bottom:6px}
+.motto blockquote{font-size:clamp(22px,5.6vw,28px);line-height:1.6;padding:0}
+.motto figcaption{margin-top:12px;font-size:13.5px;font-weight:700;color:var(--accent)}
+.verse{margin:36px 0;padding:0;text-align:center}
+.verse blockquote{font-size:clamp(20px,5vw,24px)}
+.verse figcaption{margin-top:10px;color:var(--accent);font-weight:600}
+.verse.small blockquote{font-size:17.5px}
+.pull{margin:52px 0 0;padding:0}
+.pull .h3{margin:0 0 18px}
+.pull blockquote{margin:0;font-family:var(--serif);font-size:clamp(19px,4.8vw,23px);line-height:1.75;letter-spacing:-.02em}
+.pull-by{margin:10px 0 0;font-size:13.5px;color:var(--soft)}
+.pull-line{margin:22px 0 0;font-size:17px;font-weight:750;line-height:1.7}
+
+/* SHINE: paper background, logo + socials on one line, real-photo grid */
+.sec-shine{background:var(--bg)}
+.shine-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}
+.shine-head .logo-title{margin:0}
+.sec-shine .note{margin:0}
+.sec-shine .h3{margin:34px 0 14px}
+.works{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:1fr 1fr;gap:18px 12px;overflow:visible;width:auto}
+@media (min-width:860px){.works{grid-template-columns:repeat(3,1fr);gap:28px 20px}}
+.work-btn{display:block;background:none;box-shadow:none;border-radius:0;overflow:visible;text-align:left;width:100%}
+.work-btn:hover{transform:none}
+.work-cover{display:block;position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--card)}
+.work-cover img{width:100%;height:100%;object-fit:cover;transition:transform .5s var(--ease),opacity .45s}
+.work-btn:hover .work-cover img{transform:scale(1.04)}
+.work-txt{display:block;padding:10px 2px 0}
+.work-txt b{display:block;font-size:16px;line-height:1.35;letter-spacing:-.03em}
+.work-txt span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;margin-top:4px;font-size:13.5px;line-height:1.55;color:var(--soft)}
+
+/* CCC: photo from kccc.org behind the motto, charcoal body below */
+.sec-ccc{padding:0;background:var(--ccc-bg)}
+.ccc-hero{position:relative;min-height:min(78vh,560px);display:flex;align-items:flex-end;overflow:hidden;background:#1b1b1d}
+.ccc-bg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:50% 40%}
+.ccc-hero::after{content:'';position:absolute;inset:0;background:linear-gradient(180deg,rgba(16,14,22,.15) 0%,rgba(16,14,22,.45) 45%,rgba(22,22,24,.94) 100%)}
+.ccc-hero-in{position:relative;z-index:1;padding:120px 0 34px;color:#fff}
+.ccc-hero .logo-title img{height:34px;filter:brightness(0) invert(1)}
+.ccc-ko{margin:18px 0 0;font-size:clamp(28px,7.6vw,46px);line-height:1.3;font-weight:800;letter-spacing:-.055em}
+.ccc-en{margin:10px 0 0;font-size:14px;opacity:.82}
+.ccc-vision{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:20px 0 0;padding-top:16px;border-top:1px solid rgba(255,255,255,.22);font-size:14.5px;color:rgba(255,255,255,.82)}
+.ccc-vision small{font-size:12px;font-weight:700;color:var(--ccc-hi)}
+.ccc-vision b{font-size:16px;color:#fff}
+.ccc-body{padding:34px 0 64px;color:var(--ccc-ink)}
+.ccc-body .h3{margin-top:0}
+.more-link{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:28px;min-height:58px;padding:0 4px;border-top:1px solid #3b3d3d;border-bottom:1px solid #3b3d3d;color:var(--ccc-ink);font-size:16px;font-weight:700}
+.more-link:hover{color:#fff}.more-link .i{color:var(--ccc-hi)}
+
+/* image loading: neutral placeholder, then fade in */
+img.fade{opacity:0;transition:opacity .45s ease}
+img.fade.ld{opacity:1}
+.hero-photo,.lcover,.gal figure,.dgrid li > img,.tl img,.strat img{background:var(--card)}
+@media (prefers-reduced-motion:reduce){img.fade{opacity:1}}
+.works{grid-template-columns:repeat(2,minmax(0,1fr))}
+@media (min-width:860px){.works{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.work,.work-btn,.work-cover{min-width:0}
+.work-cover img{max-width:100%}
+.works{grid-auto-flow:row;grid-auto-columns:auto;scroll-snap-type:none;padding:0}
+.work{scroll-snap-align:none}
+.motto::before,.pull blockquote::before{content:none}
+.ccc-hero .ccc-vision{background:none;border-radius:0;padding:16px 0 0}
