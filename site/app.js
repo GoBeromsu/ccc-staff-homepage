@@ -1,0 +1,482 @@
+/* 심주영 · Site text lives in content.json, letters in letters.json (built from letters/<YYYY-MM>/). */
+(() => {
+  'use strict';
+  const $ = (s, r = document) => r.querySelector(s);
+  const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+  const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  const ic = (n, c = 'i') => `<svg class="${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
+  const ext = 'target="_blank" rel="noopener"';
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const tel = x => String(x).replace(/[^\d+]/g, '');
+  let C, LS = [], sheetOpen = false, lastFocus = null;
+
+  /* ---------- light / dark ---------- */
+  const sysDark = matchMedia('(prefers-color-scheme: dark)');
+  const isDark = () => (document.documentElement.dataset.mode || (sysDark.matches ? 'dark' : 'light')) === 'dark';
+  function paintMode() {
+    const d = isDark(), b = $('[data-mode-toggle]');
+    $('use', b).setAttribute('href', d ? '#i-sun' : '#i-moon');
+    b.setAttribute('aria-label', d ? '라이트 모드' : '다크 모드');
+    $$('meta[name="theme-color"]').forEach(m => m.setAttribute('content', d ? '#16170F' : '#F7F5EE'));
+  }
+  sysDark.addEventListener?.('change', paintMode);
+
+  /* ---------- sections ---------- */
+  const head = (id, extra = '') => `<header class="sec-head"><p class="eyebrow">${esc(C.eyebrow[id])}</p>${extra || `<h2 class="sec-title">${esc(C.pageTitle[id])}</h2>`}</header>`;
+
+  const hero = () => `
+  <section class="hero" id="top" aria-label="소개">
+    <figure class="hero-photo">
+      <img src="/img/portrait.jpg" width="791" height="1100" alt="심주영 간사" fetchpriority="high" decoding="async">
+      <figcaption><img src="/img/brand/shine-logo.png" alt="SHINE" width="86" height="20"></figcaption>
+    </figure>
+    <div class="hero-text">
+      <p class="hero-role">${esc(C.site.role)}</p>
+      <h1 class="hero-name">${esc(C.site.name)}</h1>
+      <p class="hero-tag">${esc(C.site.tagline)}</p>
+      <p class="hero-lead">${esc(C.shine.lead)}</p>
+    </div>
+  </section>`;
+
+  const workCard = (w, i) => `<li class="work reveal" style="--d:${i * 50}ms">
+    <button type="button" class="work-btn" data-work="${i}" aria-haspopup="dialog">
+      <span class="work-cover${w.photos[0] ? '' : ' is-empty'}">
+        ${w.photos[0] ? `<img src="/${w.photos[0]}-s.jpg" alt="" loading="lazy" decoding="async" width="520" height="347">` : `<span class="work-num">${String(i + 1).padStart(2, '0')}</span>`}
+        ${w.photos.length > 1 ? `<span class="work-count">${ic('pages')}${w.photos.length}</span>` : ''}
+      </span>
+      <span class="work-txt"><b>${esc(w.t)}</b><span>${esc(w.d)}</span></span>
+      <span class="work-more">${esc(C.ui.more)}${ic('chev')}</span>
+    </button></li>`;
+
+  const shine = () => { const s = C.shine; return `
+  <section class="sec sec-shine" id="shine" data-theme="shine">
+    <div class="wrap">
+      ${head('shine', `<h2 class="sec-title logo-title"><img src="/img/brand/shine-logo.png" alt="SHINE" width="172" height="40"></h2>`)}
+      <p class="sec-lead reveal">${esc(s.lead)}</p>
+      <div class="lineage reveal" aria-label="${esc(s.placeTitle)}">
+        <a href="#ccc" data-jump="ccc" class="lin lin-ccc">CCC</a><span class="lin-arrow" aria-hidden="true"></span>
+        <span class="lin lin-slm">SLM</span><span class="lin-arrow" aria-hidden="true"></span><span class="lin lin-shine">SHINE</span>
+      </div>
+      <p class="note reveal">${s.cccNote}</p>
+      <div class="row-head"><h3 class="h3">${esc(s.worksTitle)}</h3>
+        <div class="social"><a class="ibtn ring" href="${esc(s.youtube)}" ${ext} aria-label="SHINE 유튜브">${ic('yt')}</a><a class="ibtn ring" href="${esc(s.insta)}" ${ext} aria-label="SHINE 인스타그램">${ic('ig')}</a></div>
+      </div>
+    </div>
+    <ul class="works" role="list">${s.works.map(workCard).join('')}</ul>
+    <div class="wrap"><figure class="why reveal"><figcaption class="h3">${esc(s.whyTitle)}</figcaption>
+      <blockquote>${esc(s.quote)}<cite>${esc(s.quoteBy)}</cite></blockquote><p class="why-line">${s.why}</p></figure></div>
+  </section>`; };
+
+  const ccc = () => { const c = C.ccc; return `
+  <section class="sec sec-ccc" id="ccc" data-theme="ccc">
+    <div class="wrap">
+      ${head('ccc', `<h2 class="sec-title logo-title"><img src="/img/brand/ccc-logo.webp" alt="CCC" width="134" height="40"><span class="vh">${esc(C.pageTitle.ccc)}</span></h2>`)}
+      <div class="ccc-motto reveal"><p class="ccc-ko">${c.motto}</p><p class="ccc-en">${esc(c.mottoEn)}</p></div>
+      <dl class="ccc-vision reveal"><dt>${esc(C.ui.cccVision)}</dt><dd><b>${esc(c.vision)}</b><span>${esc(c.visionKo)}</span></dd></dl>
+      <h3 class="h3 reveal">${esc(c.placeTitle)}</h3>
+      <div class="prose reveal">${c.place}</div>
+      <h4 class="h4 reveal">${esc(c.statsTitle)}</h4>
+      <ul class="stats reveal" role="list">${c.stats.map(s => `<li><span>${esc(s.k)}</span><b>${esc(s.n)}</b></li>`).join('')}</ul>
+      <div class="actions reveal"><button type="button" class="btn btn-ccc" data-sheet="ccc" aria-haspopup="dialog">${esc(C.ui.cccBtn)}${ic('chev')}</button>
+        <a class="ibtn ring" href="${esc(c.homepage)}" ${ext} aria-label="${esc(C.ui.homeLabel)}">${ic('globe')}</a></div>
+    </div>
+  </section>`; };
+
+  const calling = () => { const k = C.calling, paras = k.body.match(/<p>.*?<\/p>/g) || [k.body]; return `
+  <section class="sec sec-calling" id="calling" data-theme="me">
+    <div class="wrap narrow">
+      ${head('calling')}
+      <p class="sec-lead reveal">${esc(k.lead)}</p>
+      <figure class="motto reveal"><span class="window" aria-hidden="true"></span><blockquote>${esc(k.motto)}</blockquote><figcaption>${esc(k.mottoLabel)}</figcaption></figure>
+      <div class="prose fold" id="calling-body" data-open="false">${paras[0]}<div class="fold-rest">${paras.slice(1).join('')}</div></div>
+      <button type="button" class="readon" data-fold="calling-body" aria-controls="calling-body" aria-expanded="false"><span>${esc(C.ui.readOn)}</span>${ic('down')}</button>
+      <figure class="verse reveal"><blockquote>${esc(k.verse)}</blockquote><figcaption>${esc(k.verseRef)}</figcaption></figure>
+      <div class="prose reveal">${k.body2}</div>
+    </div>
+  </section>`; };
+
+  const prayerList = (L, open = false) => `
+    <ol class="prayers" role="list">${L.prayers.map((p, i) => `<li><details${open ? ' open' : ''}><summary><span class="pn">${i + 1}</span><span class="pt">${esc(p.t)}</span>${ic('plus', 'i pm')}</summary>${p.d ? `<p>${esc(p.d)}</p>` : ''}</details></li>`).join('')}</ol>`;
+  const prayerTools = id => `<div class="pray-tools">
+      <button type="button" class="ibtn ring" data-pcopy="${id}" aria-label="기도제목 복사">${ic('copy')}</button>
+      <button type="button" class="ibtn ring" data-pshare="${id}" aria-label="기도제목 공유">${ic('share')}</button></div>`;
+
+  const letter = () => {
+    const L = LS[0];
+    if (!L) return '';
+    const past = LS.slice(1);
+    return `
+  <section class="sec sec-letter" id="letter" data-theme="me">
+    <div class="wrap narrow">
+      ${head('letter')}
+      <p class="sec-lead reveal">${esc(C.letters.lead)}</p>
+      <article class="lcard reveal">
+        <button type="button" class="lcover" data-read="${L.id}" aria-label="${esc(L.title)} 편지지로 읽기">
+          ${L.pages[0] ? `<img src="${L.pages[0]}" alt="" width="990" height="1400" loading="lazy" decoding="async">` : `<span class="lcover-blank"><span>${esc(L.title)}</span></span>`}
+          ${L.pages.length ? `<span class="lcover-badge">${ic('pages')}${L.pages.length}</span>` : ''}
+        </button>
+        <div class="lbody">
+          <p class="lmeta"><span class="chip">${esc(L.date)}</span><span class="chip chip-new">${esc(C.ui.letterNew)}</span></p>
+          <h3 class="ltitle">${esc(L.title)}</h3>
+          ${L.figs.length ? `<ul class="figs" role="list">${L.figs.map(f => `<li><b>${esc(f.v)}</b><span>${esc(f.l)}</span></li>`).join('')}</ul>` : ''}
+          <div class="lactions">
+            ${L.pages.length ? `<button type="button" class="btn btn-me" data-read="${L.id}" data-view="paper">${ic('pages')}편지지로 읽기</button>` : ''}
+            <button type="button" class="btn btn-soft" data-read="${L.id}" data-view="text">${ic('text')}글로 읽기</button>
+          </div>
+        </div>
+      </article>
+      ${L.prayers.length ? `<div class="pray-block reveal"><div class="row-head tight"><h3 class="h3">${esc(L.prayTitle)}</h3>${prayerTools(L.id)}</div>${prayerList(L)}</div>` : ''}
+      ${past.length ? `<h3 class="h4">${esc(C.ui.letterPast)}</h3><ul class="past" role="list">${past.map(p => `<li><button type="button" data-read="${p.id}">${p.pages[0] ? `<img src="${p.pages[0]}" alt="" loading="lazy">` : '<span class="lcover-blank"></span>'}<span><small>${esc(p.date)}</small><b>${esc(p.title)}</b></span></button></li>`).join('')}</ul>` : ''}
+    </div>
+  </section>`;
+  };
+
+  const vine = () => { const v = C.vine; return `
+  <section class="sec sec-vine" id="vine" data-theme="me">
+    <div class="wrap narrow">
+      ${head('vine')}
+      <p class="sec-lead reveal">${esc(v.lead)}</p>
+      <figure class="verse reveal"><blockquote>${esc(v.verse)}</blockquote><figcaption>${esc(v.verseRef)}</figcaption></figure>
+      <ul class="points" role="list">${v.points.map((p, i) => `<li class="reveal" style="--d:${i * 60}ms"><span class="pk">${esc(p.k)}</span><b>${esc(p.t)}</b><p>${esc(p.d)}</p></li>`).join('')}</ul>
+      <details class="disclose reveal"><summary><span>${esc(v.medTitle)}</span>${ic('plus', 'i pm')}</summary><div class="prose">${v.med}</div></details>
+      <figure class="verse small reveal"><blockquote>${esc(v.verse2)}</blockquote><figcaption>${esc(v.verse2Ref)}</figcaption></figure>
+      <div class="pray reveal" id="pray">
+        <h3 class="h3">${esc(v.prayTitle)}</h3>
+        <div class="prose">${v.prayIntro}</div>
+        <button type="button" class="btn btn-me" data-sheet="pray" aria-haspopup="dialog">${ic('pen')}${esc(C.ui.vineBtn)}</button>
+        <p class="fine">${esc(v.formNote)}</p>
+      </div>
+    </div>
+  </section>`; };
+
+  const support = () => { const s = C.support; return `
+  <section class="sec sec-support" id="support" data-theme="me">
+    <div class="wrap narrow">
+      ${head('support')}
+      <p class="sec-lead reveal">${esc(s.lead)}</p>
+      <div class="prose reveal">${s.intro}</div>
+      <div class="ways">
+        <details class="way reveal" open><summary><span>${esc(s.regTitle)}</span>${ic('plus', 'i pm')}</summary>
+          <div class="prose">${s.regText}</div><a class="btn btn-me" href="tel:${tel(s.regPhone)}">${ic('phone')}${esc(s.regPhone)}</a></details>
+        <details class="way reveal"><summary><span>${esc(s.cmsTitle)}</span>${ic('plus', 'i pm')}</summary>
+          <div class="prose cms">${s.cms}</div><a class="btn btn-me" href="${esc(s.online)}" ${ext}>${ic('out')}${esc(s.onlineText)}</a></details>
+        <details class="way reveal"><summary><span>${esc(s.lumpTitle)}</span>${ic('plus', 'i pm')}</summary>
+          <p class="prose-p">${esc(s.lumpText)}</p>
+          <div class="acct"><span><small>${esc(s.bank)}</small><b>${esc(s.acct.replace(/(\d{4})(\d{6})(\d+)/, '$1-$2-$3'))}</b></span>
+            <button type="button" class="ibtn solid" data-copy="${esc(s.acct)}" data-toast="${esc(C.ui.copiedAcct)}" aria-label="${esc(C.ui.supCopy)}">${ic('copy')}</button></div></details>
+      </div>
+      <ul class="reach reveal" role="list">
+        <li><a href="tel:${tel(s.myPhone)}" aria-label="${esc(C.ui.supTel)}">${ic('phone')}<span>${esc(s.myPhone)}</span></a></li>
+        <li><a href="mailto:${esc(s.email)}" aria-label="${esc(C.ui.supMail)}">${ic('mail')}<span>${esc(s.email)}</span></a></li>
+      </ul>
+    </div>
+  </section>`; };
+
+  const footer = () => `
+  <footer class="foot"><div class="wrap foot-in">
+    <div class="foot-id"><img src="/icon.svg" width="26" height="26" alt=""><b>${esc(C.site.name)}</b><span class="hand">Team [Vine Branch]</span></div>
+    <div class="social"><a class="ibtn ring" href="${esc(C.site.instagram)}" ${ext} aria-label="인스타그램">${ic('ig')}</a><a class="ibtn ring" href="mailto:${esc(C.support.email)}" aria-label="${esc(C.ui.supMail)}">${ic('mail')}</a></div>
+  </div></footer>`;
+
+  /* ---------- sheets ---------- */
+  const gallery = (list, alt) => `<div class="gal" tabindex="0" aria-label="${esc(alt)}">${list.map((src, i) => `<figure><img src="${src}" alt="${esc(alt)} ${i + 1}" loading="lazy" decoding="async"></figure>`).join('')}</div>${list.length > 1 ? `<p class="gal-count" aria-hidden="true"><span>1</span> / ${list.length}</p>` : ''}`;
+
+  function dept(i) {
+    const d = C.ccc.depts[i], groups = [];
+    d.items.forEach(it => { let g = groups.find(x => x.g === it.g); if (!g) groups.push(g = { g: it.g, list: [] }); g.list.push(it); });
+    return `<div class="dept"><p class="dept-head"><b>${esc(d.t)}</b><span>${esc(d.en)}</span></p><p class="prose-p">${esc(d.d)}</p>
+      ${groups.map(g => `${g.g ? `<h4 class="h5">${esc(g.g)}</h4>` : ''}<ul class="dgrid" role="list">${g.list.map(it => `<li>${it.img ? `<img src="/${it.img}" alt="" loading="lazy">` : ''}<b>${esc(it.t)}</b>${it.d ? `<span>${esc(it.d)}</span>` : ''}</li>`).join('')}</ul>`).join('')}</div>`;
+  }
+
+  const sheets = {
+    work(i) {
+      const w = C.shine.works[i], plain = w.detail.replace(/<[^>]+>/g, '').trim();
+      return { title: w.t, theme: 'shine', html: `
+        ${w.photos.length ? gallery(w.photos.map(p => `/${p}.jpg`), w.t) : ''}
+        ${plain === w.d ? '' : `<p class="sheet-lead">${esc(w.d)}</p>`}
+        <div class="prose">${w.detail}</div>
+        ${w.videos.length ? `<div class="stack">${w.videos.map(v => `<a class="link-row" href="${esc(v.url)}" ${ext}>${ic('play')}<span>${esc(v.t)}</span>${ic('out', 'i sm')}</a>`).join('')}</div>` : ''}` };
+    },
+    ccc() {
+      const c = C.ccc;
+      return { title: C.pageTitle.ccc, theme: 'ccc', html: `
+        <p class="sheet-lead">${esc(c.lead)}</p>
+        <section class="s-block"><h3 class="h3">${esc(c.progTitle)}</h3><div class="prose">${c.prog}</div></section>
+        <section class="s-block"><img class="s-img" src="/img/ccc/cccwhy.jpg" alt="" loading="lazy"><h3 class="h3">${esc(c.whyTitle)}</h3><div class="prose">${c.why}</div></section>
+        <section class="s-block"><h3 class="h3">${esc(c.histTitle)}</h3><div class="prose">${c.hist}</div>
+          <div class="duo"><img src="/img/ccc/hist0.jpg" alt="" loading="lazy"><img src="/img/ccc/hist1.jpg" alt="" loading="lazy"></div></section>
+        <section class="s-block"><h3 class="h3">${esc(c.tlTitle)}</h3><p class="prose-p">${esc(c.tlLead)}</p>
+          <ol class="tl" role="list">${c.tl.map(t => `<li><img src="/${t.img}" alt="" loading="lazy"><div><span class="tl-y">${esc(t.y)}</span><b>${esc(t.t)}</b><p>${esc(t.d)}</p></div></li>`).join('')}</ol></section>
+        <section class="s-block"><h3 class="h3">${esc(c.stratTitle)}</h3>
+          <ul class="strat" role="list">${c.strat.map(s => `<li><img src="/${s.img}" alt="" loading="lazy"><div><span class="en">${esc(s.en)}</span><b>${esc(s.k)}</b><p>${esc(s.d)}</p></div></li>`).join('')}</ul></section>
+        <section class="s-block"><h3 class="h3">${esc(c.deptsTitle)}</h3><p class="prose-p">${c.deptLead}</p>
+          <div class="seg" role="tablist">${c.depts.map((d, i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-dept="${i}">${esc(d.k)}</button>`).join('')}</div>
+          <div id="dept-pane" role="tabpanel">${dept(0)}</div></section>
+        <a class="btn btn-ccc" href="${esc(c.homepage)}" ${ext}>${ic('out')}${esc(C.ui.homeLabel)}</a>` };
+    },
+    contact() {
+      const s = C.support;
+      const sms = `sms:${tel(s.myPhone)}${/iPhone|iPad|Macintosh/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(C.ui.smsBody)}`;
+      return { title: C.site.name, theme: 'me', html: `
+        <p class="sheet-lead">${esc(C.ui.contactLine)}</p>
+        <ul class="contact" role="list">
+          <li><a href="${sms}">${ic('sms')}<span>${esc(C.ui.sms)}</span></a></li>
+          <li><a href="tel:${tel(s.myPhone)}">${ic('phone')}<span>${esc(C.ui.supTel)}</span></a></li>
+          <li><a href="${esc(C.site.instagram)}" ${ext}>${ic('ig')}<span>Instagram</span></a></li>
+          <li><a href="mailto:${esc(s.email)}">${ic('mail')}<span>${esc(C.ui.supMail)}</span></a></li>
+        </ul>` };
+    },
+    pray() {
+      const v = C.vine, src = v.formEmbed || v.formUrl;
+      return { title: v.prayTitle, theme: 'me', tall: true, html: `
+        <p class="sheet-lead">${esc(v.formNote)}</p>
+        <div class="form-wrap"><iframe src="${esc(src)}" title="${esc(v.prayTitle)}"></iframe></div>
+        <a class="link-row" href="${esc(v.formUrl)}" ${ext}>${ic('pen')}<span>${esc(C.ui.vineBtn)}</span>${ic('out', 'i sm')}</a>` };
+    }
+  };
+
+  const root = $('#sheet'), body = $('#sheet-body');
+  function openSheet(kind, arg, push = true) {
+    const s = sheets[kind](arg);
+    lastFocus = document.activeElement;
+    $('#sheet-title').textContent = s.title;
+    body.innerHTML = s.html;
+    root.dataset.theme = s.theme;
+    root.classList.toggle('tall', !!s.tall);
+    root.hidden = false;
+    document.documentElement.classList.add('locked');
+    requestAnimationFrame(() => root.classList.add('on'));
+    body.scrollTop = 0;
+    $('.sheet', root).focus({ preventScroll: true });
+    bindGalleries(body);
+    sheetOpen = true;
+    if (push) history.pushState({ layer: 'sheet' }, '');
+  }
+  function closeSheet(fromPop = false) {
+    if (!sheetOpen) return;
+    sheetOpen = false;
+    root.classList.remove('on');
+    if (!readerOpen) document.documentElement.classList.remove('locked');
+    setTimeout(() => { root.hidden = true; body.innerHTML = ''; }, reduce ? 0 : 280);
+    lastFocus?.focus?.({ preventScroll: true });
+    if (!fromPop && history.state?.layer === 'sheet') history.back();
+  }
+  function bindGalleries(scope) {
+    $$('.gal', scope).forEach(g => {
+      const n = g.nextElementSibling?.querySelector('span'); if (!n) return;
+      g.addEventListener('scroll', () => { n.textContent = Math.round(g.scrollLeft / g.clientWidth) + 1; }, { passive: true });
+    });
+  }
+  (() => { // drag sheet down to dismiss
+    const sh = $('.sheet', root); let y0 = null, dy = 0;
+    sh.addEventListener('touchstart', e => { if (!e.target.closest('.sheet-head,.sheet-grip')) return; y0 = e.touches[0].clientY; dy = 0; sh.style.transition = 'none'; }, { passive: true });
+    sh.addEventListener('touchmove', e => { if (y0 == null) return; dy = Math.max(0, e.touches[0].clientY - y0); e.preventDefault(); sh.style.transform = `translateY(${dy}px)`; }, { passive: false });
+    sh.addEventListener('touchend', () => { if (y0 == null) return; sh.style.transition = ''; sh.style.transform = ''; if (dy > 110) closeSheet(); y0 = null; });
+  })();
+
+  /* ---------- letter reader ---------- */
+  const rd = $('#reader'), track = $('#rd-track'), thumbs = $('#rd-thumbs');
+  let readerOpen = false, cur = null, page = 0, view = 'paper';
+  const Z = { s: 1, x: 0, y: 0 };
+
+  function renderText(L) {
+    return `<article class="rd-article">
+      <p class="rd-date">${esc(L.date)}</p><h2 class="rd-h">${esc(L.title)}</h2>
+      <div class="prose letter-prose">${L.intro}</div>
+      ${L.figs.length ? `<ul class="figs" role="list">${L.figs.map(f => `<li><b>${esc(f.v)}</b><span>${esc(f.l)}</span></li>`).join('')}</ul>` : ''}
+      <div class="prose letter-prose">${L.body}</div>
+      ${L.prayers.length ? `<div class="row-head tight"><h3 class="h3">${esc(L.prayTitle)}</h3>${prayerTools(L.id)}</div>${prayerList(L, true)}` : ''}
+      <p class="rd-sign hand">Team [Vine Branch]</p>
+    </article>`;
+  }
+  function openReader(id, v, push = true) {
+    const L = LS.find(x => x.id === id) || LS[0]; if (!L) return;
+    cur = L; page = 0;
+    view = v || (L.pages.length ? (localStorage.getItem('rdView') || 'paper') : 'text');
+    if (!L.pages.length) view = 'text';
+    $('#reader-title').textContent = L.label || L.title;
+    $('#reader-date').textContent = L.date;
+    track.innerHTML = L.pages.map((p, i) => `<div class="pg" data-i="${i}"><div class="pg-in"><img src="${p}" alt="${esc(L.date)} 기도편지 ${i + 1}쪽" decoding="async" ${i > 1 ? 'loading="lazy"' : ''} draggable="false"></div></div>`).join('');
+    thumbs.innerHTML = L.pages.map((p, i) => `<button type="button" data-rd-go="${i}" aria-label="${i + 1}쪽"><img src="${p}" alt="" loading="lazy"></button>`).join('');
+    $('#rd-total').textContent = L.pages.length;
+    $('#rd-text').innerHTML = renderText(L);
+    $('.rd-seg').hidden = !L.pages.length;
+    setView(view, false);
+    lastFocus = document.activeElement;
+    rd.hidden = false; readerOpen = true;
+    document.documentElement.classList.add('locked');
+    requestAnimationFrame(() => { rd.classList.add('on'); track.scrollLeft = 0; setPage(0); });
+    $('[data-rd-close]').focus({ preventScroll: true });
+    const u = new URL(location.href); u.searchParams.set('letter', L.id); u.hash = '';
+    if (push) history.pushState({ layer: 'reader' }, '', u);
+  }
+  function closeReader(fromPop = false) {
+    if (!readerOpen) return;
+    readerOpen = false; resetZoom();
+    rd.classList.remove('on');
+    if (!sheetOpen) document.documentElement.classList.remove('locked');
+    setTimeout(() => { rd.hidden = true; track.innerHTML = ''; }, reduce ? 0 : 260);
+    lastFocus?.focus?.({ preventScroll: true });
+    if (!fromPop && history.state?.layer === 'reader') history.back();
+    else { const u = new URL(location.href); if (u.searchParams.has('letter')) { u.searchParams.delete('letter'); u.searchParams.delete('view'); history.replaceState(history.state, '', u); } }
+  }
+  function setView(v, save = true) {
+    view = v;
+    $$('[data-rd-view]').forEach(b => b.setAttribute('aria-selected', String(b.dataset.rdView === v)));
+    $('#rd-paper').hidden = v !== 'paper';
+    $('#rd-text').hidden = v !== 'text';
+    rd.dataset.view = v;
+    if (v === 'text') $('#rd-text').scrollTop = 0;
+    if (save) try { localStorage.setItem('rdView', v); } catch {}
+  }
+  function setPage(i, smooth) {
+    if (!cur) return;
+    page = Math.max(0, Math.min(cur.pages.length - 1, i));
+    $('#rd-n').textContent = page + 1;
+    $$('button', thumbs).forEach((b, j) => b.toggleAttribute('aria-current', j === page));
+    const tb = thumbs.children[page]; if (tb) thumbs.scrollTo({ left: tb.offsetLeft - (thumbs.clientWidth - tb.offsetWidth) / 2, behavior: smooth && !reduce ? 'smooth' : 'auto' });
+    $('.rd-nav.prev').disabled = page === 0; $('.rd-nav.next').disabled = page === cur.pages.length - 1;
+  }
+  function go(i) { resetZoom(); const w = track.clientWidth; track.scrollTo({ left: i * w, behavior: reduce ? 'auto' : 'smooth' }); setPage(i, true); }
+  track.addEventListener('scroll', () => { if (Z.s > 1) return; const i = Math.round(track.scrollLeft / track.clientWidth); if (i !== page) setPage(i, true); }, { passive: true });
+
+  // zoom: double-tap / double-click / pinch, pan while zoomed
+  const curImg = () => track.children[page]?.querySelector('.pg-in');
+  function applyZoom(anim) {
+    const el = curImg(); if (!el) return;
+    el.style.transition = anim && !reduce ? 'transform .25s cubic-bezier(.2,.8,.2,1)' : 'none';
+    el.style.transform = Z.s === 1 ? '' : `translate(${Z.x}px,${Z.y}px) scale(${Z.s})`;
+    rd.classList.toggle('zoomed', Z.s > 1);
+  }
+  function clamp() { const el = curImg(); if (!el) return; const w = el.offsetWidth, h = el.offsetHeight; Z.x = Math.min(0, Math.max(w - w * Z.s, Z.x)); Z.y = Math.min(0, Math.max(h - h * Z.s, Z.y)); }
+  function resetZoom() { if (Z.s === 1) return; Z.s = 1; Z.x = Z.y = 0; applyZoom(true); }
+  function zoomAt(cx, cy, s) { const el = curImg(); if (!el) return; const r = el.getBoundingClientRect(), base = el.parentElement.getBoundingClientRect(); const px = cx - base.left - (el.offsetLeft), py = cy - base.top - (el.offsetTop); const ox = (px - Z.x) / Z.s, oy = (py - Z.y) / Z.s; Z.s = s; Z.x = px - ox * s; Z.y = py - oy * s; clamp(); applyZoom(true); }
+  let lastTap = 0, pinch = null, pan = null;
+  track.addEventListener('dblclick', e => { Z.s > 1 ? resetZoom() : zoomAt(e.clientX, e.clientY, 2.5); });
+  track.addEventListener('touchstart', e => {
+    if (e.touches.length === 2) {
+      const [a, b] = e.touches; pinch = { d: Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY), s: Z.s, mx: (a.clientX + b.clientX) / 2, my: (a.clientY + b.clientY) / 2, x: Z.x, y: Z.y }; pan = null;
+    } else if (e.touches.length === 1) {
+      const t = e.touches[0], now = Date.now();
+      if (now - lastTap < 280) { e.preventDefault(); Z.s > 1 ? resetZoom() : zoomAt(t.clientX, t.clientY, 2.5); lastTap = 0; return; }
+      lastTap = now;
+      if (Z.s > 1) pan = { x: t.clientX, y: t.clientY, zx: Z.x, zy: Z.y };
+    }
+  }, { passive: false });
+  track.addEventListener('touchmove', e => {
+    if (pinch && e.touches.length === 2) {
+      e.preventDefault();
+      const [a, b] = e.touches, d = Math.hypot(a.clientX - b.clientX, a.clientY - b.clientY);
+      const s = Math.min(4, Math.max(1, pinch.s * d / pinch.d)), el = curImg(), base = el.parentElement.getBoundingClientRect();
+      const px = pinch.mx - base.left - el.offsetLeft, py = pinch.my - base.top - el.offsetTop;
+      Z.x = px - (px - pinch.x) * (s / pinch.s); Z.y = py - (py - pinch.y) * (s / pinch.s); Z.s = s; clamp(); applyZoom(false);
+    } else if (pan && e.touches.length === 1 && Z.s > 1) {
+      e.preventDefault();
+      const t = e.touches[0]; Z.x = pan.zx + t.clientX - pan.x; Z.y = pan.zy + t.clientY - pan.y; clamp(); applyZoom(false);
+    }
+  }, { passive: false });
+  track.addEventListener('touchend', e => { if (e.touches.length < 2) pinch = null; if (!e.touches.length) pan = null; if (Z.s < 1.05 && Z.s !== 1) resetZoom(); });
+  // mouse drag pan on desktop while zoomed
+  track.addEventListener('mousedown', e => { if (Z.s <= 1) return; const sx = e.clientX, sy = e.clientY, zx = Z.x, zy = Z.y; const mv = ev => { Z.x = zx + ev.clientX - sx; Z.y = zy + ev.clientY - sy; clamp(); applyZoom(false); }; const up = () => { removeEventListener('mousemove', mv); removeEventListener('mouseup', up); }; addEventListener('mousemove', mv); addEventListener('mouseup', up); });
+
+  /* ---------- prayer text helpers ---------- */
+  const prayerText = L => `[${C.site.name} · ${L.date} ${L.prayTitle}]\n\n` + L.prayers.map((p, i) => `${i + 1}. ${p.t}${p.d ? `\n   ${p.d}` : ''}`).join('\n\n') + `\n\n${location.origin}/?letter=${L.id}&view=text`;
+
+  /* ---------- toast / share / copy ---------- */
+  let tt;
+  const toast = m => { const t = $('#toast'); t.textContent = m; t.classList.add('on'); clearTimeout(tt); tt = setTimeout(() => t.classList.remove('on'), 1800); };
+  const copy = async v => { try { await navigator.clipboard.writeText(v); } catch { const a = document.createElement('textarea'); a.value = v; a.setAttribute('readonly', ''); a.style.cssText = 'position:fixed;opacity:0'; document.body.append(a); a.select(); document.execCommand('copy'); a.remove(); } };
+  const share = async (data, fallbackToast) => { if (navigator.share) { try { await navigator.share(data); } catch {} } else { await copy(data.url ? `${data.text ? data.text + '\n' : ''}${data.url}` : data.text); toast(fallbackToast); } };
+  const flash = b => { const u = $('use', b); if (!u) return; const o = u.getAttribute('href'); u.setAttribute('href', '#i-check'); setTimeout(() => u.setAttribute('href', o), 1500); };
+
+  /* ---------- tabs / scroll-spy / dock ---------- */
+  function jump(id) {
+    const el = document.getElementById(id); if (!el) return;
+    scrollTo({ top: el.getBoundingClientRect().top + scrollY - $('#topbar').offsetHeight + 1, behavior: reduce ? 'auto' : 'smooth' });
+    history.replaceState(history.state, '', '#' + id);
+  }
+  function spy() {
+    const tabs = $('#tabs'), secs = C.nav.map(n => document.getElementById(n.id)).filter(Boolean);
+    const io = new IntersectionObserver(() => {
+      const hit = secs.filter(s => s.getBoundingClientRect().top < innerHeight * .42).pop(), id = hit ? hit.id : '';
+      $$('a', tabs).forEach(a => a.toggleAttribute('aria-current', a.dataset.t === id));
+      document.body.dataset.sec = id ? hit.dataset.theme : 'top';
+      const a = $(`a[data-t="${id}"]`, tabs);
+      if (a) { const box = $('.tabs-in', tabs); box.scrollTo({ left: a.offsetLeft - (box.clientWidth - a.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' }); }
+    }, { rootMargin: '-35% 0px -55% 0px' });
+    secs.forEach(s => io.observe(s));
+    const hero = $('.hero'), dock = $('#dock'), sup = $('#support');
+    const upd = () => {
+      $('#topbar').classList.toggle('scrolled', scrollY > 8);
+      const on = hero.getBoundingClientRect().bottom < 80 && sup.getBoundingClientRect().top > innerHeight * .6;
+      dock.classList.toggle('on', on); dock.setAttribute('aria-hidden', String(!on)); dock.inert = !on;
+    };
+    addEventListener('scroll', upd, { passive: true }); upd();
+  }
+  function reveal() {
+    if (reduce || !('IntersectionObserver' in window)) { $$('.reveal').forEach(e => e.classList.add('in')); return; }
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' });
+    $$('.reveal').forEach(e => io.observe(e));
+  }
+
+  /* ---------- events ---------- */
+  addEventListener('popstate', () => { if (sheetOpen) closeSheet(true); else if (readerOpen) closeReader(true); });
+  document.addEventListener('click', async e => {
+    const t = e.target.closest('[data-jump],[data-work],[data-sheet],[data-close],[data-fold],[data-copy],[data-share],[data-dept],[data-mode-toggle],[data-read],[data-rd-close],[data-rd-view],[data-rd-step],[data-rd-go],[data-rd-share],[data-pcopy],[data-pshare]');
+    if (!t) return;
+    const d = t.dataset;
+    if (d.jump) { e.preventDefault(); if (sheetOpen) closeSheet(); jump(d.jump); }
+    else if (d.work != null) openSheet('work', +d.work);
+    else if (d.sheet) openSheet(d.sheet);
+    else if (t.hasAttribute('data-close')) closeSheet();
+    else if (d.fold) {
+      const el = document.getElementById(d.fold), open = el.dataset.open !== 'true';
+      el.dataset.open = String(open); t.setAttribute('aria-expanded', String(open)); $('span', t).textContent = open ? C.ui.less : C.ui.readOn;
+      if (!open) el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+    }
+    else if (d.copy) { await copy(d.copy); flash(t); toast(d.toast); }
+    else if (t.hasAttribute('data-share')) share({ title: C.site.name, text: `${C.site.role} · ${C.site.tagline}`, url: location.origin + '/' }, C.ui.copiedLink);
+    else if (d.dept != null) { $$('[data-dept]', body).forEach(b => b.setAttribute('aria-selected', String(b === t))); $('#dept-pane', body).innerHTML = dept(+d.dept); }
+    else if (t.hasAttribute('data-mode-toggle')) {
+      const next = isDark() ? 'light' : 'dark'; document.documentElement.dataset.mode = next;
+      try { localStorage.setItem('mode', next); } catch {} paintMode();
+    }
+    else if (d.read) openReader(d.read, d.view);
+    else if (t.hasAttribute('data-rd-close')) closeReader();
+    else if (d.rdView) { setView(d.rdView); if (d.rdView === 'paper') requestAnimationFrame(() => { track.scrollLeft = page * track.clientWidth; }); }
+    else if (d.rdStep) go(page + +d.rdStep);
+    else if (d.rdGo != null) go(+d.rdGo);
+    else if (t.hasAttribute('data-rd-share')) share({ title: `${C.site.name} · ${cur.title}`, text: `${cur.date} ${cur.title}`, url: `${location.origin}/?letter=${cur.id}` }, C.ui.copiedLink);
+    else if (d.pcopy) { const L = LS.find(x => x.id === d.pcopy); await copy(prayerText(L)); flash(t); toast(C.ui.copiedPray); }
+    else if (d.pshare) { const L = LS.find(x => x.id === d.pshare); share({ title: `${C.site.name} · ${L.prayTitle}`, text: prayerText(L) }, C.ui.copiedPray); }
+  });
+  document.addEventListener('keydown', e => {
+    if (readerOpen && !sheetOpen) {
+      if (e.key === 'Escape') { Z.s > 1 ? resetZoom() : closeReader(); }
+      else if (view === 'paper' && e.key === 'ArrowRight') go(page + 1);
+      else if (view === 'paper' && e.key === 'ArrowLeft') go(page - 1);
+      return;
+    }
+    if (!sheetOpen) return;
+    if (e.key === 'Escape') closeSheet();
+    if (e.key === 'Tab') {
+      const f = $$('a[href],button:not([disabled]),summary,iframe,[tabindex="0"]', $('.sheet', root)).filter(x => x.offsetParent);
+      if (!f.length) return; const a = f[0], z = f[f.length - 1];
+      if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); } else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+    }
+  });
+  addEventListener('resize', () => { if (readerOpen && view === 'paper') { resetZoom(); track.scrollLeft = page * track.clientWidth; } });
+
+  /* ---------- boot ---------- */
+  Promise.all([fetch('/content.json').then(r => r.json()), fetch('/letters.json').then(r => r.json()).catch(() => [])]).then(([c, l]) => {
+    C = c; LS = l;
+    $('#app').innerHTML = hero() + shine() + ccc() + calling() + letter() + vine() + support() + footer();
+    $('#app').removeAttribute('aria-busy');
+    $('#tabs').innerHTML = `<div class="tabs-in">${C.nav.map(n => `<a href="#${n.id}" data-jump="${n.id}" data-t="${n.id}">${esc(n.label)}</a>`).join('')}</div>`;
+    paintMode(); spy(); reveal();
+    const q = new URLSearchParams(location.search), h = location.hash.slice(1);
+    if (q.get('letter')) { history.replaceState(null, '', location.pathname + '#letter'); requestAnimationFrame(() => { jump('letter'); openReader(q.get('letter'), q.get('view')); }); }
+    else if (h && document.getElementById(h)) requestAnimationFrame(() => jump(h));
+    if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+})();
