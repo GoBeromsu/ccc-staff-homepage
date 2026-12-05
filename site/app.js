@@ -181,9 +181,15 @@
       <a class="foot-brand" href="#top"><img src="/icon.svg" width="30" height="30" alt=""><span><b>${esc(C.site.name)}</b>${C.site.team ? `<small>${esc(C.site.team)}</small>` : ''}</span></a>
       
     </div>
+    ${C.site.repo && C.ui.makePrompt ? (() => { const pr = C.ui.makePrompt.replace('{repo}', C.site.repo); return `<div class="make">
+      <h2 class="make-t">${esc(C.ui.makeTitle)}</h2>
+      <p class="make-l">${esc(C.ui.makeLead)}</p>
+      <pre class="make-p">${esc(pr)}</pre>
+      <div class="make-a"><button type="button" class="btn make-btn" data-copy="${esc(pr)}" data-toast="${esc(C.ui.copiedPrompt)}">${ic('copy')}<span>${esc(C.ui.makeCopy)}</span></button>
+      <a class="foot-gh" href="${esc(C.site.repo)}#readme" ${ext}>${ic('gh', 'i sm')}${esc(C.ui.makeMore)}</a></div>
+    </div>`; })() : ''}
     <div class="foot-bottom">
-      ${C.site.maker ? `<span>제작 <a href="${esc(C.site.makerUrl)}" ${ext}>${esc(C.site.maker)}</a></span>` : ''}
-      ${C.site.repo ? `<a class="foot-gh" href="${esc(C.site.repo)}#readme" ${ext}>${ic('gh', 'i sm')}GitHub 템플릿</a>` : ''}
+      ${C.site.maker ? `<span>제작 <b>${esc(C.site.maker)}</b>${C.site.makerUrl ? ` · <a href="${esc(C.site.makerUrl)}" ${ext}>${esc(C.site.makerUrl.replace(/^https?:\/\//, '').replace(/\/$/, ''))}</a>` : ''}</span>` : ''}
     </div>
   </div></footer>`;
 

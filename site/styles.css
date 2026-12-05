@@ -642,3 +642,15 @@ body{font-size:16.5px;line-height:1.75;font-feature-settings:'ss06' 0}
 /* footer: identity and credit only */
 .foot-top{justify-content:flex-start}
 .ccc-bg{object-position:50% 100%}
+
+/* ---- footer: template guide for other staff ---- */
+.make{margin-top:28px;padding:22px 20px;border-radius:18px;background:var(--card);border:1px solid var(--line)}
+.make-t{margin:0;font-size:18px;font-weight:800;letter-spacing:-.02em;color:var(--ink)}
+.make-l{margin:8px 0 0;font-size:15px;line-height:1.7;color:var(--soft)}
+.make-p{margin:14px 0 0;padding:14px 16px;border-radius:12px;background:var(--bg);border:1px dashed var(--line);font:500 14px/1.7 inherit;font-family:inherit;color:var(--ink);white-space:pre-wrap;word-break:keep-all;overflow-wrap:anywhere;user-select:all}
+.make-a{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-top:14px}
+.make-btn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 18px;border-radius:999px;border:0;background:var(--me-fill);color:var(--on-me);font:700 15px/1 inherit;font-family:inherit;cursor:pointer}
+.make-btn .i{width:18px;height:18px}
+.make-a .foot-gh{font-size:14px;font-weight:700;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
+.foot-bottom b{color:var(--ink);font-weight:700}
+.foot-bottom{justify-content:flex-start}

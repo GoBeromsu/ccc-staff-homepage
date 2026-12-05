@@ -185,6 +185,6 @@ scripts/assets.mjs       아이콘·링크 미리보기 다시 만들기
 
 ## 만든 사람과 라이선스
 
-[beomsukoh.com](https://beomsukoh.com)이 심주영 간사님께 선물한 홈페이지를 바탕으로 만들었습니다.
+고범수([beomsukoh.com](https://beomsukoh.com))가 심주영 간사님께 선물한 홈페이지를 바탕으로 만들었습니다.
 
 코드는 MIT 라이선스입니다. 글, 사진, 기도편지, 연락처는 각 간사님과 CCC·SHINE의 것이니 템플릿으로 쓸 때는 반드시 내 것으로 바꿔 주세요. 자세한 내용은 [LICENSE](LICENSE)에 있습니다.
