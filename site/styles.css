@@ -1,10 +1,11 @@
 /* Brand
-   me    : olive + window-light cream, taken from 심주영's own letter cover and Instagram (#4F503C, #E9DFC0)
+   me    : 심주영's letter interior: warm paper, brown ink, coral emphasis (#F05848), highlighter (#EEF530).
+           The olive window-light cover stays only on the letter itself.
    shine : CCC SHINE official yellow (#FABE3C)
    ccc   : CCC official violet (#6E1EF0) on kccc.org charcoal */
 :root{
-  --bg:#F7F5EE;--ink:#22231A;--soft:#5C5D4C;--faint:#8A8A77;--line:#E2DED1;--card:#EEEBE1;--raise:#FFFEFA;
-  --me:#4F503C;--me-hi:#3E3F2F;--on-me:#F7F2E2;--me-tint:#ECE9DD;--light:#E9DFC0;--accent:#8C7A45;
+  --bg:#FAF9F4;--ink:#2E2622;--soft:#6B615A;--faint:#9A918A;--line:#E8E4DB;--card:#F3F0E8;--raise:#FFFFFF;
+  --me:#F05848;--me-hi:#DE4535;--on-me:#FFFFFF;--me-tint:#FFF0EC;--light:#EEF530;--accent:#C9402F;--brown:#3B2E28;
   --shine:#FABE3C;--shine-tint:#FBF3DE;--shine-ink:#8A5E00;
   --ccc:#6E1EF0;--ccc-hi:#A77BFF;--ccc-bg:#252727;--ccc-card:#2F3232;--ccc-ink:#F3F3F4;--ccc-soft:#B3B8B8;
   --scrim:rgba(20,21,14,.5);--shadow:rgba(60,58,35,.22);
@@ -14,14 +15,14 @@
   color-scheme:light;
 }
 :root[data-mode=dark]{
-  --bg:#16170F;--ink:#ECE9DC;--soft:#B5B3A1;--faint:#858470;--line:#2D2E23;--card:#1F2017;--raise:#23241A;
-  --me:#D9D3B2;--me-hi:#EBE5C6;--on-me:#1A1B12;--me-tint:#24251B;--light:#3A3A2A;--accent:#D6C48C;
+  --bg:#17130F;--ink:#F3EEE8;--soft:#B9AFA7;--faint:#8A8079;--line:#2E2722;--card:#211C18;--raise:#28211C;
+  --me:#FF6B5B;--me-hi:#FF8273;--on-me:#1A120F;--me-tint:#2A1C18;--light:#EEF530;--accent:#FF8A7C;--brown:#F3EEE8;
   --shine-tint:#1E1C12;--shine-ink:#FABE3C;--ccc-bg:#1B1C1C;--ccc-card:#262828;
   --scrim:rgba(0,0,0,.6);--shadow:rgba(0,0,0,.5);color-scheme:dark;
 }
 @media (prefers-color-scheme:dark){:root:not([data-mode=light]){
-  --bg:#16170F;--ink:#ECE9DC;--soft:#B5B3A1;--faint:#858470;--line:#2D2E23;--card:#1F2017;--raise:#23241A;
-  --me:#D9D3B2;--me-hi:#EBE5C6;--on-me:#1A1B12;--me-tint:#24251B;--light:#3A3A2A;--accent:#D6C48C;
+  --bg:#17130F;--ink:#F3EEE8;--soft:#B9AFA7;--faint:#8A8079;--line:#2E2722;--card:#211C18;--raise:#28211C;
+  --me:#FF6B5B;--me-hi:#FF8273;--on-me:#1A120F;--me-tint:#2A1C18;--light:#EEF530;--accent:#FF8A7C;--brown:#F3EEE8;
   --shine-tint:#1E1C12;--shine-ink:#FABE3C;--ccc-bg:#1B1C1C;--ccc-card:#262828;
   --scrim:rgba(0,0,0,.6);--shadow:rgba(0,0,0,.5);color-scheme:dark;
 }}
@@ -387,3 +388,34 @@ details[open] > summary .pm{transform:rotate(45deg)}
 .pg{display:block;padding:6px 14px}
 .pg-in{width:100%;height:100%;max-width:none;max-height:none;display:block}
 .pg-in img{width:100%;height:100%;max-width:none;max-height:none;object-fit:contain;border-radius:0;box-shadow:none;filter:drop-shadow(0 18px 36px rgba(0,0,0,.55))}
+
+/* ---- letter-interior language: coral dot labels, highlighter headings, brown numbers ---- */
+.eyebrow{color:var(--ink);display:flex;align-items:center;gap:8px;letter-spacing:.02em}
+.eyebrow::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--me);flex:none}
+.sec-shine .eyebrow::before{background:var(--shine)}
+.sec-ccc .eyebrow::before{background:var(--ccc-hi)}
+.sec[data-theme=me] .sec-title{display:inline;background:linear-gradient(transparent 62%,color-mix(in srgb,var(--light) 85%,transparent) 62% 94%,transparent 94%);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+:root[data-mode=dark] .sec[data-theme=me] .sec-title{background:linear-gradient(transparent 62%,color-mix(in srgb,var(--light) 28%,transparent) 62% 94%,transparent 94%)}
+@media (prefers-color-scheme:dark){:root:not([data-mode=light]) .sec[data-theme=me] .sec-title{background:linear-gradient(transparent 62%,color-mix(in srgb,var(--light) 28%,transparent) 62% 94%,transparent 94%)}}
+.sec-head .sec-title + *{margin-top:0}
+.hero-role{display:flex;align-items:center;gap:8px}
+.hero-role::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--me);flex:none}
+.hero-tag{color:var(--ink)}
+.hero-tag span{background:linear-gradient(transparent 60%,color-mix(in srgb,var(--light) 85%,transparent) 60% 92%,transparent 92%);-webkit-box-decoration-break:clone;box-decoration-break:clone}
+:root[data-mode=dark] .hero-tag span{background:linear-gradient(transparent 60%,color-mix(in srgb,var(--light) 30%,transparent) 60% 92%,transparent 92%)}
+@media (prefers-color-scheme:dark){:root:not([data-mode=light]) .hero-tag span{background:linear-gradient(transparent 60%,color-mix(in srgb,var(--light) 30%,transparent) 60% 92%,transparent 92%)}}
+.tabs a[aria-current]{background:var(--ink);color:var(--bg)}
+.motto{background:var(--me-tint);color:var(--ink);border-left:4px solid var(--me)}
+.motto .window{display:none}
+.motto figcaption{color:var(--accent);opacity:1}
+.verse{border-left-color:var(--me)}
+.sec-letter{background:var(--card)}
+.chip-new{background:var(--light);color:#2E2622}
+.pn{background:var(--brown);color:var(--bg)}
+.pray{background:var(--card)}
+.letter-prose h3{display:inline-block;color:#2E2622;background:var(--light);padding:1px 8px;margin:30px 0 12px}
+.reader{background:#1E1915;color:#F3EEE8}
+.rd-seg button[aria-selected=true]{background:#F3EEE8;color:#2E2622}
+.rd-thumbs button[aria-current]{outline-color:var(--me)}
+.foot-id .label{font-size:12.5px;font-weight:800;letter-spacing:.04em;color:var(--ink);display:flex;align-items:center;gap:7px}
+.foot-id .label::before{content:'';width:7px;height:7px;border-radius:50%;background:var(--me)}

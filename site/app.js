@@ -17,7 +17,7 @@
     const d = isDark(), b = $('[data-mode-toggle]');
     $('use', b).setAttribute('href', d ? '#i-sun' : '#i-moon');
     b.setAttribute('aria-label', d ? '라이트 모드' : '다크 모드');
-    $$('meta[name="theme-color"]').forEach(m => m.setAttribute('content', d ? '#16170F' : '#F7F5EE'));
+    $$('meta[name="theme-color"]').forEach(m => m.setAttribute('content', d ? '#17130F' : '#FAF9F4'));
   }
   sysDark.addEventListener?.('change', paintMode);
 
@@ -33,7 +33,7 @@
     <div class="hero-text">
       <p class="hero-role">${esc(C.site.role)}</p>
       <h1 class="hero-name">${esc(C.site.name)}</h1>
-      <p class="hero-tag">${esc(C.site.tagline)}</p>
+      <p class="hero-tag"><span>${esc(C.site.tagline)}</span></p>
       <p class="hero-lead">${esc(C.shine.lead)}</p>
     </div>
   </section>`;
@@ -174,7 +174,7 @@
 
   const footer = () => `
   <footer class="foot"><div class="wrap foot-in">
-    <div class="foot-id"><img src="/icon.svg" width="26" height="26" alt=""><b>${esc(C.site.name)}</b><span class="hand">Team [Vine Branch]</span></div>
+    <div class="foot-id"><img src="/icon.svg" width="26" height="26" alt=""><b>${esc(C.site.name)}</b><span class="label">TEAM : VINE - BRANCH</span></div>
     <div class="social"><a class="ibtn ring" href="${esc(C.site.instagram)}" ${ext} aria-label="인스타그램">${ic('ig')}</a><a class="ibtn ring" href="mailto:${esc(C.support.email)}" aria-label="${esc(C.ui.supMail)}">${ic('mail')}</a></div>
   </div></footer>`;
 
