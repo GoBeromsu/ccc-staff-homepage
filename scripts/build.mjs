@@ -27,7 +27,7 @@ const SITE = profile.site;
 const T = profile.theme || {};
 const M = (profile.ministry && profile.ministry.color) || {};
 const vars = (t, m) => [
-  t.primary && `--me:${t.primary}`, t.primaryHover && `--me-hi:${t.primaryHover}`, t.onPrimary && `--on-me:${t.onPrimary}`,
+  t.primary && `--me:${t.primary}`, t.primaryHover && `--me-hi:${t.primaryHover}`, (t.fill || t.primary) && `--me-fill:${t.fill || t.primary}`, t.onPrimary && `--on-me:${t.onPrimary}`,
   t.tint && `--me-tint:${t.tint}`, t.accent && `--accent:${t.accent}`, t.highlight && `--light:${t.highlight}`,
   m.base && `--ministry:${m.base}`, m.onBase && `--on-ministry:${m.onBase}`, m.ink && `--ministry-ink:${m.ink}`
 ].filter(Boolean).join(';');

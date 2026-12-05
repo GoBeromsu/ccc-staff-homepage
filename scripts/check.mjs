@@ -47,6 +47,37 @@ if (P.ministry?.logo) img(P.ministry.logo, 0, '부서 로고');
 if (P.ministry?.works?.some(w => !w.photos?.length)) err('사역 카드에는 사진이 한 장 이상 있어야 합니다 (ministry.works[].photos)');
 img('img/ccc/ccc-bg.jpg', 0, 'CCC 배경');
 
+
+/* media hygiene: location data, file weight, alt text */
+// Reads the JPEG APP1 Exif block and walks IFD0 for the GPS pointer tag (0x8825).
+function hasGps(b) {
+  if (b[0] !== 0xff || b[1] !== 0xd8) return false;
+  let i = 2;
+  while (i + 4 < b.length && b[i] === 0xff) {
+    const m = b[i + 1], len = b.readUInt16BE(i + 2);
+    if (m === 0xe1 && b.toString('ascii', i + 4, i + 8) === 'Exif') {
+      const t = i + 10, le = b.toString('ascii', t, t + 2) === 'II';
+      const u16 = o => le ? b.readUInt16LE(o) : b.readUInt16BE(o), u32 = o => le ? b.readUInt32LE(o) : b.readUInt32BE(o);
+      const ifd = t + u32(t + 4), n = u16(ifd);
+      for (let k = 0; k < n; k++) if (u16(ifd + 2 + k * 12) === 0x8825) return true;
+      return false;
+    }
+    if (m === 0xda) break;
+    i += 2 + len;
+  }
+  return false;
+}
+const walk = d => existsSync(d) ? readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]) : [];
+const media = [...walk(join(ROOT, 'site/img')), ...walk(join(ROOT, 'letters'))].filter(f => ['.jpg', '.jpeg', '.png', '.webp'].includes(extname(f).toLowerCase()));
+for (const f of media) {
+  const b = readFileSync(f), rel = f.slice(ROOT.length);
+  if (hasGps(b)) err(`${rel}: 사진에 위치정보(GPS)가 들어 있습니다. 빌드가 메타데이터를 지우지만, 원본도 지운 뒤 넣으세요`);
+  const kb = b.length / 1024;
+  if (kb > 2048) err(`${rel}: ${Math.round(kb)}KB — 2MB 이하로 줄이세요 (긴 변 1800px, JPEG 품질 80 정도)`);
+  else if (kb > 900) warn(`${rel}: ${Math.round(kb)}KB — 조금 무겁습니다`);
+}
+if (P.site?.photo && !P.site.photo.alt) err('site.photo.alt 가 비어 있습니다 (예: "홍길동 간사")');
+
 /* letters: real dates only, nothing in the future */
 const today = new Date(); const ymd = today.toISOString().slice(0, 10);
 const LD = join(ROOT, 'letters');
@@ -63,9 +94,8 @@ const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
 const BG = { light: '#FAF9F4', dark: '#17130F' };
 for (const mode of ['light', 'dark']) {
   const t = P.theme?.[mode]; if (!t) { err(`theme.${mode} 가 없습니다`); continue; }
-  const r1 = ratio(t.primary, t.onPrimary), r2 = ratio(t.accent, BG[mode]);
-  if (r1 < 3) err(`theme.${mode}: 버튼 글자(onPrimary)와 바탕(primary) 대비 ${r1.toFixed(2)}:1 — 3:1 이상이어야 합니다`);
-  else if (r1 < 4.5) warn(`theme.${mode}: 버튼 글자 대비 ${r1.toFixed(2)}:1 — 굵은 글자라 읽히지만 4.5:1 이상이면 더 좋습니다`);
+  const r1 = ratio(t.fill || t.primary, t.onPrimary), r2 = ratio(t.accent, BG[mode]);
+  if (r1 < 4.5) err(`theme.${mode}: 버튼 글자(onPrimary)와 버튼 바탕(fill, 없으면 primary) 대비 ${r1.toFixed(2)}:1 — 4.5:1 이상이어야 합니다. 브랜드색은 primary에 두고, 조금 진한 fill을 따로 정하세요`);
   if (r2 < 4.5) err(`theme.${mode}: 강조 글자색(accent)과 바탕 대비 ${r2.toFixed(2)}:1 — 4.5:1 이상이어야 합니다`);
 }
 

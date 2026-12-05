@@ -1,0 +1,140 @@
+// Rendered-page QA: opens the built site in Chrome at phone and desktop widths, light and dark,
+// and fails on what a person would notice: overflow, tiny text, blurry or broken images, console errors,
+// missing alt text, and interactions that do not open.
+// Needs Google Chrome and playwright-core:  npm i -D playwright-core
+// Usage:  node scripts/build.mjs && node scripts/qa.mjs [url]     (default: serves dist/ itself)
+// Writes screen-by-screen screenshots to qa/ so a reviewer (person or a separate agent) can look at them.
+import { createServer } from 'node:http';
+import { readFileSync, existsSync, mkdirSync, statSync } from 'node:fs';
+import { join, extname } from 'node:path';
+import { createRequire } from 'node:module';
+
+const ROOT = new URL('..', import.meta.url).pathname;
+const require = createRequire(import.meta.url);
+let chromium;
+try { ({ chromium } = require('playwright-core')); } catch { console.error('playwright-core 가 없습니다: npm i -D playwright-core'); process.exit(2); }
+const CHROME = process.env.CHROME_PATH || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', 'C:/Program Files/Google/Chrome/Application/chrome.exe'].find(existsSync);
+
+/* serve dist/ unless a URL is given */
+let url = process.argv[2], server;
+if (!url) {
+  const DIST = join(ROOT, 'dist');
+  if (!existsSync(DIST)) { console.error('먼저 node scripts/build.mjs 를 실행하세요'); process.exit(2); }
+  const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon', '.txt': 'text/plain', '.webmanifest': 'application/manifest+json' };
+  server = createServer((req, res) => {
+    let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    let f = join(DIST, p);
+    if (!f.startsWith(DIST) || !existsSync(f) || statSync(f).isDirectory()) f = join(DIST, 'index.html');
+    res.writeHead(200, { 'content-type': TYPES[extname(f)] || 'application/octet-stream' });
+    res.end(readFileSync(f));
+  }).listen(0, '127.0.0.1');
+  await new Promise(r => server.on('listening', r));
+  url = `http://127.0.0.1:${server.address().port}/`;
+}
+const local = /127\.0\.0\.1|localhost/.test(url);
+
+const OUT = join(ROOT, 'qa'); mkdirSync(OUT, { recursive: true });
+const fails = [], warns = [];
+const fail = m => fails.push(m), warn = m => warns.push(m);
+const browser = await chromium.launch(CHROME ? { executablePath: CHROME } : {});
+
+const VIEWS = [
+  { tag: 'phone-320', w: 320, h: 640, mobile: true, scheme: 'light' },
+  { tag: 'phone-390', w: 390, h: 844, mobile: true, scheme: 'light' },
+  { tag: 'phone-390-dark', w: 390, h: 844, mobile: true, scheme: 'dark' },
+  { tag: 'desktop-1280', w: 1280, h: 860, mobile: false, scheme: 'light' }
+];
+
+for (const v of VIEWS) {
+  const ctx = await browser.newContext({ viewport: { width: v.w, height: v.h }, deviceScaleFactor: 2, isMobile: v.mobile, hasTouch: v.mobile, colorScheme: v.scheme });
+  const page = await ctx.newPage();
+  const errs = [];
+  page.on('pageerror', e => errs.push(e.message));
+  page.on('response', r => { if (r.status() >= 400 && !(local && r.url().includes('/_vercel/image'))) errs.push(`${r.status()} ${r.url()}`); });
+  page.on('console', m => { if (m.type() === 'error' && !/_vercel\/image|docs\.google|requestStorageAccess/.test(m.text())) errs.push(m.text()); });
+  await page.goto(url, { waitUntil: 'networkidle' });
+  await page.waitForSelector('.hero-name', { timeout: 15000 });
+
+  // scroll the whole page so lazy images load, then reveal everything
+  const H = await page.evaluate(() => document.documentElement.scrollHeight);
+  for (let y = 0; y < H; y += Math.round(v.h * 0.8)) { await page.evaluate(y => scrollTo(0, y), y); await page.waitForTimeout(120); }
+  await page.evaluate(() => document.querySelectorAll('.reveal').forEach(e => e.classList.add('in')));
+  await page.waitForTimeout(800);
+
+  const r = await page.evaluate(() => {
+    const out = { overflow: document.documentElement.scrollWidth > innerWidth + 1, small: [], fonts: new Set(), imgs: [] };
+    for (const el of document.querySelectorAll('body *')) {
+      if (!el.offsetParent && getComputedStyle(el).position !== 'fixed') continue;
+      const own = [...el.childNodes].some(n => n.nodeType === 3 && n.textContent.trim());
+      if (!own) continue;
+      const cs = getComputedStyle(el);
+      if (el.closest('.vh,[aria-hidden="true"]')) continue;
+      out.fonts.add(cs.fontFamily.split(',')[0].replace(/"/g, ''));
+      if (parseFloat(cs.fontSize) < 14) out.small.push(`${el.tagName.toLowerCase()}.${el.className} "${el.textContent.trim().slice(0, 20)}" ${cs.fontSize}`);
+    }
+    for (const i of document.images) {
+      if (!i.offsetParent || i.closest('.sheet-root[hidden],.reader[hidden],[hidden]')) continue;
+      const b = i.getBoundingClientRect();
+      if (b.width < 40) continue;
+      out.imgs.push({ src: i.currentSrc || i.src, alt: i.getAttribute('alt'), decorative: i.getAttribute('alt') === '', nw: i.naturalWidth, nh: i.naturalHeight, w: b.width, h: b.height, ok: i.complete && i.naturalWidth > 0, fit: getComputedStyle(i).objectFit });
+    }
+    out.fonts = [...out.fonts];
+    return out;
+  });
+  if (r.overflow) fail(`${v.tag}: 가로로 넘칩니다`);
+  r.small.forEach(s => fail(`${v.tag}: 14px 미만 글자 ${s}`));
+  if (r.fonts.length > 1) fail(`${v.tag}: 글꼴이 여러 개입니다 ${r.fonts.join(', ')}`);
+  const dpr = 2;
+  for (const im of r.imgs) {
+    const name = decodeURIComponent(im.src.split('url=')[1]?.split('&')[0] || im.src.split('/').slice(-2).join('/'));
+    if (!im.ok) { fail(`${v.tag}: 이미지가 안 뜹니다 ${name}`); continue; }
+    if (im.alt === null) fail(`${v.tag}: alt 속성이 없습니다 ${name}`);
+    // the source must cover the displayed box at 2x (object-fit: cover crops, so compare the larger ratio)
+    const need = im.fit === 'cover' ? Math.max(im.w / im.nw, im.h / im.nh) : Math.min(im.w / im.nw, im.h / im.nh);
+    const scale = need * dpr;
+    if (local) { if (scale > 1.6) fail(`${v.tag}: 흐린 이미지(원본이 화면보다 ${scale.toFixed(1)}배 작음) ${name}`); else if (scale > 1.15) warn(`${v.tag}: 조금 작은 이미지(${scale.toFixed(1)}배) ${name}`); }
+    if (im.nh && Math.abs(im.nw / im.nh - im.w / im.h) > 0.02 && im.fit !== 'cover' && im.fit !== 'contain') fail(`${v.tag}: 비율이 찌그러졌습니다 ${name}`);
+  }
+  errs.forEach(e => fail(`${v.tag}: ${e}`));
+  {
+    // Screen-by-screen shots, exactly what a visitor sees while scrolling (full-page captures can drop lazy images).
+    const sctx = await browser.newContext({ viewport: { width: v.w, height: v.h }, deviceScaleFactor: 1, isMobile: v.mobile, hasTouch: v.mobile, colorScheme: v.scheme });
+    const sp = await sctx.newPage();
+    await sp.goto(url, { waitUntil: 'networkidle' });
+    await sp.evaluate(() => { const d = document.getElementById('dock'); if (d) d.style.visibility = 'hidden'; });
+    const SH = await sp.evaluate(() => document.documentElement.scrollHeight);
+    const step = Math.round(v.h * 0.9);
+    for (let y = 0, n = 0; y < SH; y += step, n++) {
+      await sp.evaluate(y => scrollTo(0, y), y);
+      await sp.waitForTimeout(450);
+      await sp.evaluate(async () => { await Promise.all([...document.images].filter(i => !i.complete).map(i => new Promise(r => { i.onload = i.onerror = r; setTimeout(r, 4000); }))); document.querySelectorAll('.reveal').forEach(e => e.classList.add('in')); });
+      await sp.waitForTimeout(250);
+      await sp.screenshot({ path: join(OUT, `${v.tag}-${String(n).padStart(2, '0')}.jpg`), type: 'jpeg', quality: 72 });
+    }
+    await sctx.close();
+  }
+
+  // interactions (phone light only)
+  if (v.tag === 'phone-390') {
+    const tryOpen = async (sel, opened, label) => {
+      const el = page.locator(sel).first();
+      if (!(await el.count())) return;
+      await el.scrollIntoViewIfNeeded(); await el.click(); await page.waitForTimeout(500);
+      if (!(await page.locator(opened).first().isVisible())) fail(`상호작용: ${label} 이(가) 열리지 않습니다`);
+      await page.screenshot({ path: join(OUT, `open-${label}.jpg`), type: 'jpeg', quality: 72 });
+      await page.goBack(); await page.waitForTimeout(400);
+      if (await page.locator(opened).first().isVisible()) fail(`상호작용: 뒤로 가기로 ${label} 이(가) 닫히지 않습니다`);
+    };
+    await tryOpen('[data-work]', '.sheet-root.on', '사역');
+    await tryOpen('.lt-card', '.reader.on', '기도편지');
+    await tryOpen('#dock .dock-ic', '.sheet-root.on', '연락');
+  }
+  await ctx.close();
+}
+await browser.close();
+server?.close();
+
+for (const w of warns) console.log('  주의 ·', w);
+for (const f of fails) console.log('  실패 ·', f);
+console.log(`\n${fails.length ? `실패 ${fails.length}개` : '통과'}, 주의 ${warns.length}개 · 스크린샷: qa/`);
+process.exit(fails.length ? 1 : 0);

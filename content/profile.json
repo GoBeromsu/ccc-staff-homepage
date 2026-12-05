@@ -30,7 +30,8 @@
   "theme": {
     "light": {
       "primary": "#F05848",
-      "primaryHover": "#DE4535",
+      "fill": "#D63F2F",
+      "primaryHover": "#BF3324",
       "onPrimary": "#FFFFFF",
       "tint": "#FFF0EC",
       "accent": "#C9402F",
@@ -42,7 +43,8 @@
       "onPrimary": "#1A120F",
       "tint": "#2A1C18",
       "accent": "#FF8A7C",
-      "highlight": "#EEF530"
+      "highlight": "#EEF530",
+      "fill": "#FF6B5B"
     }
   },
   "calling": {

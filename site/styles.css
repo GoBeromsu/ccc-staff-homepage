@@ -5,7 +5,7 @@
    ccc   : CCC official violet (#6E1EF0) on kccc.org charcoal */
 :root{
   --bg:#FAF9F4;--ink:#2E2622;--soft:#584F49;--faint:#7E756E;--line:#E8E4DB;--card:#F3F0E8;--raise:#FFFFFF;
-  --me:#F05848;--me-hi:#DE4535;--on-me:#FFFFFF;--me-tint:#FFF0EC;--light:#EEF530;--accent:#C9402F;--brown:#3B2E28;
+  --me:#F05848;--me-fill:#D63F2F;--me-hi:#BF3324;--on-me:#FFFFFF;--me-tint:#FFF0EC;--light:#EEF530;--accent:#C9402F;--brown:#3B2E28;
   --ministry:#FABE3C;--on-ministry:#2B2105;--ministry-tint:#FBF3DE;--ministry-ink:#8A5E00;
   --ccc:#6E1EF0;--ccc-hi:#A77BFF;--ccc-bg:#252727;--ccc-card:#2F3232;--ccc-ink:#F3F3F4;--ccc-soft:#B3B8B8;
   --scrim:rgba(20,21,14,.5);--shadow:rgba(60,58,35,.22);
@@ -16,13 +16,13 @@
 }
 :root[data-mode=dark]{
   --bg:#17130F;--ink:#F3EEE8;--soft:#CBC2BA;--faint:#A39990;--line:#2E2722;--card:#211C18;--raise:#28211C;
-  --me:#FF6B5B;--me-hi:#FF8273;--on-me:#1A120F;--me-tint:#2A1C18;--light:#EEF530;--accent:#FF8A7C;--brown:#F3EEE8;
+  --me:#FF6B5B;--me-fill:#FF6B5B;--me-hi:#FF8273;--on-me:#1A120F;--me-tint:#2A1C18;--light:#EEF530;--accent:#FF8A7C;--brown:#F3EEE8;
   --ministry-tint:#1E1C12;--ministry-ink:#FABE3C;--ccc-bg:#1B1C1C;--ccc-card:#262828;
   --scrim:rgba(0,0,0,.6);--shadow:rgba(0,0,0,.5);color-scheme:dark;
 }
 @media (prefers-color-scheme:dark){:root:not([data-mode=light]){
   --bg:#17130F;--ink:#F3EEE8;--soft:#CBC2BA;--faint:#A39990;--line:#2E2722;--card:#211C18;--raise:#28211C;
-  --me:#FF6B5B;--me-hi:#FF8273;--on-me:#1A120F;--me-tint:#2A1C18;--light:#EEF530;--accent:#FF8A7C;--brown:#F3EEE8;
+  --me:#FF6B5B;--me-fill:#FF6B5B;--me-hi:#FF8273;--on-me:#1A120F;--me-tint:#2A1C18;--light:#EEF530;--accent:#FF8A7C;--brown:#F3EEE8;
   --ministry-tint:#1E1C12;--ministry-ink:#FABE3C;--ccc-bg:#1B1C1C;--ccc-card:#262828;
   --scrim:rgba(0,0,0,.6);--shadow:rgba(0,0,0,.5);color-scheme:dark;
 }}
@@ -57,7 +57,7 @@ main:focus{outline:none}
 .ibtn{display:inline-grid;place-items:center;width:44px;height:44px;border-radius:50%;color:var(--ink);transition:background .15s,transform .15s}
 .ibtn:hover{background:var(--card)}.ibtn:active{transform:scale(.94)}
 .ibtn.ring{border:1px solid var(--line)}
-.ibtn.solid{background:var(--me);color:var(--on-me)}.ibtn.solid:hover{background:var(--me-hi)}
+.ibtn.solid{background:var(--me-fill);color:var(--on-me)}.ibtn.solid:hover{background:var(--me-hi)}
 .tabs{height:var(--tabs)}
 .tabs-in{height:100%;width:min(1080px,100% - 2*var(--pad) + 8px);margin-inline:auto;display:flex;gap:4px;align-items:center;overflow-x:auto;scrollbar-width:none;mask-image:linear-gradient(90deg,#000 88%,transparent)}
 .tabs-in::-webkit-scrollbar{display:none}
@@ -100,7 +100,7 @@ main:focus{outline:none}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:50px;padding:0 20px;border-radius:14px;font-size:15.5px;font-weight:700;letter-spacing:-.02em;transition:transform .15s,background .15s}
 .btn:active{transform:scale(.98)}
 .btn .i{width:20px;height:20px}
-.btn-me{background:var(--me);color:var(--on-me)}.btn-me:hover{background:var(--me-hi)}
+.btn-me{background:var(--me-fill);color:var(--on-me)}.btn-me:hover{background:var(--me-hi)}
 .btn-soft{background:var(--card);color:var(--ink)}.btn-soft:hover{background:var(--line)}
 .btn-ccc{background:var(--ccc);color:#fff}.btn-ccc:hover{filter:brightness(1.1)}
 .row-head{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;margin-top:36px}
@@ -260,7 +260,7 @@ details[open] > summary .pm{transform:rotate(45deg)}
 .dock-ic{display:grid;place-items:center;width:50px;height:50px;border-radius:16px;background:var(--card);color:var(--ink)}
 .dock-pill,.dock-main{display:flex;align-items:center;gap:7px;height:50px;padding:0 16px;border-radius:16px;font-weight:750;font-size:15px;letter-spacing:-.02em;white-space:nowrap}
 .dock-pill{background:var(--card);color:var(--ink)}
-.dock-main{background:var(--me);color:var(--on-me)}
+.dock-main{background:var(--me-fill);color:var(--on-me)}
 .dock .i{width:20px;height:20px}
 @media (min-width:860px){.dock{left:auto;right:28px;transform:translateY(140%)}.dock.on{transform:none}}
 
@@ -335,7 +335,7 @@ details[open] > summary .pm{transform:rotate(45deg)}
 .rd-seg button{display:flex;align-items:center;gap:6px;height:34px;padding:0 14px;border-radius:9px;font-size:14px;font-weight:700;opacity:.7}
 .rd-seg button .i{width:17px;height:17px}
 .rd-seg button[aria-selected=true]{background:#EFEADA;color:#1B1C13;opacity:1}
-.reader[data-view=text] .rd-seg button[aria-selected=true]{background:var(--me);color:var(--on-me)}
+.reader[data-view=text] .rd-seg button[aria-selected=true]{background:var(--me-fill);color:var(--on-me)}
 .rd-paper{position:relative;flex:1;display:flex;flex-direction:column;min-height:0}
 .rd-track{flex:1;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none;outline:none;overscroll-behavior:contain}
 .rd-track::-webkit-scrollbar{display:none}
@@ -576,3 +576,69 @@ body{font-size:16.5px;line-height:1.75;font-feature-settings:'ss06' 0}
 /* ---- v11 finish ---- */
 .pull{max-width:720px}
 .prose a.tel{color:var(--accent);font-weight:700;text-decoration:underline;text-underline-offset:3px;white-space:nowrap}
+
+/* ---- v12: independent review fixes ---- */
+/* 1+5. CCC: photo with text over the sky/trees at the top, body on paper (no wide charcoal band) */
+.sec-ccc{background:var(--bg);color:var(--ink)}
+.ccc-hero{align-items:flex-start;min-height:min(72vh,520px)}
+.ccc-bg{object-position:50% 78%}
+.ccc-hero::after{background:linear-gradient(180deg,rgba(14,12,20,.82) 0%,rgba(14,12,20,.55) 34%,rgba(14,12,20,0) 62%)}
+.ccc-hero-in{padding:40px 0 0}
+.ccc-body{color:var(--ink);padding:36px 0 64px}
+.sec-ccc .h4{color:var(--soft)}
+.sec-ccc .prose p{color:var(--ink)}
+.stats li{background:var(--card)}
+.stats span{color:var(--soft)}
+.more-link{color:var(--ink);border-color:var(--line)}
+.more-link:hover{color:var(--ink)}
+.more-link .i{color:var(--ccc)}
+:root[data-mode=dark] .more-link .i{color:var(--ccc-hi)}
+@media (prefers-color-scheme:dark){:root:not([data-mode=light]) .more-link .i{color:var(--ccc-hi)}}
+.sec-ccc + .sec{border-top:1px solid var(--line)}
+/* 3. phone first screen: head and shoulders, tighter gap so the ministry starts in view */
+@media (max-width:859px){.hero-photo{aspect-ratio:1/1}.hero{padding-bottom:20px}.sec-ministry{padding-top:36px}}
+/* 11. desktop: one left edge for every section */
+@media (min-width:860px){.wrap.narrow{width:min(1080px,100% - 2*var(--pad))}.wrap.narrow > *{max-width:720px}}
+/* 12. dark highlighter: bright thin stripe instead of a muddy fill; tabs can scroll past the fade */
+:root[data-mode=dark] .sec[data-theme=me] .sec-title,:root[data-mode=dark] .hero-tag span{background:linear-gradient(transparent 86%,var(--light) 86% 95%,transparent 95%)}
+@media (prefers-color-scheme:dark){:root:not([data-mode=light]) .sec[data-theme=me] .sec-title,:root:not([data-mode=light]) .hero-tag span{background:linear-gradient(transparent 86%,var(--light) 86% 95%,transparent 95%)}}
+.tabs-in::after{content:'';flex:0 0 40px}
+.sheet-root[data-theme=ministry] .sheet-head h2{box-shadow:none}
+/* 9. dock: say what the pen does; icon only on very narrow phones */
+@media (max-width:359px){.dock-pill span{display:none}.dock-pill{padding:0 14px}}
+/* 2. contact sheet: icons only */
+.contact a{padding:18px 4px}
+.contact .i{width:28px;height:28px}
+/* 8. desktop: dock centered at the bottom so it never sits on section icons */
+@media (min-width:860px){.dock{left:50%;right:auto;transform:translate(-50%,140%)}.dock.on{transform:translate(-50%,0)}.foot{padding-bottom:110px}}
+
+/* ---- v13: second review ---- */
+/* phone first screen: shorter portrait so the ministry starts in view */
+@media (max-width:859px){.hero-photo{aspect-ratio:5/4}.hero-photo img{object-position:50% 30%}.hero{gap:16px}.hero-name{margin-top:2px}}
+/* desktop: centered column for reading sections; wide sections keep the 1080 grid */
+@media (min-width:860px){.wrap.narrow{width:min(760px,100% - 2*var(--pad))}.wrap.narrow > *{max-width:none}.hero{min-height:0;padding-top:24px}}
+/* CCC: only the logo and motto sit on the photo, over the sky and trees */
+.ccc-hero{min-height:min(64vh,460px)}
+.ccc-bg{object-position:50% 85%}
+.ccc-hero::after{background:linear-gradient(180deg,rgba(14,12,20,.78) 0%,rgba(14,12,20,.5) 30%,rgba(14,12,20,0) 55%)}
+.ccc-en{font-size:14px;opacity:.9}
+.ccc-vision-line{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin:0 0 28px;font-size:16px;color:var(--soft)}
+.ccc-vision-line small{font-size:14px;font-weight:700;color:var(--ccc)}
+:root[data-mode=dark] .ccc-vision-line small{color:var(--ccc-hi)}
+@media (prefers-color-scheme:dark){:root:not([data-mode=light]) .ccc-vision-line small{color:var(--ccc-hi)}}
+.ccc-vision-line b{font-size:18px;color:var(--ink)}
+.figures{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 24px;margin:8px 0 0;padding:18px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+@media (min-width:700px){.figures{grid-template-columns:repeat(4,minmax(0,1fr))}}
+.figures dt{font-size:14px;color:var(--soft)}
+.figures dd{margin:2px 0 0;font-size:28px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+/* Vine: vine → branch → fruit as one flow, no cards */
+.flow{list-style:none;margin:8px 0 28px;padding:0;counter-reset:f}
+.flow li{position:relative;padding:0 0 22px 26px}
+.flow li::before{content:'';position:absolute;left:4px;top:12px;width:9px;height:9px;border-radius:50%;background:var(--me)}
+.flow li:not(:last-child)::after{content:'';position:absolute;left:8px;top:28px;bottom:2px;width:1px;background:var(--line)}
+.flow-k{margin:0;font-size:16.5px;color:var(--accent);font-weight:700}
+.flow-k b{color:var(--ink);font-size:19px;margin-left:4px}
+.flow-d{margin:4px 0 0;font-size:16.5px;line-height:1.8;color:var(--ink)}
+/* footer: identity and credit only */
+.foot-top{justify-content:flex-start}
+.ccc-bg{object-position:50% 100%}

@@ -6,7 +6,7 @@
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2FGoBeromsu%2Fshimjuyoung&project-name=ccc-staff-homepage&repository-name=ccc-staff-homepage)
 &nbsp;
-[예시 보기](https://shimjuyoung.vercel.app) · [에이전트 안내](AGENTS.md) · [디자인 기준](docs/DESIGN.md)
+[예시 보기](https://shimjuyoung.vercel.app) · [에이전트 안내](AGENTS.md) · [디자인 기준](docs/DESIGN.md) · [사진 가이드](docs/MEDIA.md)
 
 <img src="docs/preview.jpg" alt="휴대폰에서 본 홈페이지: 소개, 사역 사진, 기도편지 보기, 다크 모드" width="100%">
 
@@ -31,7 +31,7 @@ https://github.com/GoBeromsu/shimjuyoung
 
 에이전트가 묻는 것은 이름, 직분과 부서, 사명 한 문장, 부르심 이야기, 하는 사역, 공개할 연락처, 후원 안내, 동역자 팀, 기도편지입니다. 아래 자료를 미리 모아 두면 빨라집니다.
 
-- 프로필 사진 1장과 사역별 사진 (가장 큰 원본, [사진 가이드](docs/DESIGN.md#6-사진-가이드) 참고)
+- 프로필 사진 1장과 사역별 사진 (카카오톡 압축본이 아닌 원본, [사진 가이드](docs/MEDIA.md) 참고)
 - 지금까지 보낸 기도편지 (이미지나 PDF)
 - 인스타그램 주소, 간사번호, CMS에 표시되는 이름
 
@@ -44,6 +44,7 @@ https://github.com/GoBeromsu/shimjuyoung
 3. 1분쯤 지나면 `https://<저장소-이름>.vercel.app` 주소가 생깁니다. 이 단계에서는 예시 간사님의 내용이 보입니다.
 4. 방법 1의 문장에서 저장소 주소를 **내 저장소 주소**로 바꿔 에이전트에게 붙여 넣습니다. 에이전트가 내 저장소에서 내용을 바꾸고 커밋하면 Vercel이 자동으로 다시 배포합니다.
 5. (선택) 내 도메인이 있으면 Vercel 프로젝트의 **Settings → Domains**에서 연결합니다. 주소가 바뀌면 `content/profile.json`의 `site.url`도 함께 바꿉니다.
+6. 카카오톡에 주소를 보내 미리보기(사진과 이름)가 내 것으로 나오는지 확인합니다.
 
 빌드 설정은 `vercel.json`에 들어 있어 따로 손댈 것이 없습니다. Vercel 무료(Hobby) 플랜으로 충분합니다.
 
@@ -51,11 +52,13 @@ https://github.com/GoBeromsu/shimjuyoung
 
 ```bash
 node scripts/build.mjs        # dist/ 에 사이트를 만듭니다 (설치할 패키지 없음)
-node scripts/check.mjs        # 빠진 항목, 사진 크기, 날짜, 색 대비를 검사합니다
-npx http-server dist          # 미리보기
+node scripts/check.mjs        # 빠진 항목, 사진 크기·용량·위치정보, 날짜, 색 대비
+npm i -D playwright-core      # 아래 두 명령에 필요 (Chrome 필요)
+node scripts/qa.mjs           # 휴대폰·PC, 라이트·다크 실제 화면 검사, qa/ 에 스크린샷
+node scripts/assets.mjs       # 아이콘과 링크 미리보기 다시 만들기
 ```
 
-바꿀 파일은 [AGENTS.md의 표](AGENTS.md#1-바꾸지-않는-것과-사람마다-다른-것)에 정리되어 있습니다.
+바꿀 파일은 [AGENTS.md](AGENTS.md#바꾸는-곳과-두는-곳)에, 단계별 절차는 [docs/ONBOARDING.md](docs/ONBOARDING.md)에 있습니다.
 
 ## 들어 있는 것
 
@@ -79,6 +82,22 @@ npx http-server dist          # 미리보기
 | 프로필·사역 사진, 기도편지, 아이콘 색, 링크 미리보기 | 화면 구조, 모바일 배치, 글꼴, 편지 보기, 검사 기준 |
 
 부서 소개 초안은 `content/departments/`에 있습니다(SLM, P2C, GSM, VLM은 한국CCC 공식 소개, SHINE은 예시 간사님 홈페이지 기준).
+
+## 품질을 지키는 방법
+
+이 템플릿으로 만든 홈페이지가 모두 같은 수준으로 나오도록, 에이전트가 따르는 기준과 자동 검사를 함께 넣었습니다. Anthropic과 OpenAI가 공개한 에이전트 작업 지침을 따랐습니다.
+
+| 장치 | 하는 일 |
+|---|---|
+| [AGENTS.md](AGENTS.md) | 짧은 지도입니다. 명령, 문서 위치, 지켜야 할 것, 완료 기준만 담습니다. 자세한 절차는 `docs/`에 나눠 두었습니다. |
+| [docs/DESIGN.md](docs/DESIGN.md) | 글·구조·색·글꼴 기준, 네 항목 검토 루브릭(전체 인상, 고유함, 완성도, 쓰기 편함), 마감 체크리스트 |
+| [docs/MEDIA.md](docs/MEDIA.md) | 사진을 받고, 고르고, 다듬고, 넣고, 화면에서 확인하는 체크리스트 |
+| `scripts/check.mjs` | 빠진 항목, 예시 간사 흔적, 작은 사진, 2MB 넘는 사진, 위치정보가 남은 사진, 미래 날짜 편지, 색 대비 4.5:1 |
+| `scripts/qa.mjs` | 휴대폰 320·390px과 PC, 라이트·다크에서 실제로 열어 흐린 사진, 가로 넘침, 14px 미만 글자, 깨진 이미지, 콘솔 오류, 창 열고 닫기를 검사 |
+| 별도 검토자 | 작업한 에이전트가 스스로 평가하지 않습니다. 다른 에이전트나 간사님이 스크린샷을 루브릭으로 봅니다. |
+| `onboarding/progress.json` | 단계별 진행과 근거를 남겨, 대화가 끊겨도 다음 세션이 이어서 합니다. |
+
+참고한 글: Anthropic [Best practices for Claude Code](https://www.anthropic.com/engineering/claude-code-best-practices), [Effective harnesses for long-running agents](https://www.anthropic.com/engineering/effective-harnesses-for-long-running-agents), [Harness design for long-running application development](https://www.anthropic.com/engineering/harness-design-long-running-apps) · OpenAI [Harness engineering](https://openai.com/index/harness-engineering), [Custom instructions with AGENTS.md](https://developers.openai.com/codex/guides/agents-md)
 
 ## 디자인 기준
 
@@ -137,15 +156,19 @@ label: 짧은 이름 (예: 두 번째 기도편지)
 ## 폴더 구조
 
 ```
-AGENTS.md                AI 에이전트 온보딩 안내 (CLAUDE.md가 이 파일을 불러옵니다)
-docs/DESIGN.md           디자인 기준, 사진 가이드, 마감 체크리스트
+AGENTS.md                AI 에이전트 안내 (CLAUDE.md가 이 파일을 불러옵니다)
+docs/ONBOARDING.md       인터뷰, 필드, 색, 편지, 배포 절차
+docs/DESIGN.md           디자인 기준과 마감 체크리스트
+docs/MEDIA.md            사진·미디어 체크리스트
+onboarding/              진행 기록 템플릿
 content/profile.json     간사님 개인 정보와 글
 content/ccc.json         한국CCC 공통 소개
 content/departments/     부서 소개 초안
 letters/<날짜>/           기도편지 (이미지 + letter.md)
 site/                    화면 코드, 사진, 아이콘
 scripts/build.mjs        사이트 빌드
-scripts/check.mjs        배포 전 검사
+scripts/check.mjs        내용·파일 검사
+scripts/qa.mjs           실제 화면 검사 (휴대폰·PC, 라이트·다크)
 scripts/assets.mjs       아이콘·링크 미리보기 다시 만들기
 ```
 

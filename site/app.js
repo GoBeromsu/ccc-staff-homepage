@@ -49,7 +49,7 @@
 
   const workCard = (w, i) => `<li class="work reveal" style="--d:${i * 40}ms">
     <button type="button" class="work-btn" data-work="${i}" aria-haspopup="dialog">
-      <span class="work-cover">${pic('/' + w.photos[0], { ws: [400, 640, 960], sizes: '(min-width:860px) 340px, 50vw' })}
+      <span class="work-cover">${pic('/' + w.photos[0], { ws: [400, 640, 960], sizes: '(min-width:860px) 340px, 50vw', eager: i < 2 })}
         ${w.photos.length > 1 ? `<span class="work-count">${ic('pages')}${w.photos.length}</span>` : ''}</span>
       <span class="work-txt"><b>${esc(w.t)}</b><span>${esc(w.d)}</span></span>
     </button></li>`;
@@ -82,14 +82,14 @@
         <h2 class="logo-title"><img src="/img/brand/ccc-logo.webp" alt="CCC" width="134" height="40"><span class="vh">${esc(C.pageTitle.ccc)}</span></h2>
         <p class="ccc-ko">${c.motto}</p>
         <p class="ccc-en">${esc(c.mottoEn)}</p>
-        <p class="ccc-vision"><small>${esc(C.ui.cccVision)}</small><b>${esc(c.vision)}</b><span>${esc(c.visionKo)}</span></p>
       </div>
     </div>
     <div class="wrap ccc-body">
+      <p class="ccc-vision-line reveal"><small>${esc(C.ui.cccVision)}</small><b>${esc(c.vision)}</b><span>${esc(c.visionKo)}</span></p>
       <h3 class="h3 reveal">${esc(c.placeTitle)}</h3>
       <div class="prose reveal">${c.place}</div>
       <h4 class="h4 reveal">${esc(c.statsTitle)}</h4>
-      <ul class="stats reveal" role="list">${c.stats.map(s => `<li><span>${esc(s.k)}</span><b>${esc(s.n)}</b></li>`).join('')}</ul>
+      <dl class="figures reveal">${c.stats.map(s => `<div><dt>${esc(s.k)}</dt><dd>${esc(s.n)}</dd></div>`).join('')}</dl>
       <button type="button" class="more-link reveal" data-sheet="ccc" aria-haspopup="dialog"><span>${esc(C.ui.cccBtn)}</span>${ic('chev')}</button>
     </div>
   </section>`; };
@@ -121,7 +121,7 @@
         <button type="button" class="lt-card" data-read="${x.id}" aria-haspopup="dialog" aria-label="${esc(x.date)} ${esc(x.title)}">
           <span class="lt-cover">${x.pages[0] ? pic(x.pages[0], { ws: [320, 480], sizes: '(min-width:640px) 120px, 88px', w: 990, h: 1400 }) : `<span class="lcover-blank"></span>`}</span>
           <span class="lt-body">
-            ${x.label ? `<span class="lt-label">${esc(x.label)}</span>` : ''}
+            ${x.label && !x.title.startsWith(x.label) ? `<span class="lt-label">${esc(x.label)}</span>` : ''}
             <b class="lt-title">${esc(x.title)}</b>
             ${x.pages.length ? `<span class="lt-pages">${ic('pages')}${x.pages.length}</span>` : ''}
           </span>
@@ -145,14 +145,13 @@
       ${head('vine')}
       <p class="sec-lead reveal">${esc(v.lead)}</p>
       <figure class="verse reveal"><blockquote>${esc(v.verse)}</blockquote><figcaption>${esc(v.verseRef)}</figcaption></figure>
-      <ul class="points" role="list">${v.points.map((p, i) => `<li class="reveal" style="--d:${i * 60}ms"><span class="pk">${esc(p.k)}</span><b>${esc(p.t)}</b><p>${esc(p.d)}</p></li>`).join('')}</ul>
+      <ol class="flow" role="list">${v.points.map((p, i) => `<li class="reveal" style="--d:${i * 60}ms"><p class="flow-k">${esc(p.k)} <b>${esc(p.t)}</b></p><p class="flow-d">${esc(p.d)}</p></li>`).join('')}</ol>
       <details class="disclose reveal"><summary><span>${esc(v.medTitle)}</span>${ic('plus', 'i pm')}</summary><div class="prose">${v.med}</div></details>
       <figure class="verse small reveal"><blockquote>${esc(v.verse2)}</blockquote><figcaption>${esc(v.verse2Ref)}</figcaption></figure>
       <div class="pray reveal" id="pray">
         <h3 class="h3">${esc(v.prayTitle)}</h3>
         <div class="prose">${v.prayIntro}</div>
         <button type="button" class="btn btn-me" data-sheet="pray" aria-haspopup="dialog">${ic('pen')}${esc(C.ui.vineBtn)}</button>
-        <p class="fine">${esc(v.formNote)}</p>
       </div>
     </div>
   </section>`; };
@@ -173,10 +172,6 @@
           <div class="acct"><span><small>${esc(s.bank)}</small><b>${esc(s.acct.replace(/(\d{4})(\d{6})(\d+)/, '$1-$2-$3'))}</b></span>
             <button type="button" class="ibtn solid" data-copy="${esc(s.acct)}" data-toast="${esc(C.ui.copiedAcct)}" aria-label="${esc(C.ui.supCopy)}">${ic('copy')}</button></div></details>
       </div>
-      <ul class="reach reveal" role="list">
-        ${C.site.phone ? `<li><a href="tel:${tel(C.site.phone)}" aria-label="${esc(C.ui.supTel)}">${ic('phone')}<span>${esc(C.site.phone)}</span></a></li>` : ''}
-        ${C.site.email ? `<li><a href="mailto:${esc(C.site.email)}" aria-label="${esc(C.ui.supMail)}">${ic('mail')}<span>${esc(C.site.email)}</span></a></li>` : ''}
-      </ul>
     </div>
   </section>`; };
 
@@ -184,7 +179,7 @@
   <footer class="foot"><div class="wrap">
     <div class="foot-top">
       <a class="foot-brand" href="#top"><img src="/icon.svg" width="30" height="30" alt=""><span><b>${esc(C.site.name)}</b>${C.site.team ? `<small>${esc(C.site.team)}</small>` : ''}</span></a>
-      <div class="social">${linkBtns(C.site.links)}${C.site.email ? `<a class="ibtn ring" href="mailto:${esc(C.site.email)}" aria-label="${esc(C.ui.supMail)}">${ic('mail')}</a>` : ''}</div>
+      
     </div>
     <div class="foot-bottom">
       ${C.site.maker ? `<span>제작 <a href="${esc(C.site.makerUrl)}" ${ext}>${esc(C.site.maker)}</a></span>` : ''}
@@ -232,10 +227,10 @@
       const p = C.site.phone, LBL = { instagram: 'Instagram', youtube: 'YouTube' };
       const sms = p ? `sms:${tel(p)}${/iPhone|iPad|Macintosh/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(C.ui.smsBody || '')}` : '';
       const items = [
-        p && `<li><a href="${sms}">${ic('sms')}<span>${esc(C.ui.sms)}</span></a></li>`,
-        p && `<li><a href="tel:${tel(p)}">${ic('phone')}<span>${esc(C.ui.supTel)}</span></a></li>`,
-        ...(C.site.links || []).map(l => `<li><a href="${esc(l.url)}" ${ext}>${ic(LINK_IC[l.type] || 'globe')}<span>${esc(LBL[l.type] || l.label || l.type)}</span></a></li>`),
-        C.site.email && `<li><a href="mailto:${esc(C.site.email)}">${ic('mail')}<span>${esc(C.ui.supMail)}</span></a></li>`
+        p && `<li><a href="${sms}" aria-label="${esc(C.ui.sms)}">${ic('sms')}</a></li>`,
+        p && `<li><a href="tel:${tel(p)}" aria-label="${esc(C.ui.supTel)}">${ic('phone')}</a></li>`,
+        ...(C.site.links || []).map(l => `<li><a href="${esc(l.url)}" ${ext} aria-label="${esc(LBL[l.type] || l.label || l.type)}">${ic(LINK_IC[l.type] || 'globe')}</a></li>`),
+        C.site.email && `<li><a href="mailto:${esc(C.site.email)}" aria-label="${esc(C.ui.supMail)}">${ic('mail')}</a></li>`
       ].filter(Boolean);
       return { title: C.site.name, theme: 'me', html: `
         ${C.ui.contactLine ? `<p class="sheet-lead">${esc(C.ui.contactLine)}</p>` : ''}
@@ -417,7 +412,9 @@
       $$('a', tabs).forEach(a => a.toggleAttribute('aria-current', a.dataset.t === id));
       document.body.dataset.sec = id ? hit.dataset.theme : 'top';
       const a = $(`a[data-t="${id}"]`, tabs);
-      if (a) { const box = $('.tabs-in', tabs); box.scrollTo({ left: a.offsetLeft - (box.clientWidth - a.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' }); }
+      const box = $('.tabs-in', tabs);
+      if (a) box.scrollTo({ left: a.offsetLeft - (box.clientWidth - a.offsetWidth) / 2, behavior: reduce ? 'auto' : 'smooth' });
+      else box.scrollTo({ left: 0 });
     }, { rootMargin: '-35% 0px -55% 0px' });
     secs.forEach(s => io.observe(s));
     const hero = $('.hero'), dock = $('#dock'), sup = $('#support');

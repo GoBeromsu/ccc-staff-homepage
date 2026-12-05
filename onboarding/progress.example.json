@@ -1,0 +1,21 @@
+{
+  "staff": "",
+  "repo": "",
+  "url": "",
+  "notes": "다음 세션이 알아야 할 것: 간사님이 정한 것, 보류한 것, 받기로 한 자료",
+  "steps": [
+    { "id": "profile",   "title": "기본 정보: 이름, 직분, 부서, 소속",                    "check": "profile.json site.name/role 채움",                 "done": false, "evidence": "" },
+    { "id": "mission",   "title": "사명 한 문장과 한 줄 소개",                            "check": "calling.motto, site.tagline 이 간사님 원문",        "done": false, "evidence": "" },
+    { "id": "calling",   "title": "부르심 이야기",                                      "check": "calling.body 가 간사님 원문 그대로",                 "done": false, "evidence": "" },
+    { "id": "ministry",  "title": "부서와 하는 사역, 사역 사진",                         "check": "ministry.works 마다 사진, MEDIA.md 기준 통과",        "done": false, "evidence": "" },
+    { "id": "contact",   "title": "공개할 연락처 (항목마다 동의)",                       "check": "동의한 항목만 site.phone/email/links 에 있음",        "done": false, "evidence": "" },
+    { "id": "support",   "title": "후원 안내",                                         "check": "support 채움, 모금액 없음",                          "done": false, "evidence": "" },
+    { "id": "vine",      "title": "동역자 팀과 기도제목 받기 (선택)",                     "check": "vine 채움 또는 삭제",                                "done": false, "evidence": "" },
+    { "id": "letters",   "title": "기도편지 (실제로 보낸 것만)",                          "check": "letters/<날짜>/ 원본 그대로, 예시 편지 삭제",          "done": false, "evidence": "" },
+    { "id": "theme",     "title": "색: 간사님 자료에서 primary, fill, highlight",         "check": "check.mjs 대비 통과, 근거가 된 자료 기록",            "done": false, "evidence": "" },
+    { "id": "assets",    "title": "아이콘과 링크 미리보기",                               "check": "assets.mjs 실행, og.jpg 에 간사님 이름과 사진",       "done": false, "evidence": "" },
+    { "id": "verify",    "title": "검사",                                             "check": "check.mjs 0, qa.mjs 0, 별도 검토자 통과",             "done": false, "evidence": "" },
+    { "id": "deploy",    "title": "배포",                                             "check": "Vercel 주소에서 qa.mjs 0, site.url 갱신",            "done": false, "evidence": "" },
+    { "id": "handoff",   "title": "간사님 확인과 새 편지 올리는 법 안내",                  "check": "간사님이 휴대폰으로 확인함",                           "done": false, "evidence": "" }
+  ]
+}
