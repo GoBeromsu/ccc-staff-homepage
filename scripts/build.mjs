@@ -99,6 +99,29 @@ function parseLetter(body) {
 /* ---------- output ---------- */
 rmSync(DIST, { recursive: true, force: true });
 copyDir(join(ROOT, 'site'), DIST);
+// Original pixel size of every image under site/img, so the page can ask Vercel for the right width and never upscale.
+function imgSize(file) {
+  const x = readFileSync(file);
+  if (x[0] === 0x89 && x[1] === 0x50) return [x.readUInt32BE(16), x.readUInt32BE(20)];
+  if (x[0] === 0xff && x[1] === 0xd8) {
+    for (let i = 2; i < x.length;) {
+      if (x[i] !== 0xff) { i++; continue; }
+      const m = x[i + 1], len = x.readUInt16BE(i + 2);
+      if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return [x.readUInt16BE(i + 7), x.readUInt16BE(i + 5)];
+      i += 2 + len;
+    }
+  }
+  if (x.toString('ascii', 8, 12) === 'WEBP') {
+    const t = x.toString('ascii', 12, 16);
+    if (t === 'VP8X') return [1 + x.readUIntLE(24, 3), 1 + x.readUIntLE(27, 3)];
+    if (t === 'VP8 ') return [x.readUInt16LE(26) & 0x3fff, x.readUInt16LE(28) & 0x3fff];
+    if (t === 'VP8L') { const v = x.readUInt32LE(21); return [1 + (v & 0x3fff), 1 + ((v >> 14) & 0x3fff)]; }
+  }
+  return null;
+}
+const walkImg = d => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walkImg(join(d, e.name)) : [join(d, e.name)]);
+content.dims = {};
+for (const f of walkImg(join(ROOT, 'site/img'))) { const s = /\.(jpe?g|png|webp)$/i.test(f) && imgSize(f); if (s) content.dims[f.slice(join(ROOT, 'site/').length)] = s; }
 writeFileSync(join(DIST, 'content.json'), JSON.stringify(content));
 
 // Letters: one folder per letter, named by date: 2026-12 or 2026-12-05. No fixed schedule.

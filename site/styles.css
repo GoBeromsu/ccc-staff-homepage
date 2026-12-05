@@ -654,3 +654,10 @@ body{font-size:16.5px;line-height:1.75;font-feature-settings:'ss06' 0}
 .make-a .foot-gh{font-size:14px;font-weight:700;color:var(--ink);display:inline-flex;align-items:center;gap:6px}
 .foot-bottom b{color:var(--ink);font-weight:700}
 .foot-bottom{justify-content:flex-start}
+
+/* ---- line breaks: no lone word on the last line; links break only at slashes ---- */
+h1,h2,h3,h4,.sec-title,.h3,.h4,.h5,.make-t,.lt-title,.flow-k,.sheet-head h2,.hero-tag span{text-wrap:balance}
+p,li,dd,figcaption,.sec-lead,.prose p,.make-l{text-wrap:pretty}
+.make-p{overflow-wrap:break-word}
+.make-p .nw{white-space:nowrap}
+.make-l{text-wrap:balance}

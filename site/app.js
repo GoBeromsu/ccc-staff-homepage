@@ -31,6 +31,15 @@
   /* images: Vercel resizes and converts to AVIF/WebP; plain files when previewing locally */
   const OPT = location.protocol === 'https:' && !/^(localhost|127\.)/.test(location.hostname);
   const opt = (u, w, q = 72) => OPT ? `/_vercel/image?url=${encodeURIComponent(u)}&w=${w}&q=${q}` : u;
+  // Fixed-height images (logos, QR): Vercel resizes them to the displayed width at 1x-3x, never above the original.
+  const VW = [160, 320, 400, 480, 640, 720, 960, 1280, 1920];
+  const fixed = (u, h, alt = '', cls = '') => {
+    const d = (C.dims || {})[u.replace(/^\//, '')], src = '/' + u.replace(/^\//, '');
+    if (!d || /\.svg$/i.test(u)) return `<img${cls ? ` class="${cls}"` : ''} src="${esc(src)}" alt="${esc(alt)}" height="${h}">`;
+    const w = Math.round(h * d[0] / d[1]);
+    const ws = [...new Set([1, 2, 3].map(k => VW.find(v => v >= w * k) || VW.at(-1)).map(v => Math.min(v, VW.filter(x => x <= d[0]).at(-1) || VW[0])))];
+    return `<img${cls ? ` class="${cls}"` : ''} src="${opt(src, ws.at(-1), 90)}"${OPT ? ` srcset="${ws.map(v => `${opt(src, v, 90)} ${v}w`).join(', ')}" sizes="${w}px"` : ''} alt="${esc(alt)}" width="${w}" height="${h}" decoding="async">`;
+  };
   const pic = (u, { ws = [480, 960], sizes = '100vw', alt = '', cls = '', eager = false, w = '', h = '' } = {}) =>
     `<img class="fade ${cls}" src="${opt(u, ws[0])}"${OPT ? ` srcset="${ws.map(x => `${opt(u, x)} ${x}w`).join(', ')}" sizes="${sizes}"` : ''} alt="${esc(alt)}"${w ? ` width="${w}" height="${h}"` : ''}${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">`;
 
@@ -38,7 +47,7 @@
   <section class="hero" id="top" aria-label="소개">
     <figure class="hero-photo">
       ${pic('/' + C.site.photo.src, { ws: [640, 960, 1280], sizes: '(min-width:860px) 520px, 100vw', alt: C.site.photo.alt, eager: true, w: C.site.photo.width, h: C.site.photo.height })}
-      ${C.ministry ? `<figcaption>${C.ministry.logo ? `<img src="/${esc(C.ministry.logo)}" alt="${esc(C.ministry.name)}" height="20">` : `<b>${esc(C.ministry.name)}</b>`}</figcaption>` : ''}
+      ${C.ministry ? `<figcaption>${C.ministry.logo ? fixed(C.ministry.logo, 14, C.ministry.name) : `<b>${esc(C.ministry.name)}</b>`}</figcaption>` : ''}
     </figure>
     <div class="hero-text">
       <p class="hero-role">${esc(C.site.role)}</p>
@@ -58,7 +67,7 @@
   <section class="sec sec-ministry" id="ministry" data-theme="ministry">
     <div class="wrap">
       <header class="sec-head ministry-head">
-        <h2 class="logo-title">${s.logo ? `<img src="/${esc(s.logo)}" alt="${esc(s.name)}" height="40">` : `<span class="ministry-name">${esc(s.name)}</span>`}</h2>
+        <h2 class="logo-title">${s.logo ? fixed(s.logo, 40, s.name) : `<span class="ministry-name">${esc(s.name)}</span>`}</h2>
         <div class="social">${linkBtns(s.links)}</div>
       </header>
       <p class="sec-lead reveal">${esc(s.lead)}</p>
@@ -79,7 +88,7 @@
     <div class="ccc-hero">
       ${pic('/img/ccc/ccc-bg.jpg', { ws: [640, 1280, 1920], sizes: '100vw', cls: 'ccc-bg' })}
       <div class="wrap ccc-hero-in">
-        <h2 class="logo-title"><img src="/img/brand/ccc-logo.webp" alt="CCC" width="134" height="40"><span class="vh">${esc(C.pageTitle.ccc)}</span></h2>
+        <h2 class="logo-title">${fixed('img/brand/ccc-logo.webp', 34, 'CCC')}<span class="vh">${esc(C.pageTitle.ccc)}</span></h2>
         <p class="ccc-ko">${c.motto}</p>
         <p class="ccc-en">${esc(c.mottoEn)}</p>
       </div>
@@ -166,7 +175,7 @@
         <details class="way reveal" open><summary><span>${esc(s.regTitle)}</span>${ic('plus', 'i pm')}</summary>
           <div class="prose">${telLinks(s.regText)}</div></details>
         <details class="way reveal"><summary><span>${esc(s.cmsTitle)}</span>${ic('plus', 'i pm')}</summary>
-          <div class="prose cms">${s.cms}</div><a class="btn btn-me" href="${esc(s.online)}" ${ext}>${ic('out')}${esc(s.onlineText)}</a></details>
+          <div class="prose cms">${s.cms.replace(/<img class="qr" src="([^"]+)" alt="([^"]*)"[^>]*>/, (m, u, al) => fixed(u, 120, al, 'qr'))}</div><a class="btn btn-me" href="${esc(s.online)}" ${ext}>${ic('out')}${esc(s.onlineText)}</a></details>
         <details class="way reveal"><summary><span>${esc(s.lumpTitle)}</span>${ic('plus', 'i pm')}</summary>
           <p class="prose-p">${esc(s.lumpText)}</p>
           <div class="acct"><span><small>${esc(s.bank)}</small><b>${esc(s.acct.replace(/(\d{4})(\d{6})(\d+)/, '$1-$2-$3'))}</b></span>
@@ -184,7 +193,7 @@
     ${C.site.repo && C.ui.makePrompt ? (() => { const pr = C.ui.makePrompt.replace('{repo}', C.site.repo); return `<div class="make">
       <h2 class="make-t">${esc(C.ui.makeTitle)}</h2>
       <p class="make-l">${esc(C.ui.makeLead)}</p>
-      <pre class="make-p">${esc(pr)}</pre>
+      <pre class="make-p">${esc(pr).replace(/(https?:\/\/[^\s]+)/, u => u.split(/(?<=\/)/).map(p => '<span class="nw">' + p + '</span>').join('<wbr>'))}</pre>
       <div class="make-a"><button type="button" class="btn make-btn" data-copy="${esc(pr)}" data-toast="${esc(C.ui.copiedPrompt)}">${ic('copy')}<span>${esc(C.ui.makeCopy)}</span></button>
       <a class="foot-gh" href="${esc(C.site.repo)}#readme" ${ext}>${ic('gh', 'i sm')}${esc(C.ui.makeMore)}</a></div>
     </div>`; })() : ''}
