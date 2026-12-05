@@ -1,0 +1,78 @@
+// Checks a filled-in template before deploying. No dependencies. Run: node scripts/check.mjs
+import { readFileSync, existsSync, readdirSync } from 'node:fs';
+import { join, extname } from 'node:path';
+
+const ROOT = new URL('..', import.meta.url).pathname;
+const P = JSON.parse(readFileSync(join(ROOT, 'content/profile.json'), 'utf8'));
+const CCC = JSON.parse(readFileSync(join(ROOT, 'content/ccc.json'), 'utf8')).ccc;
+const errors = [], warns = [];
+const err = m => errors.push(m), warn = m => warns.push(m);
+
+/* required fields */
+const need = (path, v) => { if (v === undefined || v === null || v === '') err(`profile.json: ${path} 가 비어 있습니다`); };
+need('site.name', P.site?.name); need('site.role', P.site?.role); need('site.tagline', P.site?.tagline);
+need('site.url', P.site?.url); need('site.photo.src', P.site?.photo?.src);
+need('theme.light.primary', P.theme?.light?.primary); need('calling.motto', P.calling?.motto);
+need('support', P.support);
+if (P.site?.url && !/^https:\/\//.test(P.site.url)) err('site.url 은 https:// 로 시작해야 합니다');
+if (P.site?.repo && P.site?.name && JSON.stringify(P).includes('심주영') && P.site.name !== '심주영') err('예시 간사(심주영)의 내용이 profile.json 에 남아 있습니다');
+
+/* image sizes (JPEG / PNG / WebP headers) */
+function size(file) {
+  const b = readFileSync(file);
+  if (b[0] === 0x89 && b[1] === 0x50) return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+  if (b[0] === 0xff && b[1] === 0xd8) {
+    let i = 2;
+    while (i < b.length) {
+      if (b[i] !== 0xff) { i++; continue; }
+      const m = b[i + 1], len = b.readUInt16BE(i + 2);
+      if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return { w: b.readUInt16BE(i + 7), h: b.readUInt16BE(i + 5) };
+      i += 2 + len;
+    }
+  }
+  if (b.toString('ascii', 8, 12) === 'WEBP' && b.toString('ascii', 12, 16) === 'VP8X') return { w: 1 + b.readUIntLE(24, 3), h: 1 + b.readUIntLE(27, 3) };
+  return null;
+}
+const img = (rel, minW, label) => {
+  const f = join(ROOT, 'site', rel);
+  if (!existsSync(f)) return err(`${label}: site/${rel} 파일이 없습니다`);
+  const s = size(f);
+  if (s && minW && s.w < minW) warn(`${label}: site/${rel} 가로 ${s.w}px — 화면에서 흐릴 수 있습니다 (권장 ${minW}px 이상, 작은 사진을 키우지 마세요)`);
+  return s;
+};
+const ph = P.site?.photo;
+if (ph?.src) { const s = img(ph.src, 700, '프로필 사진'); if (s && (s.w !== ph.width || s.h !== ph.height)) err(`site.photo 의 width/height(${ph.width}x${ph.height})가 실제 크기(${s.w}x${s.h})와 다릅니다`); }
+if (P.ministry?.logo) img(P.ministry.logo, 0, '부서 로고');
+(P.ministry?.works || []).forEach(w => (w.photos || []).forEach((p, i) => img(p, i === 0 ? 700 : 900, `사역 "${w.t}"`)));
+if (P.ministry?.works?.some(w => !w.photos?.length)) err('사역 카드에는 사진이 한 장 이상 있어야 합니다 (ministry.works[].photos)');
+img('img/ccc/ccc-bg.jpg', 0, 'CCC 배경');
+
+/* letters: real dates only, nothing in the future */
+const today = new Date(); const ymd = today.toISOString().slice(0, 10);
+const LD = join(ROOT, 'letters');
+if (existsSync(LD)) for (const id of readdirSync(LD).filter(d => !d.startsWith('.'))) {
+  if (!/^\d{4}-\d{2}(-\d{2})?$/.test(id)) { err(`letters/${id}: 폴더 이름은 2026-12 또는 2026-12-05 형식이어야 합니다`); continue; }
+  if (id > ymd.slice(0, id.length)) err(`letters/${id}: 아직 오지 않은 날짜입니다. 미리 만든 편지는 넣지 않습니다`);
+  const files = readdirSync(join(LD, id));
+  if (!files.includes('letter.md') && !files.some(f => ['.jpg', '.jpeg', '.png', '.webp'].includes(extname(f).toLowerCase()))) err(`letters/${id}: letter.md 나 편지지 이미지가 없습니다`);
+}
+
+/* colour contrast (WCAG relative luminance) */
+const lum = hex => { const c = hex.replace('#', '').match(/../g).map(x => parseInt(x, 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+const BG = { light: '#FAF9F4', dark: '#17130F' };
+for (const mode of ['light', 'dark']) {
+  const t = P.theme?.[mode]; if (!t) { err(`theme.${mode} 가 없습니다`); continue; }
+  const r1 = ratio(t.primary, t.onPrimary), r2 = ratio(t.accent, BG[mode]);
+  if (r1 < 3) err(`theme.${mode}: 버튼 글자(onPrimary)와 바탕(primary) 대비 ${r1.toFixed(2)}:1 — 3:1 이상이어야 합니다`);
+  else if (r1 < 4.5) warn(`theme.${mode}: 버튼 글자 대비 ${r1.toFixed(2)}:1 — 굵은 글자라 읽히지만 4.5:1 이상이면 더 좋습니다`);
+  if (r2 < 4.5) err(`theme.${mode}: 강조 글자색(accent)과 바탕 대비 ${r2.toFixed(2)}:1 — 4.5:1 이상이어야 합니다`);
+}
+
+/* shared CCC block should not be edited per person */
+if (!CCC?.motto || !CCC?.depts?.length) err('content/ccc.json 의 CCC 공통 소개가 비어 있습니다. 템플릿 원본에서 되돌리세요');
+
+for (const w of warns) console.log('  주의 ·', w);
+for (const e of errors) console.log('  오류 ·', e);
+console.log(errors.length ? `\n오류 ${errors.length}개, 주의 ${warns.length}개` : `\n통과 (주의 ${warns.length}개)`);
+process.exit(errors.length ? 1 : 0);

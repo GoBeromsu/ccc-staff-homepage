@@ -1,0 +1,82 @@
+{
+  "key": "SLM",
+  "name": "SLM",
+  "en": "Student-Led Movements",
+  "title": "캠퍼스 사역",
+  "lead": "대학생을 중심으로 하는 캠퍼스 복음화 운동",
+  "source": "한국CCC 공식 소개 (content/ccc.json의 depts)",
+  "examples": [
+    {
+      "group": "전도",
+      "title": "THE FOUR",
+      "desc": "복음을 쉽고 분명하게 전하는 전도 도구",
+      "image": "img/ccc/dept0-0.jpg"
+    },
+    {
+      "group": "전도",
+      "title": "GATEWAY",
+      "desc": "전도 도구이자 전도 훈련 과정",
+      "image": "img/ccc/dept0-1.jpg"
+    },
+    {
+      "group": "전도",
+      "title": "친구초청모임",
+      "desc": "친구를 초청해 복음을 소개하는 모임",
+      "image": "img/ccc/dept0-2.jpg"
+    },
+    {
+      "group": "전도",
+      "title": "브릿지카드",
+      "desc": "복음을 전할 때 함께 나누는 전도 카드",
+      "image": "img/ccc/dept0-3.jpg"
+    },
+    {
+      "group": "육성",
+      "title": "기초순모임 교재",
+      "desc": "순모임에서 함께 공부하는 기초 성경공부 교재",
+      "image": "img/ccc/dept0-4.jpg"
+    },
+    {
+      "group": "육성",
+      "title": "크루닷컴 시리즈",
+      "desc": "순모임 성경공부 교재 시리즈",
+      "image": "img/ccc/dept0-5.jpg"
+    },
+    {
+      "group": "육성",
+      "title": "MD 시리즈",
+      "desc": "제자 삼는 삶(Multiplying Disciples) 교재 시리즈",
+      "image": "img/ccc/dept0-6.jpg"
+    },
+    {
+      "group": "육성",
+      "title": "리더십훈련 교재 (LTC)",
+      "desc": "리더를 세우는 리더십 훈련 교재",
+      "image": "img/ccc/dept0-7.jpg"
+    },
+    {
+      "group": "파송",
+      "title": "졸업반 모임",
+      "desc": "졸업을 앞두고 세상으로 나아갈 준비를 하는 모임",
+      "image": "img/ccc/dept0-8.jpg"
+    },
+    {
+      "group": "파송",
+      "title": "직장인 성경공부",
+      "desc": "졸업 후 일터에서도 말씀으로 함께하는 성경공부",
+      "image": "img/ccc/dept0-9.jpg"
+    },
+    {
+      "group": "파송",
+      "title": "A6 프로젝트",
+      "desc": "",
+      "image": "img/ccc/dept0-10.jpg"
+    },
+    {
+      "group": "파송",
+      "title": "해외 자비량 선교 훈련",
+      "desc": "자비량 선교를 준비하는 훈련",
+      "image": "img/ccc/dept0-11.jpg"
+    }
+  ]
+}

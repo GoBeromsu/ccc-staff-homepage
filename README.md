@@ -1,39 +1,40 @@
-# 심주영
+# CCC 간사 홈페이지 템플릿
 
-CCC 청소년사역팀 SHINE 심주영 간사의 홈페이지입니다.
+한국대학생선교회(한국CCC) 간사님을 위한 사역 홈페이지 템플릿입니다. SLM, P2C, GSM, VLM, SHINE 어느 부서든 쓸 수 있습니다. 휴대폰에서 보기 좋게 만들었고, 기도편지를 쌓아 두고 넘겨 볼 수 있습니다.
 
-- 주소: https://shimjuyoung.vercel.app
-- 이 저장소의 `main`에 바뀐 내용이 올라가면 1분쯤 뒤 사이트에 그대로 반영됩니다.
-- 만든 사람: [beomsukoh.com](https://beomsukoh.com)
+- 예시: [심주영 간사 홈페이지](https://shimjuyoung.vercel.app) (CCC 청소년사역팀 SHINE)
+- 제작: [beomsukoh.com](https://beomsukoh.com)
 
-## 이 템플릿으로 내 홈페이지 만들기
+## 내 홈페이지 만들기
 
-간사님이나 선교사님 누구나 같은 형태의 홈페이지를 만들 수 있습니다.
+Claude, ChatGPT 같은 AI 에이전트에게 아래 문장을 그대로 붙여 넣으세요. 에이전트가 [AGENTS.md](AGENTS.md)를 읽고 질문을 하면서 간사님 홈페이지로 바꾸고, 배포까지 도와 드립니다.
 
-1. 이 저장소 위쪽의 **Use this template → Create a new repository**를 눌러 내 GitHub에 복사합니다.
-2. [Vercel](https://vercel.com/new)에서 방금 만든 저장소를 가져옵니다. 설정은 `vercel.json`에 들어 있어서 따로 바꿀 것이 없습니다.
-3. 아래 파일을 내 내용으로 바꿉니다.
-   - `content/site.json`: 이름, 소개, 부르심, 사역, 후원 안내 같은 모든 글. 맨 위 `site`의 `name`, `desc`, `share`, `url`이 페이지 제목과 링크 미리보기에 그대로 들어갑니다.
-   - `site/img/portrait.jpg`: 내 사진
-   - `site/img/work/`: 사역 사진 (`content/site.json`의 `photos`에 적힌 파일 이름과 맞춰 주세요)
-   - `letters/`: 내 기도편지 (아래 방법 그대로)
-   - `site/og.jpg`, `site/icon.svg`: 링크 미리보기 이미지와 아이콘
-4. 저장하면 Vercel이 알아서 다시 배포합니다.
+```text
+CCC 간사 홈페이지 템플릿으로 내 홈페이지를 만들어 줘.
+https://github.com/GoBeromsu/shimjuyoung
+이 저장소의 AGENTS.md 온보딩 순서대로 나에게 하나씩 물어보고,
+내 이름·부서·사명·사역·연락처·기도편지로 바꿔서 내 GitHub와 Vercel에 배포까지 도와줘.
+```
 
-코드는 MIT 라이선스로 자유롭게 써도 됩니다. 다만 글과 사진은 심주영 간사의 것이니 꼭 내 것으로 바꿔 주세요.
+준비해 두면 좋은 것: 프로필 사진, 사역 사진, 지금까지 보낸 기도편지(이미지나 PDF), 인스타그램 주소, 후원 안내(간사번호, CMS 이름), 간증 글.
+
+| 모두 같은 것 | 간사님마다 다른 것 |
+|---|---|
+| 한국CCC 소개, 표어, 비전, 역사, 네 가지 사역 (`content/ccc.json`) | 이름, 직분, 부서, 사명, 부르심, 사역, 연락처, 후원 안내, 색 (`content/profile.json`) |
+| 화면 구조, 모바일 배치, 글꼴, 기도편지 보기 | 사진, 기도편지, 아이콘 색, 링크 미리보기 |
+
+기도편지는 간사님마다 보내는 주기가 달라도 괜찮습니다. 보낸 날짜대로 쌓입니다.
 
 ## 새 기도편지 올리기
 
-코드를 몰라도 GitHub 웹사이트에서 할 수 있습니다.
+홈페이지를 만든 뒤에는 GitHub 웹사이트에서 편지만 올리면 됩니다. 코드를 몰라도 됩니다. AI 에이전트에게 "이 편지 올려 줘"라고 맡겨도 됩니다.
 
 1. `letters` 폴더로 들어가 **Add file → Create new file**을 누릅니다.
-2. 파일 이름 칸에 `2027-01/letter.md`처럼 `연도-월/letter.md`를 적습니다. 슬래시(`/`)를 치면 폴더가 함께 만들어집니다.
-3. 편지 글을 붙여 넣고 **Commit changes**를 누릅니다. 형식은 아래와 같습니다. `letters/2026-12/letter.md`를 복사해서 고쳐 쓰면 가장 쉽습니다.
-4. 방금 만든 `2027-01` 폴더로 들어가 **Add file → Upload files**로 편지지 이미지를 끌어다 놓고 다시 **Commit changes**를 누르면 끝입니다.
-   - 이미지 이름은 `01.jpg`, `02.jpg`, `03.jpg`처럼 순서대로 붙여 주세요. 이 순서대로 넘겨 보게 됩니다.
-   - 사진 한 장은 2MB 이하가 좋습니다.
+2. 파일 이름 칸에 `2027-01/letter.md`처럼 `날짜/letter.md`를 적습니다. 날짜는 `2027-01` 또는 `2027-01-15` 형식입니다. 슬래시(`/`)를 치면 폴더가 함께 만들어집니다.
+3. 편지 글을 붙여 넣고 **Commit changes**를 누릅니다.
+4. 방금 만든 폴더로 들어가 **Add file → Upload files**로 편지지 이미지를 올리고 다시 **Commit changes**를 누릅니다. 이미지 이름은 `01.jpg`, `02.jpg`처럼 순서대로 붙입니다.
 
-편지는 달별 타임라인으로 쌓입니다. 가장 최근 달이 맨 위에 "최신"으로 보이고, 지난 편지는 그 아래로 차례로 내려갑니다. 이미지만 올리고 `letter.md`를 빼도 편지지로는 볼 수 있습니다.
+1분쯤 뒤 홈페이지에 반영되고, 새 편지가 맨 위에 "최신"으로 올라갑니다.
 
 ### letter.md 쓰는 법
 
@@ -65,17 +66,22 @@ label: 짧은 이름 (예: 두 번째 기도편지)
 - `## 기도제목:` 뒤에 쓴 말이 기도제목 묶음의 제목이 됩니다. 이 칸의 항목은 방문자가 한 번에 복사하거나 카카오톡 등으로 공유할 수 있습니다.
 - 나머지 `## 소제목`은 편지 본문에 순서대로 들어갑니다.
 
-## 소개 글 고치기
-
-소개, 부르심, SHINE·CCC 설명, Vine-Branch, 후원 안내 같은 글은 `content/site.json`에 있습니다. 따옴표(`"`) 안의 글만 고쳐 주세요. 따옴표와 쉼표는 그대로 둡니다.
-
 ## 폴더 구조
 
 ```
-letters/연도-월/   기도편지 (이미지 + letter.md)
-content/site.json  사이트 글
-site/              화면 디자인과 이미지, 아이콘
-scripts/build.mjs  위 내용을 모아 사이트를 만드는 스크립트
+AGENTS.md              AI 에이전트 온보딩 안내
+content/profile.json   간사님 개인 정보와 글
+content/ccc.json       한국CCC 공통 소개 (모두 같음)
+content/departments/   부서별 소개 초안 (SLM, P2C, GSM, VLM, SHINE)
+letters/<날짜>/         기도편지 (이미지 + letter.md)
+site/                  화면, 사진, 아이콘
+scripts/build.mjs      사이트 만들기
+scripts/check.mjs      배포 전 검사
+scripts/assets.mjs     아이콘과 링크 미리보기 다시 만들기
 ```
 
-컴퓨터에서 미리 보려면 `node scripts/build.mjs`를 실행한 뒤 `dist` 폴더를 열면 됩니다.
+컴퓨터에서 미리 보려면 `node scripts/build.mjs` 후 `dist` 폴더를 아무 정적 서버로 엽니다.
+
+## 라이선스
+
+코드는 MIT입니다. 글, 사진, 기도편지, 연락처는 각 간사님과 CCC·SHINE의 것이니 템플릿으로 쓸 때 꼭 내 것으로 바꿔 주세요. 자세한 내용은 [LICENSE](LICENSE)에 있습니다.

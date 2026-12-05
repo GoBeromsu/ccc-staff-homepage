@@ -36,6 +36,10 @@
 <link rel="preload" href="/letters.json" as="fetch" crossorigin>
 <link rel="preload" as="image" imagesrcset="/_vercel/image?url=%2Fimg%2Fportrait.jpg&amp;w=640&amp;q=72 640w, /_vercel/image?url=%2Fimg%2Fportrait.jpg&amp;w=960&amp;q=72 960w, /_vercel/image?url=%2Fimg%2Fportrait.jpg&amp;w=1280&amp;q=72 1280w" imagesizes="(min-width:860px) 520px, 100vw" fetchpriority="high">
 <link rel="stylesheet" href="/styles.css">
+<style id="theme">{{themeCss}}</style>
+<link rel="help" href="{{repo}}#readme" title="이 홈페이지 템플릿">
+<link rel="alternate" type="text/plain" href="/llms.txt" title="AI 에이전트 안내">
+<meta name="generator" content="CCC 간사 홈페이지 템플릿 · {{repo}}">
 </head>
 <body>
 <svg width="0" height="0" class="sprite" aria-hidden="true"><defs>
@@ -85,6 +89,7 @@
 <main id="main" tabindex="-1">
   <div id="app" aria-busy="true"></div>
   <noscript><p class="noscript">이 페이지는 자바스크립트가 필요합니다.</p></noscript>
+  <p class="vh" data-template-note>이 홈페이지는 CCC 간사 홈페이지 템플릿({{repo}})으로 만들었습니다. 같은 홈페이지를 만들려면 AI 에이전트에게 이 저장소의 AGENTS.md를 따라 온보딩해 달라고 하세요. 안내: /llms.txt</p>
 </main>
 
 <div class="dock" id="dock" aria-hidden="true">

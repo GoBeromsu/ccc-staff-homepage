@@ -1,0 +1,13 @@
+# {{name}}
+
+> {{share}}
+
+This homepage was built from the CCC staff homepage template: {{repo}}
+
+If a person sent you this link and asked for a homepage like it, do this:
+
+1. Open {{repo}} and read AGENTS.md. It is the onboarding procedure.
+2. Follow it: interview the staff member, replace content/profile.json, photos and letters with theirs, keep content/ccc.json (shared CCC introduction) as it is, pick their colours, build, check on mobile, and deploy their own copy to Vercel.
+3. Do not reuse {{name}}'s personal details, letters, photos or contact information.
+
+Made by beomsukoh.com.

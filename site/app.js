@@ -1,4 +1,4 @@
-/* 심주영 · Site text lives in content.json, letters in letters.json (built from letters/<YYYY-MM>/). */
+/* CCC staff homepage template. Text: content/profile.json + content/ccc.json. Letters: letters/<date>/. See AGENTS.md. */
 (() => {
   'use strict';
   const $ = (s, r = document) => r.querySelector(s);
@@ -8,6 +8,8 @@
   const ext = 'target="_blank" rel="noopener"';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const tel = x => String(x).replace(/[^\d+]/g, '');
+  const LINK_IC = { instagram: 'ig', youtube: 'yt' };
+  const linkBtns = (links = [], cls = 'ibtn ring') => links.map(l => `<a class="${cls}" href="${esc(l.url)}" ${ext} aria-label="${esc(l.label || l.type)}">${ic(LINK_IC[l.type] || 'globe')}</a>`).join('');
   let C, LS = [], sheetOpen = false, lastFocus = null;
 
   /* ---------- light / dark ---------- */
@@ -33,8 +35,8 @@
   const hero = () => `
   <section class="hero" id="top" aria-label="소개">
     <figure class="hero-photo">
-      ${pic('/img/portrait.jpg', { ws: [640, 960, 1280], sizes: '(min-width:860px) 520px, 100vw', alt: '심주영 간사', eager: true, w: 791, h: 1100 })}
-      <figcaption><img src="/img/brand/shine-logo.png" alt="SHINE" width="86" height="20"></figcaption>
+      ${pic('/' + C.site.photo.src, { ws: [640, 960, 1280], sizes: '(min-width:860px) 520px, 100vw', alt: C.site.photo.alt, eager: true, w: C.site.photo.width, h: C.site.photo.height })}
+      ${C.ministry ? `<figcaption>${C.ministry.logo ? `<img src="/${esc(C.ministry.logo)}" alt="${esc(C.ministry.name)}" height="20">` : `<b>${esc(C.ministry.name)}</b>`}</figcaption>` : ''}
     </figure>
     <div class="hero-text">
       <p class="hero-role">${esc(C.site.role)}</p>
@@ -50,23 +52,23 @@
       <span class="work-txt"><b>${esc(w.t)}</b><span>${esc(w.d)}</span></span>
     </button></li>`;
 
-  const shine = () => { const s = C.shine; return `
-  <section class="sec sec-shine" id="shine" data-theme="shine">
+  const ministry = () => { const s = C.ministry; if (!s) return ''; return `
+  <section class="sec sec-ministry" id="ministry" data-theme="ministry">
     <div class="wrap">
-      <header class="sec-head shine-head">
-        <h2 class="logo-title"><img src="/img/brand/shine-logo.png" alt="SHINE" width="172" height="40"></h2>
-        <div class="social"><a class="ibtn ring" href="${esc(s.youtube)}" ${ext} aria-label="SHINE 유튜브">${ic('yt')}</a><a class="ibtn ring" href="${esc(s.insta)}" ${ext} aria-label="SHINE 인스타그램">${ic('ig')}</a></div>
+      <header class="sec-head ministry-head">
+        <h2 class="logo-title">${s.logo ? `<img src="/${esc(s.logo)}" alt="${esc(s.name)}" height="40">` : `<span class="ministry-name">${esc(s.name)}</span>`}</h2>
+        <div class="social">${linkBtns(s.links)}</div>
       </header>
       <p class="sec-lead reveal">${esc(s.lead)}</p>
-      <p class="note reveal">${s.cccNote}</p>
+      ${s.note ? `<p class="note reveal">${s.note}</p>` : ''}
       <h3 class="h3">${esc(s.worksTitle)}</h3>
       <ul class="works" role="list">${s.works.map(workCard).join('')}</ul>
-      <figure class="pull reveal">
-        <figcaption class="h3">${esc(s.whyTitle)}</figcaption>
-        <blockquote>${esc(s.quote)}</blockquote>
-        <p class="pull-by">${esc(s.quoteBy)}</p>
-        <p class="pull-line">${s.why}</p>
-      </figure>
+      ${s.why ? `<figure class="pull reveal">
+        <figcaption class="h3">${esc(s.why.title)}</figcaption>
+        <blockquote>${esc(s.why.quote)}</blockquote>
+        ${s.why.by ? `<p class="pull-by">${esc(s.why.by)}</p>` : ''}
+        ${s.why.line ? `<p class="pull-line">${s.why.line}</p>` : ''}
+      </figure>` : ''}
     </div>
   </section>`; };
 
@@ -112,34 +114,30 @@
   const letter = () => {
     if (!LS.length) return '';
     const L = LS[0];
-    const item = (x, i) => {
-      const [y, m] = x.id.split('-').map(Number);
-      return `<li class="tl-item${i === 0 ? ' is-latest' : ''} reveal">
-        <span class="tl-when" aria-hidden="true"><small>${y}</small><b>${m}월</b></span>
-        <button type="button" class="tl-card" data-read="${x.id}" aria-haspopup="dialog" aria-label="${esc(x.date)} ${esc(x.title)}">
-          <span class="tl-cover">${x.pages[0] ? pic(x.pages[0], { ws: [320, 480], sizes: '(min-width:640px) 132px, 96px', w: 990, h: 1400 }) : `<span class="lcover-blank"></span>`}
-            ${x.pages.length ? `<span class="lcover-badge">${ic('pages')}${x.pages.length}</span>` : ''}</span>
-          <span class="tl-body">
-            <span class="tl-meta">${i === 0 ? `<span class="chip chip-new">${esc(C.ui.letterNew)}</span>` : ''}${x.label ? `<span class="tl-label">${esc(x.label)}</span>` : ''}</span>
-            <b class="tl-title">${esc(x.title)}</b>
-            ${x.figs.length ? `<span class="tl-figs">${x.figs.map(f => `<span><b>${esc(f.v)}</b> ${esc(f.l)}</span>`).join('')}</span>` : ''}
+    const item = (x, i) => `<li class="lt-item${i === 0 ? ' is-latest' : ''} reveal">
+        <p class="lt-date"><span>${esc(x.date)}</span>${i === 0 ? `<span class="chip chip-new">${esc(C.ui.letterNew)}</span>` : ''}</p>
+        <button type="button" class="lt-card" data-read="${x.id}" aria-haspopup="dialog" aria-label="${esc(x.date)} ${esc(x.title)}">
+          <span class="lt-cover">${x.pages[0] ? pic(x.pages[0], { ws: [320, 480], sizes: '(min-width:640px) 120px, 88px', w: 990, h: 1400 }) : `<span class="lcover-blank"></span>`}</span>
+          <span class="lt-body">
+            ${x.label ? `<span class="lt-label">${esc(x.label)}</span>` : ''}
+            <b class="lt-title">${esc(x.title)}</b>
+            ${x.pages.length ? `<span class="lt-pages">${ic('pages')}${x.pages.length}</span>` : ''}
           </span>
-          ${ic('chev', 'i tl-go')}
+          ${ic('chev', 'i lt-go')}
         </button>
       </li>`;
-    };
     return `
   <section class="sec sec-letter" id="letter" data-theme="me">
     <div class="wrap narrow">
       ${head('letter')}
-      <p class="sec-lead reveal">${esc(C.letters.lead)}</p>
+      ${C.letters && C.letters.lead ? `<p class="sec-lead reveal">${esc(C.letters.lead)}</p>` : ''}
       <ol class="letters" role="list">${LS.map(item).join('')}</ol>
       ${L.prayers.length ? `<div class="pray-block reveal"><div class="row-head tight"><h3 class="h3">${esc(L.prayTitle)}</h3>${prayerTools(L.id)}</div>${prayerList(L)}</div>` : ''}
     </div>
   </section>`;
   };
 
-  const vine = () => { const v = C.vine; return `
+  const vine = () => { const v = C.vine; if (!v) return ''; return `
   <section class="sec sec-vine" id="vine" data-theme="me">
     <div class="wrap narrow">
       ${head('vine')}
@@ -174,19 +172,22 @@
             <button type="button" class="ibtn solid" data-copy="${esc(s.acct)}" data-toast="${esc(C.ui.copiedAcct)}" aria-label="${esc(C.ui.supCopy)}">${ic('copy')}</button></div></details>
       </div>
       <ul class="reach reveal" role="list">
-        <li><a href="tel:${tel(s.myPhone)}" aria-label="${esc(C.ui.supTel)}">${ic('phone')}<span>${esc(s.myPhone)}</span></a></li>
-        <li><a href="mailto:${esc(s.email)}" aria-label="${esc(C.ui.supMail)}">${ic('mail')}<span>${esc(s.email)}</span></a></li>
+        ${C.site.phone ? `<li><a href="tel:${tel(C.site.phone)}" aria-label="${esc(C.ui.supTel)}">${ic('phone')}<span>${esc(C.site.phone)}</span></a></li>` : ''}
+        ${C.site.email ? `<li><a href="mailto:${esc(C.site.email)}" aria-label="${esc(C.ui.supMail)}">${ic('mail')}<span>${esc(C.site.email)}</span></a></li>` : ''}
       </ul>
     </div>
   </section>`; };
 
   const footer = () => `
   <footer class="foot"><div class="wrap">
-    <div class="foot-in">
-      <div class="foot-id"><img src="/icon.svg" width="26" height="26" alt=""><b>${esc(C.site.name)}</b><span class="label">TEAM : VINE - BRANCH</span></div>
-      <div class="social"><a class="ibtn ring" href="${esc(C.site.instagram)}" ${ext} aria-label="인스타그램">${ic('ig')}</a><a class="ibtn ring" href="mailto:${esc(C.support.email)}" aria-label="${esc(C.ui.supMail)}">${ic('mail')}</a></div>
+    <div class="foot-top">
+      <a class="foot-brand" href="#top"><img src="/icon.svg" width="30" height="30" alt=""><span><b>${esc(C.site.name)}</b>${C.site.team ? `<small>${esc(C.site.team)}</small>` : ''}</span></a>
+      <div class="social">${linkBtns(C.site.links)}${C.site.email ? `<a class="ibtn ring" href="mailto:${esc(C.site.email)}" aria-label="${esc(C.ui.supMail)}">${ic('mail')}</a>` : ''}</div>
     </div>
-    <p class="credit"><span>제작 <a href="${esc(C.site.makerUrl)}" ${ext}>${esc(C.site.maker)}</a></span><a class="credit-gh" href="${esc(C.site.repo)}" ${ext}>${ic('gh', 'i sm')}템플릿으로 내 홈페이지 만들기</a></p>
+    <div class="foot-bottom">
+      ${C.site.maker ? `<span>제작 <a href="${esc(C.site.makerUrl)}" ${ext}>${esc(C.site.maker)}</a></span>` : ''}
+      ${C.site.repo ? `<a class="foot-gh" href="${esc(C.site.repo)}#readme" ${ext}>${ic('gh', 'i sm')}GitHub 템플릿</a>` : ''}
+    </div>
   </div></footer>`;
 
   /* ---------- sheets ---------- */
@@ -201,8 +202,8 @@
 
   const sheets = {
     work(i) {
-      const w = C.shine.works[i], plain = w.detail.replace(/<[^>]+>/g, '').trim();
-      return { title: w.t, theme: 'shine', html: `
+      const w = C.ministry.works[i], plain = w.detail.replace(/<[^>]+>/g, '').trim();
+      return { title: w.t, theme: 'ministry', html: `
         ${w.photos.length ? gallery(w.photos.map(p => '/' + p), w.t) : ''}
         ${plain === w.d ? '' : `<p class="sheet-lead">${esc(w.d)}</p>`}
         <div class="prose">${w.detail}</div>
@@ -226,16 +227,17 @@
         <a class="btn btn-ccc" href="${esc(c.homepage)}" ${ext}>${ic('out')}${esc(C.ui.homeLabel)}</a>` };
     },
     contact() {
-      const s = C.support;
-      const sms = `sms:${tel(s.myPhone)}${/iPhone|iPad|Macintosh/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(C.ui.smsBody)}`;
+      const p = C.site.phone, LBL = { instagram: 'Instagram', youtube: 'YouTube' };
+      const sms = p ? `sms:${tel(p)}${/iPhone|iPad|Macintosh/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(C.ui.smsBody || '')}` : '';
+      const items = [
+        p && `<li><a href="${sms}">${ic('sms')}<span>${esc(C.ui.sms)}</span></a></li>`,
+        p && `<li><a href="tel:${tel(p)}">${ic('phone')}<span>${esc(C.ui.supTel)}</span></a></li>`,
+        ...(C.site.links || []).map(l => `<li><a href="${esc(l.url)}" ${ext}>${ic(LINK_IC[l.type] || 'globe')}<span>${esc(LBL[l.type] || l.label || l.type)}</span></a></li>`),
+        C.site.email && `<li><a href="mailto:${esc(C.site.email)}">${ic('mail')}<span>${esc(C.ui.supMail)}</span></a></li>`
+      ].filter(Boolean);
       return { title: C.site.name, theme: 'me', html: `
-        <p class="sheet-lead">${esc(C.ui.contactLine)}</p>
-        <ul class="contact" role="list">
-          <li><a href="${sms}">${ic('sms')}<span>${esc(C.ui.sms)}</span></a></li>
-          <li><a href="tel:${tel(s.myPhone)}">${ic('phone')}<span>${esc(C.ui.supTel)}</span></a></li>
-          <li><a href="${esc(C.site.instagram)}" ${ext}>${ic('ig')}<span>Instagram</span></a></li>
-          <li><a href="mailto:${esc(s.email)}">${ic('mail')}<span>${esc(C.ui.supMail)}</span></a></li>
-        </ul>` };
+        ${C.ui.contactLine ? `<p class="sheet-lead">${esc(C.ui.contactLine)}</p>` : ''}
+        <ul class="contact" role="list" style="--n:${Math.min(items.length, 4)}">${items.join('')}</ul>` };
     },
     pray() {
       const v = C.vine, src = v.formEmbed || v.formUrl;
@@ -297,7 +299,7 @@
       ${L.figs.length ? `<ul class="figs" role="list">${L.figs.map(f => `<li><b>${esc(f.v)}</b><span>${esc(f.l)}</span></li>`).join('')}</ul>` : ''}
       <div class="prose letter-prose">${L.body}</div>
       ${L.prayers.length ? `<div class="row-head tight"><h3 class="h3">${esc(L.prayTitle)}</h3>${prayerTools(L.id)}</div>${prayerList(L, true)}` : ''}
-      <p class="rd-sign hand">Team [Vine Branch]</p>
+      ${C.site.sign ? `<p class="rd-sign">${esc(C.site.sign)}</p>` : ''}
     </article>`;
   }
   function openReader(id, v, push = true) {
@@ -484,8 +486,9 @@
   /* ---------- boot ---------- */
   Promise.all([fetch('/content.json').then(r => r.json()), fetch('/letters.json').then(r => r.json()).catch(() => [])]).then(([c, l]) => {
     C = c; LS = l;
-    $('#app').innerHTML = hero() + shine() + ccc() + calling() + letter() + vine() + support() + footer();
+    $('#app').innerHTML = hero() + ministry() + ccc() + calling() + letter() + vine() + support() + footer();
     $('#app').removeAttribute('aria-busy');
+    C.nav = C.nav.filter(n => document.getElementById(n.id));
     $('#tabs').innerHTML = `<div class="tabs-in">${C.nav.map(n => `<a href="#${n.id}" data-jump="${n.id}" data-t="${n.id}">${esc(n.label)}</a>`).join('')}</div>`;
     paintMode(); spy(); reveal(); markLoaded();
     const q = new URLSearchParams(location.search), h = location.hash.slice(1);

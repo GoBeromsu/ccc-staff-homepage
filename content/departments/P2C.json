@@ -1,0 +1,70 @@
+{
+  "key": "P2C",
+  "name": "P2C",
+  "en": "Power to Change",
+  "title": "민족복음화 운동",
+  "lead": "가정, 직장, 교회 및 각계각층에서의 민족복음화 운동",
+  "source": "한국CCC 공식 소개 (content/ccc.json의 depts)",
+  "examples": [
+    {
+      "group": "",
+      "title": "가정 사역",
+      "desc": "가정 안에서 복음의 영향력을 세우는 사역",
+      "image": "img/ccc/dept1-0.jpg"
+    },
+    {
+      "group": "",
+      "title": "직장인 사역",
+      "desc": "일터에서 복음을 살아내도록 돕는 사역",
+      "image": "img/ccc/dept1-1.jpg"
+    },
+    {
+      "group": "",
+      "title": "교회 사역",
+      "desc": "지역 교회와 함께하는 사역",
+      "image": "img/ccc/dept1-2.jpg"
+    },
+    {
+      "group": "",
+      "title": "음악 사역",
+      "desc": "음악과 찬양으로 복음을 전하는 사역",
+      "image": "img/ccc/dept1-3.jpg"
+    },
+    {
+      "group": "",
+      "title": "국제 구호 사역",
+      "desc": "도움이 필요한 곳에 사랑을 전하는 구호 사역",
+      "image": "img/ccc/dept1-4.jpg"
+    },
+    {
+      "group": "",
+      "title": "북한 사역",
+      "desc": "북한과 통일을 위해 기도하고 준비하는 사역",
+      "image": "img/ccc/dept1-5.jpg"
+    },
+    {
+      "group": "",
+      "title": "스포츠 사역",
+      "desc": "스포츠를 통해 복음을 전하는 사역",
+      "image": "img/ccc/dept1-6.jpg"
+    },
+    {
+      "group": "",
+      "title": "의료 사역",
+      "desc": "의료인들과 함께하는 사역",
+      "image": "img/ccc/dept1-7.jpg"
+    },
+    {
+      "group": "",
+      "title": "군대 사역",
+      "desc": "군 장병들에게 복음을 전하는 사역",
+      "image": "img/ccc/dept1-8.jpg"
+    },
+    {
+      "group": "",
+      "title": "교사 사역",
+      "desc": "교사들과 함께 학교 현장을 섬기는 사역",
+      "image": "img/ccc/dept1-9.jpg"
+    }
+  ]
+}

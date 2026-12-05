@@ -1,0 +1,64 @@
+{
+  "key": "GSM",
+  "name": "GSM",
+  "en": "Global Sending Movements",
+  "title": "세계복음화 운동",
+  "lead": "복음이 필요한 모든 나라들을 위한 세계복음화 운동",
+  "source": "한국CCC 공식 소개 (content/ccc.json의 depts)",
+  "examples": [
+    {
+      "group": "",
+      "title": "한국 CCC 선교 전략",
+      "desc": "",
+      "image": "img/ccc/dept2-0.jpg"
+    },
+    {
+      "group": "",
+      "title": "A6 Project",
+      "desc": "",
+      "image": "img/ccc/dept2-1.jpg"
+    },
+    {
+      "group": "",
+      "title": "STINT",
+      "desc": "자비량 단기선교사로 해외 캠퍼스를 섬기는 사역",
+      "image": "img/ccc/dept2-2.jpg"
+    },
+    {
+      "group": "",
+      "title": "커넥션 스쿨",
+      "desc": "",
+      "image": "img/ccc/dept2-3.jpg"
+    },
+    {
+      "group": "",
+      "title": "국내 외국인 유학생 사역",
+      "desc": "국내에 있는 외국인 유학생에게 복음을 전하는 사역",
+      "image": "img/ccc/dept2-4.jpg"
+    },
+    {
+      "group": "",
+      "title": "단기선교",
+      "desc": "여름·겨울 방학에 떠나는 해외 단기선교",
+      "image": "img/ccc/dept2-5.jpg"
+    },
+    {
+      "group": "",
+      "title": "장기선교",
+      "desc": "해외 장기선교사 파송",
+      "image": "img/ccc/dept2-6.jpg"
+    },
+    {
+      "group": "",
+      "title": "HeWeGo (비전트립)",
+      "desc": "선교지를 직접 보고 경험하는 비전트립",
+      "image": "img/ccc/dept2-7.jpg"
+    },
+    {
+      "group": "",
+      "title": "씨선 TV",
+      "desc": "",
+      "image": "img/ccc/dept2-8.jpg"
+    }
+  ]
+}
