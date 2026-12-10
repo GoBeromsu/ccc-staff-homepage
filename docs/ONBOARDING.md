@@ -62,11 +62,14 @@
 - 폴더 안에 편지지 이미지(`01.jpg`, `02.jpg` …)와 `letter.md`를 넣는다. PDF는 쪽마다 이미지로 바꿔 넣는다.
 - `letter.md` 형식은 `README.md`의 "letter.md 쓰는 법"을 따른다. 편지 원문을 그대로 옮긴다.
 - 예시 편지를 남기거나, 앞으로 올 편지 자리를 미리 만들지 않는다.
+- 편지마다 공유 주소가 따로 생긴다: `https://<주소>/letters/2026-12/`. 카카오톡에 이 주소를 보내면 그 편지의 제목, 첫 문단, 미리보기 카드가 뜬다. 첫 문단 대신 쓸 설명이 있으면 `letter.md`에 `summary:`를 적는다.
+- 편지를 넣은 뒤 `node scripts/build.mjs && node scripts/assets.mjs letters && node scripts/build.mjs`로 편지 미리보기 카드(`letters/<날짜>/og.jpg`, 1200×630)를 만든다. 카카오톡은 세로 표지를 가운데만 잘라 보여 주므로, 카드는 표지 전체와 제목 글자를 가로로 담는다. 카드가 없으면 표지를 그대로 쓴다.
+- 배포 후 [카카오 공유 디버거](https://developers.kakao.com/tool/debugger/sharing)에 편지 주소를 넣어 미리보기를 확인한다. 예전 모습이 남아 있으면 "캐시 초기화"를 누른다.
 
 ## 아이콘과 링크 미리보기
 
 - `site/icon.template.svg`는 `theme.light.primary` 색으로 빌드 때 자동으로 칠해진다.
-- PNG 아이콘(`apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable.png`, `favicon.ico`)과 링크 미리보기(`og.jpg`, 1200×630)는 `node scripts/assets.mjs`로 다시 만든다. 이 스크립트는 Chrome과 `playwright-core`가 있어야 한다. 없으면 같은 크기로 다른 도구를 써서 만든다.
+- PNG 아이콘(`apple-touch-icon.png`, `icon-192.png`, `icon-512.png`, `icon-maskable.png`, `favicon.ico`)과 링크 미리보기(`og.jpg`, 1200×630), 편지별 미리보기 카드(`letters/<날짜>/og.jpg`)는 `node scripts/assets.mjs`로 다시 만든다. 편지 카드만 다시 만들 때는 `node scripts/assets.mjs letters`. 이 스크립트는 Chrome과 `playwright-core`가 있어야 한다. 없으면 같은 크기로 다른 도구를 써서 만든다.
 
 ## 배포
 

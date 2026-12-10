@@ -40,8 +40,10 @@
     const ws = [...new Set([1, 2, 3].map(k => VW.find(v => v >= w * k) || VW.at(-1)).map(v => Math.min(v, VW.filter(x => x <= d[0]).at(-1) || VW[0])))];
     return `<img${cls ? ` class="${cls}"` : ''} src="${opt(src, ws.at(-1), 90)}"${OPT ? ` srcset="${ws.map(v => `${opt(src, v, 90)} ${v}w`).join(', ')}" sizes="${w}px"` : ''} alt="${esc(alt)}" width="${w}" height="${h}" decoding="async">`;
   };
+  // Root-absolute so images also load on letter share pages (/letters/<id>/).
+  const abs = u => /^(https?:)?\/\//.test(u) ? u : '/' + u.replace(/^\//, '');
   const pic = (u, { ws = [480, 960], sizes = '100vw', alt = '', cls = '', eager = false, w = '', h = '' } = {}) =>
-    `<img class="fade ${cls}" src="${opt(u, ws[0])}"${OPT ? ` srcset="${ws.map(x => `${opt(u, x)} ${x}w`).join(', ')}" sizes="${sizes}"` : ''} alt="${esc(alt)}"${w ? ` width="${w}" height="${h}"` : ''}${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">`;
+    `<img class="fade ${cls}" src="${opt(abs(u), ws[0])}"${OPT ? ` srcset="${ws.map(x => `${opt(abs(u), x)} ${x}w`).join(', ')}" sizes="${sizes}"` : ''} alt="${esc(alt)}"${w ? ` width="${w}" height="${h}"` : ''}${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">`;
 
   const hero = () => `
   <section class="hero" id="top" aria-label="소개">
@@ -314,6 +316,7 @@
       ${C.site.sign ? `<p class="rd-sign">${esc(C.site.sign)}</p>` : ''}
     </article>`;
   }
+  const letterPath = id => `/letters/${encodeURIComponent(id)}/`;
   function openReader(id, v, push = true) {
     const L = LS.find(x => x.id === id) || LS[0]; if (!L) return;
     cur = L; page = 0;
@@ -332,8 +335,8 @@
     document.documentElement.classList.add('locked');
     requestAnimationFrame(() => { rd.classList.add('on'); track.scrollLeft = 0; setPage(0); });
     $('[data-rd-close]').focus({ preventScroll: true });
-    const u = new URL(location.href); u.searchParams.set('letter', L.id); u.hash = '';
-    if (push) history.pushState({ layer: 'reader' }, '', u);
+    // each letter has its own address, so a shared link shows that letter's preview card
+    if (push) history.pushState({ layer: 'reader' }, '', letterPath(L.id));
   }
   function closeReader(fromPop = false) {
     if (!readerOpen) return;
@@ -343,7 +346,7 @@
     setTimeout(() => { rd.hidden = true; track.innerHTML = ''; }, reduce ? 0 : 260);
     lastFocus?.focus?.({ preventScroll: true });
     if (!fromPop && history.state?.layer === 'reader') history.back();
-    else { const u = new URL(location.href); if (u.searchParams.has('letter')) { u.searchParams.delete('letter'); u.searchParams.delete('view'); history.replaceState(history.state, '', u); } }
+    else if (/^\/letters\//.test(location.pathname) || new URLSearchParams(location.search).has('letter')) history.replaceState(history.state, '', '/#letter');
   }
   function setView(v, save = true) {
     view = v;
@@ -405,7 +408,7 @@
   track.addEventListener('mousedown', e => { if (Z.s <= 1) return; const sx = e.clientX, sy = e.clientY, zx = Z.x, zy = Z.y; const mv = ev => { Z.x = zx + ev.clientX - sx; Z.y = zy + ev.clientY - sy; clamp(); applyZoom(false); }; const up = () => { removeEventListener('mousemove', mv); removeEventListener('mouseup', up); }; addEventListener('mousemove', mv); addEventListener('mouseup', up); });
 
   /* ---------- prayer text helpers ---------- */
-  const prayerText = L => `[${C.site.name} · ${L.date} ${L.prayTitle}]\n\n` + L.prayers.map((p, i) => `${i + 1}. ${p.t}${p.d ? `\n   ${p.d}` : ''}`).join('\n\n') + `\n\n${location.origin}/?letter=${L.id}&view=text`;
+  const prayerText = L => `[${C.site.name} · ${L.date} ${L.prayTitle}]\n\n` + L.prayers.map((p, i) => `${i + 1}. ${p.t}${p.d ? `\n   ${p.d}` : ''}`).join('\n\n') + `\n\n${location.origin}${letterPath(L.id)}?view=text`;
 
   /* ---------- toast / share / copy ---------- */
   let tt;
@@ -473,7 +476,7 @@
     else if (d.rdView) { setView(d.rdView); if (d.rdView === 'paper') requestAnimationFrame(() => { track.scrollLeft = page * track.clientWidth; }); }
     else if (d.rdStep) go(page + +d.rdStep);
     else if (d.rdGo != null) go(+d.rdGo);
-    else if (t.hasAttribute('data-rd-share')) share({ title: `${C.site.name} · ${cur.title}`, text: `${cur.date} ${cur.title}`, url: `${location.origin}/?letter=${cur.id}` }, C.ui.copiedLink);
+    else if (t.hasAttribute('data-rd-share')) share({ title: `${C.site.name} · ${cur.title}`, text: `${cur.date} ${cur.title}`, url: location.origin + letterPath(cur.id) }, C.ui.copiedLink);
     else if (d.pcopy) { const L = LS.find(x => x.id === d.pcopy); await copy(prayerText(L)); flash(t); toast(C.ui.copiedPray); }
     else if (d.pshare) { const L = LS.find(x => x.id === d.pshare); share({ title: `${C.site.name} · ${L.prayTitle}`, text: prayerText(L) }, C.ui.copiedPray); }
   });
@@ -505,8 +508,10 @@
     C.nav = C.nav.filter(n => document.getElementById(n.id));
     $('#tabs').innerHTML = `<div class="tabs-in">${C.nav.map(n => `<a href="#${n.id}" data-jump="${n.id}" data-t="${n.id}">${esc(n.label)}</a>`).join('')}</div>`;
     paintMode(); spy(); reveal(); markLoaded();
+    // a letter link: /letters/<id>/ (share pages) or the older /?letter=<id>
     const q = new URLSearchParams(location.search), h = location.hash.slice(1);
-    if (q.get('letter')) { history.replaceState(null, '', location.pathname + '#letter'); requestAnimationFrame(() => { jump('letter'); openReader(q.get('letter'), q.get('view')); }); }
+    const lid = (location.pathname.match(/^\/letters\/([^/]+)\/?$/) || [])[1] || q.get('letter');
+    if (lid) { history.replaceState(null, '', '/#letter'); requestAnimationFrame(() => { jump('letter'); openReader(decodeURIComponent(lid), q.get('view')); }); }
     else if (h && document.getElementById(h)) requestAnimationFrame(() => jump(h));
     if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('/sw.js').catch(() => {});
   });

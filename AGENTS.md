@@ -8,7 +8,7 @@
 node scripts/build.mjs          # dist/ 생성. 설치할 패키지 없음
 node scripts/check.mjs          # 내용·사진 파일·날짜·색 대비·위치정보 검사 (0이면 통과)
 node scripts/qa.mjs [url]       # 실제 화면 검사: 휴대폰·PC, 라이트·다크, 흐린 사진, 넘침, 상호작용. qa/ 에 스크린샷
-node scripts/assets.mjs         # 아이콘·favicon·링크 미리보기(og.jpg) 다시 만들기
+node scripts/assets.mjs         # 아이콘·favicon·링크 미리보기(og.jpg)·편지 미리보기 카드 다시 만들기 (letters 인자: 편지 카드만)
 ```
 
 `qa.mjs`와 `assets.mjs`는 Chrome과 `playwright-core`가 필요하다(`npm i -D playwright-core`).
