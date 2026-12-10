@@ -676,3 +676,27 @@ p,li,dd,figcaption,.sec-lead,.prose p,.make-l{text-wrap:pretty}
   .foot .wrap{width:min(760px,100% - 2*var(--pad))}
 }
 @media (min-width:860px) and (prefers-color-scheme:dark){:root:not([data-mode=light]) .ccc-hero .logo-title img{filter:brightness(0) invert(1)}}
+
+/* ---- reader: other letters (end card in paper view, prev/next in text view) ---- */
+.pg-end{touch-action:pan-x}
+.rd-end{display:flex;flex-direction:column;align-items:center;width:100%;max-width:320px;text-align:center}
+.rd-end-k{margin:0;font-size:14px;font-weight:700;opacity:.7}
+.rd-end-card{display:block;width:100%;margin-top:18px;padding:16px;border-radius:22px;background:rgba(255,255,255,.07);transition:background .2s}
+.rd-end-card:hover{background:rgba(255,255,255,.12)}
+.rd-end-cover{display:block;width:120px;aspect-ratio:990/1400;margin:0 auto 14px;border-radius:10px;overflow:hidden;background:rgba(255,255,255,.1)}
+.rd-end-cover img{width:100%;height:100%;object-fit:cover}
+.rd-end-card small{display:block;font-size:14px;opacity:.7}
+.rd-end-card b{display:block;margin-top:4px;font-size:17px;line-height:1.4;letter-spacing:-.02em;text-wrap:balance}
+.rd-end-btn{display:inline-flex;align-items:center;gap:6px;min-height:48px;margin-top:16px;padding:0 22px;border-radius:999px;background:var(--me-fill);color:var(--on-me);font-size:15px;font-weight:750}
+.rd-end-btn .i{width:18px;height:18px}
+.rd-end-btn.quiet{background:rgba(255,255,255,.12);color:inherit}
+.reader.at-end .rd-count{visibility:hidden}
+.rd-others{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:44px;padding-top:24px;border-top:1px solid var(--line)}
+.rd-other{display:flex;flex-direction:column;gap:4px;min-width:0;padding:14px 16px;border-radius:16px;background:var(--card);color:var(--ink);transition:background .2s}
+.rd-other:hover{background:var(--line)}
+.rd-other.older{grid-column:2;text-align:right;align-items:flex-end}
+.rd-other small{display:inline-flex;align-items:center;gap:2px;font-size:14px;font-weight:700;color:var(--faint)}
+.rd-other small .i{width:16px;height:16px}
+.rd-other b{font-size:15.5px;line-height:1.45;letter-spacing:-.02em;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.rd-other span{font-size:14px;color:var(--soft)}
+.pg-end{align-content:center}

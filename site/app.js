@@ -312,28 +312,54 @@
       <div class="prose letter-prose">${L.body}</div>
       ${L.prayers.length ? `<div class="row-head tight"><h3 class="h3">${esc(L.prayTitle)}</h3>${prayerTools(L.id)}</div>${prayerList(L, true)}` : ''}
       ${C.site.sign ? `<p class="rd-sign">${esc(C.site.sign)}</p>` : ''}
+      ${letterNav(L)}
     </article>`;
+  }
+  /* other letters: LS is newest first, so "newer" is the one before, "older" the one after */
+  const near = L => { const i = LS.indexOf(L); return { newer: LS[i - 1], older: LS[i + 1] }; };
+  const letterPath = id => `/?letter=${encodeURIComponent(id)}`;
+  function letterNav(L) {
+    const { newer, older } = near(L);
+    if (!newer && !older) return '';
+    const card = (x, dir) => `<a class="rd-other ${dir}" href="${letterPath(x.id)}" data-rd-letter="${esc(x.id)}">
+      <small>${dir === 'newer' ? `${ic('left')}더 최근 편지` : `이전 편지${ic('chev')}`}</small><b>${esc(x.title)}</b><span>${esc(x.date)}</span></a>`;
+    return `<nav class="rd-others" aria-label="다른 편지">${newer ? card(newer, 'newer') : '<span></span>'}${older ? card(older, 'older') : ''}</nav>`;
+  }
+  // last "page" of the paper view: done reading, go on to the older letter
+  function endCard(L) {
+    const { older } = near(L);
+    return `<div class="pg pg-end" data-i="${L.pages.length}"><div class="rd-end">
+      <p class="rd-end-k">편지를 다 읽었어요</p>
+      ${older ? `<a class="rd-end-card" href="${letterPath(older.id)}" data-rd-letter="${esc(older.id)}" aria-label="이전 편지 보기: ${esc(older.title)}">
+          ${older.pages[0] ? `<span class="rd-end-cover"><img src="${opt(older.pages[0], 320, 70)}" alt="" loading="lazy" draggable="false"></span>` : ''}
+          <small>이전 편지 · ${esc(older.date)}</small><b>${esc(older.title)}</b></a>
+        <a class="rd-end-btn" href="${letterPath(older.id)}" data-rd-letter="${esc(older.id)}">이전 편지 보기${ic('chev')}</a>`
+      : `<button type="button" class="rd-end-btn quiet" data-rd-close>닫기</button>`}
+    </div></div>`;
   }
   function openReader(id, v, push = true) {
     const L = LS.find(x => x.id === id) || LS[0]; if (!L) return;
-    cur = L; page = 0;
+    const switching = readerOpen;
+    cur = L; page = 0; resetZoom();
     view = v || (L.pages.length ? (localStorage.getItem('rdView') || 'paper') : 'text');
     if (!L.pages.length) view = 'text';
     $('#reader-title').textContent = L.label || L.title;
     $('#reader-date').textContent = L.date;
-    track.innerHTML = L.pages.map((p, i) => `<div class="pg" data-i="${i}"><div class="pg-in"><img src="${opt(p, 960, 80)}"${OPT ? ` srcset="${opt(p, 640, 80)} 640w, ${opt(p, 960, 80)} 960w, ${opt(p, 1280, 80)} 1280w" sizes="(min-width:860px) 720px, 100vw"` : ''} alt="${esc(L.date)} 기도편지 ${i + 1}쪽" decoding="async" ${i > 1 ? 'loading="lazy"' : ''} draggable="false"></div></div>`).join('');
+    track.innerHTML = L.pages.map((p, i) => `<div class="pg" data-i="${i}"><div class="pg-in"><img src="${opt(p, 960, 80)}"${OPT ? ` srcset="${opt(p, 640, 80)} 640w, ${opt(p, 960, 80)} 960w, ${opt(p, 1280, 80)} 1280w" sizes="(min-width:860px) 720px, 100vw"` : ''} alt="${esc(L.date)} 기도편지 ${i + 1}쪽" decoding="async" ${i > 1 ? 'loading="lazy"' : ''} draggable="false"></div></div>`).join('') + (L.pages.length ? endCard(L) : '');
     thumbs.innerHTML = L.pages.map((p, i) => `<button type="button" data-rd-go="${i}" aria-label="${i + 1}쪽"><img src="${opt(p, 160, 60)}" alt="" loading="lazy"></button>`).join('');
     $('#rd-total').textContent = L.pages.length;
     $('#rd-text').innerHTML = renderText(L);
     $('.rd-seg').hidden = !L.pages.length;
     setView(view, false);
-    lastFocus = document.activeElement;
+    if (!switching) lastFocus = document.activeElement;
     rd.hidden = false; readerOpen = true;
     document.documentElement.classList.add('locked');
+    track.scrollLeft = 0;
     requestAnimationFrame(() => { rd.classList.add('on'); track.scrollLeft = 0; setPage(0); });
     $('[data-rd-close]').focus({ preventScroll: true });
     const u = new URL(location.href); u.searchParams.set('letter', L.id); u.hash = '';
-    if (push) history.pushState({ layer: 'reader' }, '', u);
+    if (switching) history.replaceState(history.state, '', u);
+    else if (push) history.pushState({ layer: 'reader' }, '', u);
   }
   function closeReader(fromPop = false) {
     if (!readerOpen) return;
@@ -356,11 +382,13 @@
   }
   function setPage(i, smooth) {
     if (!cur) return;
-    page = Math.max(0, Math.min(cur.pages.length - 1, i));
-    $('#rd-n').textContent = page + 1;
+    const n = cur.pages.length; // index n is the end card
+    page = Math.max(0, Math.min(n, i));
+    rd.classList.toggle('at-end', page === n);
+    $('#rd-n').textContent = Math.min(page + 1, n);
     $$('button', thumbs).forEach((b, j) => b.toggleAttribute('aria-current', j === page));
     const tb = thumbs.children[page]; if (tb) thumbs.scrollTo({ left: tb.offsetLeft - (thumbs.clientWidth - tb.offsetWidth) / 2, behavior: smooth && !reduce ? 'smooth' : 'auto' });
-    $('.rd-nav.prev').disabled = page === 0; $('.rd-nav.next').disabled = page === cur.pages.length - 1;
+    $('.rd-nav.prev').disabled = page === 0; $('.rd-nav.next').disabled = page === n;
   }
   function go(i) { resetZoom(); const w = track.clientWidth; track.scrollTo({ left: i * w, behavior: reduce ? 'auto' : 'smooth' }); setPage(i, true); }
   track.addEventListener('scroll', () => { if (Z.s > 1) return; const i = Math.round(track.scrollLeft / track.clientWidth); if (i !== page) setPage(i, true); }, { passive: true });
@@ -449,7 +477,7 @@
   /* ---------- events ---------- */
   addEventListener('popstate', () => { if (sheetOpen) closeSheet(true); else if (readerOpen) closeReader(true); });
   document.addEventListener('click', async e => {
-    const t = e.target.closest('[data-jump],[data-work],[data-sheet],[data-close],[data-fold],[data-copy],[data-share],[data-dept],[data-mode-toggle],[data-read],[data-rd-close],[data-rd-view],[data-rd-step],[data-rd-go],[data-rd-share],[data-pcopy],[data-pshare]');
+    const t = e.target.closest('[data-jump],[data-work],[data-sheet],[data-close],[data-fold],[data-copy],[data-share],[data-dept],[data-mode-toggle],[data-read],[data-rd-close],[data-rd-view],[data-rd-step],[data-rd-go],[data-rd-share],[data-rd-letter],[data-pcopy],[data-pshare]');
     if (!t) return;
     const d = t.dataset;
     if (d.jump) { e.preventDefault(); if (sheetOpen) closeSheet(); jump(d.jump); }
@@ -471,6 +499,7 @@
     else if (d.read) openReader(d.read, d.view);
     else if (t.hasAttribute('data-rd-close')) closeReader();
     else if (d.rdView) { setView(d.rdView); if (d.rdView === 'paper') requestAnimationFrame(() => { track.scrollLeft = page * track.clientWidth; }); }
+    else if (d.rdLetter) { e.preventDefault(); openReader(d.rdLetter, view); }
     else if (d.rdStep) go(page + +d.rdStep);
     else if (d.rdGo != null) go(+d.rdGo);
     else if (t.hasAttribute('data-rd-share')) share({ title: `${C.site.name} · ${cur.title}`, text: `${cur.date} ${cur.title}`, url: `${location.origin}/?letter=${cur.id}` }, C.ui.copiedLink);
