@@ -401,6 +401,26 @@
     }
   }, { passive: false });
   track.addEventListener('touchend', e => { if (e.touches.length < 2) pinch = null; if (!e.touches.length) pan = null; if (Z.s < 1.05 && Z.s !== 1) resetZoom(); });
+  // mouse drag on desktop: swipe pages like a finger (touch already scrolls natively)
+  let dragged = false;
+  track.addEventListener('mousedown', e => {
+    if (Z.s > 1 || e.button !== 0 || e.target.closest('a,button')) return;
+    e.preventDefault();
+    const sx = e.clientX, sl = track.scrollLeft, t0 = Date.now(), from = page;
+    dragged = false; track.style.scrollSnapType = 'none'; track.classList.add('dragging');
+    const mv = ev => { const dx = ev.clientX - sx; if (Math.abs(dx) > 5) dragged = true; track.scrollLeft = sl - dx; };
+    const up = ev => {
+      removeEventListener('mousemove', mv); removeEventListener('mouseup', up);
+      track.classList.remove('dragging');
+      const dx = ev.clientX - sx, fast = Math.abs(dx) / Math.max(Date.now() - t0, 1) > .5;
+      const to = Math.abs(dx) > track.clientWidth * .2 || (fast && Math.abs(dx) > 30) ? from - Math.sign(dx) : from;
+      go(to);
+      setTimeout(() => { track.style.scrollSnapType = ''; }, reduce ? 0 : 400);
+    };
+    addEventListener('mousemove', mv); addEventListener('mouseup', up);
+  });
+  // a drag that ends on a page should not also count as a click
+  track.addEventListener('click', e => { if (dragged) { e.stopPropagation(); e.preventDefault(); dragged = false; } }, true);
   // mouse drag pan on desktop while zoomed
   track.addEventListener('mousedown', e => { if (Z.s <= 1) return; const sx = e.clientX, sy = e.clientY, zx = Z.x, zy = Z.y; const mv = ev => { Z.x = zx + ev.clientX - sx; Z.y = zy + ev.clientY - sy; clamp(); applyZoom(false); }; const up = () => { removeEventListener('mousemove', mv); removeEventListener('mouseup', up); }; addEventListener('mousemove', mv); addEventListener('mouseup', up); });
 
