@@ -57,24 +57,28 @@ function parseLetter(body) {
     else sections.at(-1).lines.push(line);
   }
   const blocks = lines => {
-    const out = []; let para = [], list = [];
+    const out = []; let para = [], list = [], olist = [], quote = [];
     const flush = () => {
       if (para.length) out.push(`<p>${inline(para.join(' '))}</p>`), para = [];
       if (list.length) out.push(`<ul>${list.map(x => `<li>${inline(x)}</li>`).join('')}</ul>`), list = [];
+      if (olist.length) out.push(`<ol>${olist.map(([n, x]) => `<li value="${n}">${inline(x)}</li>`).join('')}</ol>`), olist = [];
+      if (quote.length) out.push(`<blockquote>${quote.map(x => `<p>${inline(x)}</p>`).join('')}</blockquote>`), quote = [];
     };
     for (const raw of lines) {
       const l = raw.trim();
       if (!l) { flush(); continue; }
-      const li = l.match(/^[-*]\s+(.+)$/);
-      if (li) { if (para.length) flush(); list.push(li[1]); }
-      else { if (list.length) flush(); para.push(l); }
+      const li = l.match(/^[-*]\s+(.+)$/), on = l.match(/^(\d+)[.)]\s+(.+)$/), q = l.match(/^>\s?(.*)$/);
+      if (q) { if (!quote.length) flush(); quote.push(q[1]); }
+      else if (li) { if (!list.length) flush(); list.push(li[1]); }
+      else if (on) { if (!olist.length) flush(); olist.push([on[1], on[2]]); }
+      else { if (!para.length) flush(); para.push(l); }
     }
     flush();
     return out.join('');
   };
-  const items = lines => lines.map(l => l.trim().match(/^[-*]\s+(.+)$/)).filter(Boolean).map(m => m[1]);
+  const items = lines => lines.map(l => l.trim().match(/^(?:[-*]|\d+[.)])\s+(.+)$/)).filter(Boolean).map(m => m[1]);
 
-  let intro = '', html = '', figs = [], prayers = [], prayTitle = '';
+  let intro = '', html = '', figs = [], prayers = [], prayTitle = '', prayLead = '';
   for (const s of sections) {
     if (s.title === null) { intro = blocks(s.lines); continue; }
     if (s.title === '숫자') {
@@ -84,12 +88,13 @@ function parseLetter(body) {
     const pm = s.title.match(/^기도제목\s*(?::\s*(.+))?$/);
     if (pm) {
       prayTitle = pm[1] || '기도제목';
+      prayLead = blocks(s.lines.filter(l => !/^\s*(?:[-*]|\d+[.)])\s+/.test(l)));
       prayers = items(s.lines).map(x => { const m = x.match(/^\*\*(.+?)\*\*\s*(.*)$/); return m ? { t: m[1], d: m[2] } : { t: x, d: '' }; });
       continue;
     }
     html += `<h3>${inline(s.title)}</h3>${blocks(s.lines)}`;
   }
-  return { intro, body: html, figs, prayTitle, prayers };
+  return { intro, body: html, figs, prayTitle, prayLead, prayers };
 }
 
 /* ---------- output ---------- */
@@ -139,7 +144,7 @@ for (const { id, meta, body, pages } of issues) {
     label: meta.label || '', summary:meta.summary || '', cardTitle:meta.cardTitle || '',
     preview:meta.preview || 'text', ratio:w/h,
     hasText:!!body.trim(), pages:pages.map(p => '/letters/'+id+'/'+p), ...(meta.format === 'plain'
-      ? {intro:body ? '<div class="original-text">'+esc(body)+'</div>' : '', body:'', figs:[], prayers:[], prayTitle:''}
+      ? {intro:body ? '<div class="original-text">'+esc(body)+'</div>' : '', body:'', figs:[], prayers:[], prayTitle:'', prayLead:''}
       : parseLetter(body)) });
 }
 writeFileSync(join(DIST, 'letters.json'), JSON.stringify(letters));

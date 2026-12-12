@@ -240,6 +240,7 @@
     const {repo,maker,makerUrl}=C.site;
     return `<footer class="foot"><div class="wrap">
       <div class="foot-top"><a class="foot-brand" href="#top"><img src="/icon.svg" width="30" height="30" alt=""><span><b>${esc(C.site.name)}</b></span></a></div>
+      ${(C.guide.footer||[]).length ? `<div class="foot-prompts" aria-label="${esc(C.guide.footerTitle||'')}">${C.guide.footerTitle ? `<p class="foot-pt">${esc(C.guide.footerTitle)}</p>` : ''}<ul>${C.guide.footer.map(p => { const t = (C.guide[p.key]||'').replace('{repo}', repo||''); return t ? `<li><span><b>${esc(p.label)}</b><code>${esc(t)}</code></span><button type="button" class="ibtn" data-copy="${esc(t)}" data-toast="${esc(C.ui.copiedPrompt)}" aria-label="${esc(p.label)} 문장 복사">${ic('copy')}</button></li>` : ''; }).join('')}</ul></div>` : ''}
       <div class="foot-bottom">
         ${maker ? `<span>제작 <a href="${esc(makerUrl)}" ${ext}>${esc(maker)}</a></span>`:''}
         <div class="community-links">
@@ -349,7 +350,7 @@
       <div class="prose letter-prose">${L.intro}</div>
       ${L.figs.length ? `<ul class="figs" role="list">${L.figs.map(f => `<li><b>${esc(f.v)}</b><span>${esc(f.l)}</span></li>`).join('')}</ul>` : ''}
       <div class="prose letter-prose">${L.body}</div>
-      ${L.prayers.length ? `<div class="row-head tight"><h3 class="h3">${esc(L.prayTitle)}</h3>${prayerTools(L.id)}</div>${prayerList(L, true)}` : ''}
+      ${L.prayers.length ? `<div class="row-head tight"><h3 class="h3">${esc(L.prayTitle)}</h3>${prayerTools(L.id)}</div>${L.prayLead ? `<div class="prose letter-prose">${L.prayLead}</div>` : ''}${prayerList(L, true)}` : ''}
       ${letterNav(L)}
     </article>`;
   }

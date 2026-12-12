@@ -104,3 +104,8 @@ node scripts/qa.mjs https://<실제주소>/
 ### 검사 환경
 
 명령은 모두 에이전트가 개인 작업 폴더에서 실행한다. Node.js와 Chrome 또는 Chromium, `playwright-core`가 필요하다. 모듈이 없으면 허용된 로컬 환경에서 `npm i --no-save --package-lock=false playwright-core`로 준비하고, 브라우저를 자동으로 찾지 못하면 `CHROME_PATH`에 실행 파일 경로를 지정한다. `node scripts/test.mjs`로 새 사이트와 누적 발행을 회귀 검사한다. 자동 검사와 별개로 [화면 기준](DESIGN.md)에 따라 다른 검토자나 간사님과 화면을 확인한다. `.private/`, `onboarding/progress.json`, `qa/`, `.env*`, `.vercel/`, 작업 사본과 미승인 자료는 올리지 않는다.
+
+## 이미지 편지의 글 본문
+
+- 편지를 이미지로 받았더라도 `letter.md` 본문에 이미지 속 글을 고치지 않고 그대로 옮겨 적는다. 그래야 편지 읽기 화면에서 `편지지`와 `글`을 오갈 수 있다. 원본 이미지는 그대로 둔다.
+- `## 기도제목: 제목` 아래 목록(`-` 또는 `1.`)은 기도제목 복사에 쓰이고, 목록 앞 문장은 그 위에 그대로 보인다. `>`로 시작하는 줄은 인용(말씀)으로 보인다.

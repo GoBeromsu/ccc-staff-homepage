@@ -38,7 +38,7 @@ if (P.site.url && !/^https:\/\/[a-z0-9.-]+\/?$/i.test(P.site.url)) err('site.url
 // Guard against accidentally replacing the template with a stand-alone landing page.
 for (const [file, markers] of Object.entries({
   'site/index.html': ['id="app"', 'id="dock"', 'data-mode-toggle', 'id="tabs"'],
-  'site/app.js': ['openReader(', 'openSheet(', 'prayerTools', 'paintMode('],
+  'site/app.js': ['openReader(', 'openSheet(', 'prayerTools', 'foot-prompts', 'paintMode('],
   'site/styles.css': ['.hero-photo', '.dock', '.sec-ccc']
 })) {
   const source = readFileSync(join(ROOT, file), 'utf8');
