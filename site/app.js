@@ -53,7 +53,8 @@
     const link=(href,icon,label,external=false)=>'<a class="'+(compact?'dock-ic':'contact-value')+'" href="'+esc(href)+'" '+(external?ext:'')+' aria-label="'+esc(label)+'">'+ic(icon)+(compact?'':'<span>'+esc(label)+'</span>')+'</a>';
     return [phone && link('tel:'+tel(phone),'phone',phone),email && link('mailto:'+email,'mail',email),...links.map(l=>{
       const handle=l.type==='instagram' && l.url.match(/instagram\.com\/([\w.]+)/i)?.[1];
-      return link(l.url,LINK_IC[l.type]||'globe',handle?'@'+handle:l.label||l.type,true);
+      // Accounts (Instagram, YouTube...) are icons everywhere; only phone and email show their values.
+      return `<a class="${compact?'dock-ic':'ibtn ring'}" href="${esc(l.url)}" ${ext} aria-label="${esc(handle?'@'+handle:l.label||l.type)}">${ic(LINK_IC[l.type]||'globe')}</a>`;
     })].filter(Boolean).join('');
   }
   // CCC > ministry department (SLM, P2C, GSM, VLM...) > team. Every staff site states its place the same way.
