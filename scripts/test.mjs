@@ -118,9 +118,15 @@ function test() {
   run('check', [], /site\.name/);
   run('build', [], /이름/);
   profile.site.name = '테스트 간사';
-  profile.calling = { body: '출처가 확인되지 않은 문장' };
+  profile.calling = { body: '  ' };
   save();
-  run('check', [], /calling\.source/);
+  run('check', [], /calling\.body/);
+  const testimony = { body: '<p> 부르심  원문</p>\n<p>둘째 문단</p>', verseRef: '요한복음 1:1' };
+  profile.calling = testimony;
+  save(); run('check');
+  profile.calling = {...testimony, source: secret, credit: true, verseSource: secret};
+  save(); run('build'); checkPrivate();
+  assert.deepEqual(json('dist/content.json').calling, testimony);
   profile.calling = null;
   profile.site.email = 'staff@example.org';
   profile.support = { mode: 'inquiry', acct: secret };
@@ -138,7 +144,7 @@ function test() {
   const minimal = json('dist/content.json');
   for (const value of [minimal.site.photo, minimal.support, minimal.calling]) assert.equal(value, null);
   assert.doesNotMatch(read('dist/index.html').toString(), /img\/portrait\.jpg/);
-  console.log('통과: 새 사이트, 예시 제외, 필수 이름, 부르심 근거, 문의 전용 후원, 최소 프로필');
+  console.log('통과: 새 사이트, 예시 제외, 필수 이름, 부르심 원문과 내부 출처 분리, 문의 전용 후원, 최소 프로필');
 
   for (const [id, reason] of [['2024-2', /YYYY-MM/], ['2023-02-29', /달력|날짜/]]) {
     run('letters', ['new', id], reason);

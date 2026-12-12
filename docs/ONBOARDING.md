@@ -40,9 +40,9 @@ https://github.com/GoBeromsu/ccc-staff-homepage
 
 - **사이트:** `site.name`, `site.role`, `site.desc`, `site.url`은 필수다. 공개용 설명이 없으면 직접 쓴 설명을 요청한다. 한 줄 소개(`site.tagline`)는 선택이다. 없으면 비워 두고, 설명이나 편지를 줄여 채우지 않는다. `site.url`은 경로 없는 HTTPS 주소다. 계획한 주소와 확정된 주소를 구분한다. `site.share`도 본인이 지정한 문구만 쓴다. 제작자와 템플릿 링크는 유지한다.
 - **사역과 사진:** `ministry`에는 확인된 본인 사역만 쓴다. `content/departments/`의 SLM·P2C·GSM·VLM·SHINE은 참고용이지 소속 근거가 아니다. `ministry.works`는 항목마다 동의받은 사진이 필요하다. 없으면 해당 항목을 뺀다. `site.photo`는 선택이다. [사진 기준](MEDIA.md)에 따라 출처·동의·대체 텍스트·크기·위치정보를 확인한다.
-- **부르심과 말씀:** 기본은 `calling: null`. 본인이 부르심으로 지정한 원문은 `calling.body`, 공개 가능한 출처명은 `calling.source`에 넣는다. `calling.lead`나 `calling.motto`는 본인이 별도로 정했을 때만 쓴다. `calling.verseRef`와 `calling.verse`는 본인이 부르심의 말씀으로 밝힌 장절과 본문 그대로 쓴다. 역본이나 누락된 구절을 보충하지 않는다. 표지 말씀은 그 편지에만 둔다.
+- **부르심과 말씀:** 기본은 `calling: null`. 본인이 지정한 원문은 `calling.body`에 둔다. 자료명·쪽수 등 출처는 `.private/context.json`에서만 확인한다. `calling.lead`나 `calling.motto`는 본인이 별도로 정했을 때만 쓴다. `calling.verseRef`와 `calling.verse`는 본인이 부르심의 말씀으로 밝힌 장절과 본문 그대로 쓴다. 역본이나 누락된 구절을 보충하지 않는다. 표지 말씀은 그 편지에만 둔다.
 - **연락과 동역:** `site.phone`, `site.email`, `site.links`, 동역자 팀·기도제목 받기(`vine`)는 동의받은 항목만 남긴다. 제작자 메일이나 소속 팀 계정을 개인 문의처로 쓰지 않는다.
-- **화면:** [화면 기준](DESIGN.md)에 따라 `theme.light`와 `theme.dark`를 확인한다. 별도 근거가 없으면 기본색을 유지한다. 홈은 읽는 흐름과 `/letters/` 링크를 유지하고, 편지함에는 기도편지만 최신순으로 둔다.
+- **화면:** [화면 기준](DESIGN.md)에 따라 `theme.light`와 `theme.dark`를 확인한다. 별도 근거가 없으면 기본색을 유지한다. 홈에는 최근 기도편지 최대 3통과 `/letters/` 링크·공유를 두고, 편지함에는 기도편지만 최신순으로 둔다.
 
 ### 4. 본인이 요청한 경우만
 

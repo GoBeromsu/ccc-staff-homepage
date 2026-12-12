@@ -16,7 +16,6 @@ need('theme.light.primary', P.theme?.light?.primary);
 if (P.calling) {
   need('calling.body',P.calling.body?.trim());
   if (P.calling.verse && !P.calling.verseRef) err('부르심 말씀은 확인된 장절과 함께 넣거나 생략하세요.');
-  if (!P.calling.source) err('calling.source에 본인이 부르심이라고 밝힌 자료의 공개용 이름을 적거나 calling을 null로 두세요.');
 }
 if (P.site.photo) need('site.photo.src',P.site.photo.src);
 for (const label of [P.support?.onlineText, ...[P.ui?.cccBtn,P.ui?.homeLabel,P.ui?.vineBtn], ...(P.nav||[]).map(n=>n.label)]) {

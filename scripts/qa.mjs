@@ -119,6 +119,10 @@ for (const v of VIEWS) {
   }
 
   // interactions (phone light only)
+  const homeTabs=await page.locator('#tabs a:visible').allTextContents();
+  const recent=await page.locator('#letter [data-read]').evaluateAll(ls=>ls.map(l=>l.dataset.read));
+  if(!homeTabs.includes('기도편지') || !await page.locator('#letter .all-letters[href="/letters/"]').isVisible() || !await page.locator('[data-archive-share]').isVisible()) fail(v.tag+': 상단 메뉴 또는 전체 편지함 누락');
+  if(!await page.locator('.template-mail[href^="mailto:gobeumsu@gmail.com?"]').isVisible() || await page.locator('#i-star,.calling-source,.verse-source').count()) fail(v.tag+': 제작 메일 또는 비공개 표시 확인');
   if (v.tag === 'phone-390') {
     const tryOpen = async (sel, opened, label) => {
       const el = page.locator(sel).first();
@@ -130,7 +134,6 @@ for (const v of VIEWS) {
       if (await page.locator(opened).first().isVisible()) fail(`상호작용: 뒤로 가기로 ${label} 이(가) 닫히지 않습니다`);
     };
     await tryOpen('[data-work]', '.sheet-root.on', '사역');
-    if (await page.locator('.lt-card').count() || !(await page.locator('#letter .all-letters[href="/letters/"]').count())) fail(v.tag+': 홈에는 편지함으로 가는 링크만 두세요');
     const fold=page.locator('[data-fold]');
     if(await fold.count()) {
       const before=await page.locator('#calling-body').textContent();
@@ -157,6 +160,9 @@ for (const v of VIEWS) {
   if(await page.locator('.hero,#support,#calling,.foot').count()) fail(`${v.tag}: 편지함에 홈 섹션이 섞였습니다`);
   if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1)) fail(`${v.tag}: 편지함 가로 넘침`);
   const total=await page.locator('.lt-card').count();
+  if((await page.locator('#tabs a:visible').allTextContents()).join()!==homeTabs.join())fail(v.tag+': 편지함 상단 메뉴 누락');
+  const expected=await page.locator('[data-read]').evaluateAll(ls=>ls.slice(0,3).map(l=>l.dataset.read));
+  if(recent.join()!==expected.join())fail(v.tag+': 홈 최신 세 통 불일치');
   if(total){
     await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.querySelectorAll('.lt-card img')].slice(0,3).map(im=>im.decode().catch(()=>{})));});
     await page.waitForTimeout(380);

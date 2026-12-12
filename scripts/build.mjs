@@ -118,7 +118,10 @@ function imgSize(file) {
 const walkImg = d => readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walkImg(join(d, e.name)) : [join(d, e.name)]);
 content.dims = {};
 for (const f of walkImg(join(ROOT, 'site/img'))) { const s = /\.(jpe?g|png|webp)$/i.test(f) && imgSize(f); if (s) content.dims[f.slice(join(ROOT, 'site/').length)] = s; }
-writeFileSync(join(DIST, 'content.json'), JSON.stringify(content));
+// Older profiles kept editorial references next to public copy. Never ship those fields.
+const privateKey = /^(?:sources?|source(?:File|Name|Page|Path|Url|Note)|[a-z]+Source|credit|provenance)$/i;
+const publicJson = JSON.stringify(content, (key, value) => privateKey.test(key) ? undefined : value);
+writeFileSync(join(DIST, 'content.json'), publicJson);
 
 // Letters: one folder per letter, named by date: 2026-12 or 2026-12-05. No fixed schedule.
 const lettersDir = join(ROOT, 'letters');

@@ -59,7 +59,7 @@ main:focus{outline:none}
 .ibtn.ring{border:1px solid var(--line)}
 .ibtn.solid{background:var(--me-fill);color:var(--on-me)}.ibtn.solid:hover{background:var(--me-hi)}
 .tabs{height:var(--tabs)}
-.tabs-in{height:100%;width:min(1080px,100% - 2*var(--pad) + 8px);margin-inline:auto;display:flex;gap:4px;align-items:center;overflow-x:auto;scrollbar-width:none;mask-image:linear-gradient(90deg,#000 88%,transparent)}
+.tabs-in{height:100%;width:min(1080px,100% - 2*var(--pad) + 8px);margin-inline:auto;display:flex;gap:4px;align-items:center;overflow-x:auto;scrollbar-width:none;overscroll-behavior-x:contain}
 .tabs-in::-webkit-scrollbar{display:none}
 .tabs a{flex:none;padding:7px 13px;border-radius:999px;font-size:14px;font-weight:600;color:var(--soft);white-space:nowrap;transition:background .2s,color .2s}
 .tabs a:hover{color:var(--ink)}
@@ -599,7 +599,9 @@ body{font-size:16.5px;line-height:1.75;font-feature-settings:'ss06' 0}
 /* 12. dark highlighter: bright thin stripe instead of a muddy fill; tabs can scroll past the fade */
 :root[data-mode=dark] .sec[data-theme=me] .sec-title,:root[data-mode=dark] .hero-tag span{background:linear-gradient(transparent 86%,var(--light) 86% 95%,transparent 95%)}
 @media (prefers-color-scheme:dark){:root:not([data-mode=light]) .sec[data-theme=me] .sec-title,:root:not([data-mode=light]) .hero-tag span{background:linear-gradient(transparent 86%,var(--light) 86% 95%,transparent 95%)}}
-.tabs-in::after{content:'';flex:0 0 40px}
+.tabs-in a{display:inline-flex;align-items:center;min-height:42px}
+.tabs-in a:focus-visible{outline-offset:-3px}
+@media(max-width:620px){.tabs-in{gap:2px;width:100%;padding-inline:10px}.tabs-in a{padding-inline:10px}}
 .sheet-root[data-theme=ministry] .sheet-head h2{box-shadow:none}
 /* 9. dock: say what the pen does; icon only on very narrow phones */
 @media (max-width:359px){.dock-pill span{display:none}.dock-pill{padding:0 14px}}
@@ -699,13 +701,13 @@ p,li,dd,figcaption,.sec-lead,.prose p,.make-l{text-wrap:pretty}
 .pg-end{align-content:center}
 
 /* An archive is a page, not another section in the home scroll. */
-.archive-page{--tabs:0px}.archive-page .topbar{height:var(--top)}.archive-page .tabs,.archive-page .dock,.dock[hidden],.rd-seg[hidden]{display:none}
+.archive-page .dock,.dock[hidden],.rd-seg[hidden]{display:none}
 .archive-page .archive{max-width:750px;margin:0 auto;padding-block:28px calc(84px + var(--safe-b))}
 .archive-header,.all-letters,.issue-tools,.inquire-link,.mail-row,.community-links,.album-actions{display:flex;align-items:center}
 .all-letters .i,.inquire-link .i,.community-links .i,.intro-book .i{width:19px;height:19px;flex:none}
 .archive-header{justify-content:space-between;margin:18px 0 22px}.archive-header h1{font-size:clamp(36px,5vw,54px);letter-spacing:-.055em;line-height:1.12;margin:0}
 #issue-count{color:var(--accent);font-size:15px;font-weight:700}
-.archive .letters:before{top:21px;bottom:20px}.lt-date{margin-bottom:6px;min-height:44px;flex-wrap:wrap;row-gap:0}.lt-item:before{top:16px}
+.letters:before{top:21px;bottom:20px}.lt-date{margin-bottom:6px;min-height:44px;flex-wrap:wrap;row-gap:0}.lt-item:before{top:16px}
 .issue-tools{margin-left:auto}.issue-tools .ibtn,.community-links .ibtn{min-width:44px;min-height:44px;color:var(--soft)}
 .lt-cover{display:grid;place-items:center;aspect-ratio:var(--ratio);overflow:hidden;background:var(--card);max-height:170px;min-height:50px}
 .lt-cover.wide{width:clamp(96px,28vw,172px)}.lt-cover img,.rd-thumbs img,.rd-end-cover img{object-fit:contain}.lt-cover .i{width:30px;height:30px;color:var(--soft)}
@@ -728,7 +730,7 @@ p,li,dd,figcaption,.sec-lead,.prose p,.make-l{text-wrap:pretty}
 .issue-inquiry{display:inline-flex;gap:8px;align-items:center;justify-content:center;min-height:44px;color:inherit;font-size:15px;font-weight:700}.issue-inquiry .i{height:19px;width:19px}.rd-article .issue-inquiry{color:var(--accent)}
 
 
-.verse-source{display:block;font-weight:500;font-size:14px;margin-top:5px}.rd-title{min-width:0}.rd-title b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rd-top>.ibtn{flex:none}
+.rd-title{min-width:0}.rd-title b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rd-top>.ibtn{flex:none}
 
 /* The stamp reuses this person's window mark and palette, never a letter cover. */
 .archive-page .mark{min-height:44px;gap:5px;font-size:16px}.archive-page .mark .i{width:18px;height:18px}
@@ -738,20 +740,27 @@ p,li,dd,figcaption,.sec-lead,.prose p,.make-l{text-wrap:pretty}
 .stamp{height:65px;width:55px;display:grid;place-items:center;background:var(--raise);border:2px dotted color-mix(in srgb,currentColor 50%,transparent);transform:rotate(8deg);border-radius:3px;box-shadow:0 3px 10px -6px var(--shadow)}.stamp img{width:36px;height:42px;object-fit:contain;background:var(--me-tint);padding:3px}
 @media(max-width:380px){.postmark{width:81px}.stamp{width:46px;height:56px}.archive-title{gap:10px}.archive-header{margin:8px 0 20px}}
 
-/* A continuous page, with a dedicated link to the letter archive. */
-.sec-letter{padding-block:clamp(30px,5vw,54px)}
-.all-letters{min-height:68px;padding-inline:22px;font-size:18px;transition:border-color .18s}
-.all-letters:hover{border-color:var(--accent)}
-.empty-archive{margin-top:32px;padding-block:36px;border-block:1px solid var(--line);font-size:17px;color:var(--soft);text-align:center}
+/* Recent letters and a separate, shareable archive. */
+.sec-letter{padding-block:clamp(40px,5vw,64px)}
+.mailbox-row{display:flex;align-items:center;margin-top:4px;background:var(--raise);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+.mailbox-row .all-letters,.archive-share{min-height:58px;padding:8px clamp(12px,3vw,20px);border:0;border-radius:0;background:none;font-weight:650;line-height:1.3;white-space:nowrap}
+.mailbox-row .all-letters{flex:1;min-width:0;gap:8px}
+.archive-share{display:inline-flex;align-items:center;justify-content:center;gap:6px;color:var(--accent);font-size:15px;border-left:1px solid var(--line)}
+.archive-share .i{width:18px;height:18px}.mailbox-row :is(a,button):hover{background:var(--me-tint)}
+.mailbox-row :focus-visible{outline-offset:-4px}
+@media(max-width:360px){.archive-share span{display:none}.archive-share{width:52px}.all-letters>.i:first-child{display:none}}
 .sec-calling .prose,.sec-calling blockquote,.sec-lead,.pull blockquote,.sec-support .prose,.work-txt>span,.hero-tag span,.letter-prose .original-text{white-space:pre-wrap;overflow-wrap:anywhere}
-.calling-source{font-size:14px;color:var(--soft);text-align:center;margin:14px auto 32px}
 .original-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.9}
 .fold[data-open=false]>p~p{display:none}
 .readon{display:flex;justify-content:center;align-items:center;margin:10px auto 0;width:46px;height:46px;color:var(--accent);border-radius:50%;background:var(--me-tint);transition:background .15s,color .15s}
 .readon .i{width:22px;height:22px;transition:transform .22s}
 .readon:hover,.readon:focus-visible{background:var(--me-fill);color:var(--on-me)}
 .readon[aria-expanded=true] .i{transform:rotate(180deg)}
-.template-help{margin-block:20px;color:var(--soft)}
+.template-actions{margin-top:18px;display:flex;align-items:center;flex-wrap:wrap;gap:0 24px}
+.template-mail{min-height:44px;font-weight:700;font-size:16px;color:var(--accent)}
+.template-mail:hover{text-decoration:underline;text-underline-offset:4px}
+.template-help{color:var(--soft);min-width:0}
+.template-help[open]{flex-basis:100%}
 .template-help summary{cursor:pointer;display:inline-flex;align-items:center;gap:8px;min-height:44px;font-weight:600;font-size:15px;list-style:none}
 .template-help summary::-webkit-details-marker{display:none}
 .template-help summary .i{width:17px;height:17px}
@@ -777,6 +786,6 @@ p,li,dd,figcaption,.sec-lead,.prose p,.make-l{text-wrap:pretty}
 .rail-list a{display:block;padding:9px 12px;border-radius:8px;overflow-wrap:anywhere}
 .rail-list a:is(:hover,:focus-visible,.on){background:var(--me-tint);color:var(--accent)}
 @media(max-width:511px){.message-rail{display:none}}
-@media(min-width:512px){:root{--tabs:0px}.tabs{display:none}}
+
 @media(min-width:512px) and (max-width:1160px){:root{--pad:40px}}
 @media(prefers-reduced-motion:reduce){.rail-tick span,.readon,.readon .i{transition:none}}

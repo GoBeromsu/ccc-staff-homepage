@@ -1,6 +1,6 @@
 # CCC 간사 홈페이지와 기도편지함
 
-홈에서는 간사님의 소개와 사역 이야기를 차례로 읽고, 편지함에서는 기도편지만 발행일이 최근인 순서로 읽습니다.
+홈에서 간사님의 사역 이야기와 최근 기도편지 세 통을 읽을 수 있습니다. 전체 편지함을 공유하면 지난 편지까지 최신순으로 볼 수 있습니다.
 
 [홈페이지 예시](https://simjuyeong.vercel.app/) · [기도편지함 예시](https://simjuyeong.vercel.app/letters/)
 
@@ -33,7 +33,7 @@ https://github.com/GoBeromsu/ccc-staff-homepage
 
 ## 혼자 고치기 어려울 때
 
-[제작 문의](mailto:gobeumsu@gmail.com?subject=CCC%20홈페이지%20수정%20문의) · [문제 신고](https://github.com/GoBeromsu/ccc-staff-homepage/issues/new) · [기여 안내](CONTRIBUTING.md)
+[간사 템플릿 문의](mailto:gobeumsu@gmail.com?subject=CCC%20간사%20홈페이지%20템플릿%20문의) · [문제 신고](https://github.com/GoBeromsu/ccc-staff-homepage/issues/new) · [기여 안내](CONTRIBUTING.md)
 
 공개 가능한 주소와 막힌 단계만 알려 주세요. 학생 정보, 원본 편지, 비밀번호와 인증번호는 보내지 마세요.
 
