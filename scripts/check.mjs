@@ -10,7 +10,7 @@ const err = m => errors.push(m), warn = m => warns.push(m);
 
 /* required fields */
 const need = (path, v) => { if (v === undefined || v === null || v === '') err(`profile.json: ${path} 가 비어 있습니다`); };
-need('site.name', P.site?.name); need('site.role', P.site?.role); need('site.tagline', P.site?.tagline);
+need('site.name', P.site?.name); need('site.role', P.site?.role); // Do not invent a tagline just to pass validation.
 need('site.url', P.site?.url); need('site.desc', P.site?.desc);
 need('theme.light.primary', P.theme?.light?.primary);
 if (P.calling) {
@@ -19,6 +19,9 @@ if (P.calling) {
   if (!P.calling.source) err('calling.source에 본인이 부르심이라고 밝힌 자료의 공개용 이름을 적거나 calling을 null로 두세요.');
 }
 if (P.site.photo) need('site.photo.src',P.site.photo.src);
+for (const label of [P.support?.onlineText, ...[P.ui?.cccBtn,P.ui?.homeLabel,P.ui?.vineBtn], ...(P.nav||[]).map(n=>n.label)]) {
+  if (label && /후원\s*하기|후원\s*사이트|바로가기|사이트\s*열기|문의하기/.test(label)) err('버튼은 행동을 재촉하지 말고 문의·후원 안내처럼 짧게 표시하세요: '+label);
+}
 const hasContact=!!(P.site.email || P.site.phone || P.site.links?.length);
 const sup=P.support;
 if (sup) {
@@ -100,9 +103,13 @@ const walk = d => existsSync(d) ? readdirSync(d, { withFileTypes: true }).flatMa
 const media = [...walk(join(ROOT, 'site/img')), ...walk(join(ROOT, 'letters'))].filter(f => ['.jpg', '.jpeg', '.png', '.webp'].includes(extname(f).toLowerCase()));
 for (const f of media) {
   const b = readFileSync(f), rel = f.slice(ROOT.length);
-  if (hasGps(b)) err(`${rel}: 사진에 위치정보(GPS)가 들어 있습니다. 빌드 전에 위치정보를 제거하세요`);
+  if (hasGps(b)) err(`${rel}: 위치정보(GPS)가 있습니다. 발행을 멈추고 공개 가능한 원본을 요청하세요.`);
   const kb = b.length / 1024;
-  if (kb > 2048) err(`${rel}: ${Math.round(kb)}KB — 2MB 이하로 줄이세요 (긴 변 1800px, JPEG 품질 80 정도)`);
+  if (rel.startsWith('letters/') && !rel.endsWith('/og.jpg')) {
+    if (kb > 5120) warn(rel+': 큰 원본입니다. 임의로 압축하지 마세요.');
+    continue;
+  }
+  if (kb > 2048) err(`${rel}: ${Math.round(kb)}KB — 2MB를 넘습니다. 본인이 제공한 공개용 파일을 확인하세요.`);
   else if (kb > 900) warn(`${rel}: ${Math.round(kb)}KB — 조금 무겁습니다`);
 }
 if (P.site?.photo && !P.site.photo.alt) err('site.photo.alt 가 비어 있습니다 (예: "홍길동 간사")');
@@ -111,8 +118,8 @@ if (P.site?.photo && !P.site.photo.alt) err('site.photo.alt 가 비어 있습니
 try {
   const all=library(), hashes=new Set();
   for (const issue of all) {
-    if(hashes.has(issue.fingerprint)) err(issue.id+': 동일한 편지 파일이 이미 있습니다.');
-    hashes.add(issue.fingerprint);
+    if(hashes.has(issue.contentHash)) err(issue.id+': 동일한 편지 파일이 이미 있습니다.');
+    hashes.add(issue.contentHash);
     if(P.site.name!=='심주영' && (issue.body+JSON.stringify(issue.meta)).includes('심주영')) err(issue.id+': 예시 편지를 확인하세요.');
   }
 } catch(e) { err(e.message); }

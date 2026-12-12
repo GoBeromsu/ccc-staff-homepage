@@ -218,7 +218,7 @@
     "regText": "<p><b>전화 신청</b></p><p>한 통으로 간단히 신청하실 수 있습니다. CCC 선교 후원회로 전화하셔서</p><p><b>간사번호 7592 심주영 간사 </b>후원을 원하신다고 말씀해 주세요.</p><p>번호 : 02-397-6300</p>",
     "regPhone": "02-397-6300",
     "online": "https://cs.kccc.org",
-    "onlineText": "온라인신청",
+    "onlineText": "온라인 신청",
     "lumpTitle": "일시불 후원",
     "lumpText": "전임간사 훈련비 마련을 위한 일시불 후원 계좌입니다.",
     "bank": "우리은행 심주영 CCC",
@@ -253,13 +253,13 @@
     },
     {
       "id": "support",
-      "label": "후원하기"
+      "label": "후원 안내"
     }
   ],
   "eyebrow": {
     "calling": "부르심 나눔",
     "ministry": "SHINE 소개",
-    "letter": "기도편지 · 사역보고",
+    "letter": "기도편지",
     "support": "후원안내",
     "vine": "심주영 간사의 사역동역자 팀",
     "ccc": "CCC 소개"
@@ -274,18 +274,16 @@
   },
   "ui": {
     "more": "자세히",
-    "less": "접기",
     "letterNew": "최신",
     "letterText": "기도편지 글로 읽기",
-    "vineBtn": "기도제목 남기기",
-    "cccBtn": "CCC 소개 보기",
-    "homeLabel": "CCC 홈페이지 바로가기",
+    "vineBtn": "기도제목",
+    "cccBtn": "CCC 소개",
+    "homeLabel": "한국CCC",
     "supCopy": "계좌번호 복사",
     "supTel": "전화",
     "supMail": "이메일",
     "cccVision": "비전",
     "contactLine": "사역에 대해 직접 듣고 싶은 분이 계시다면, 저에게 연락해주세요! 기쁜 소식을 들고 달려가겠습니다!",
-    "readOn": "이어 읽기",
     "sms": "문자",
     "smsBody": "주영 간사님, 사역 이야기를 직접 듣고 싶어요.",
     "copiedLink": "링크를 복사했어요",

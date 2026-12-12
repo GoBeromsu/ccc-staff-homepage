@@ -13,10 +13,9 @@ const SITE = join(ROOT, 'site');
 const DIST = join(ROOT, 'dist');
 const LETTERS = join(ROOT, 'letters');
 const readJSON = file => JSON.parse(readFileSync(file, 'utf8'));
-const text = value => typeof value === 'string' ? value.replace(/\s+/gu, ' ').trim() : '';
+const text = value => typeof value === 'string' ? value : '';
 const color = (value, fallback) => /^#(?:[\da-f]{3}|[\da-f]{6})$/i.test(text(value)) ? text(value) : fallback;
 const svgURL = svg => `data:image/svg+xml;base64,${Buffer.from(svg).toString('base64')}`;
-const kinds = ['기도편지', '사역보고', '기도카드', '소식'];
 const types = { '.jpg': 'jpeg', '.jpeg': 'jpeg', '.png': 'png', '.webp': 'webp', '.avif': 'avif', '.gif': 'gif', '.svg': 'svg+xml' };
 
 // Resolve only local files. Never interpret a profile value as a URL or raw markup.
@@ -123,8 +122,10 @@ article > * { flex-shrink:0 }
 #tag span { background:linear-gradient(transparent 67%,var(--highlight) 67% 93%,transparent 93%); -webkit-box-decoration-break:clone }
 #meta { gap:19px; margin-bottom:20px; line-height:1.26; font-size:31px; letter-spacing:-.025em }
 #kind { flex:none; display:flex; align-items:center; gap:11px; font-weight:800 }
+#kind:empty {display:none}
 #kind:before { content:''; width:15px; height:15px; background:var(--primary); border-radius:50% }
 #date { padding-left:19px; border-left:2px solid #2e26223b; color:#63574f; font-variant-numeric:tabular-nums }
+#tag, #title, #summary { white-space:pre-wrap }
 #title { font-weight:820; line-height:1.22; letter-spacing:-.028em }
 #summary { margin-top:20px; line-height:1.36; font-weight:600; letter-spacing:-.025em; color:#5e534c }
 #mat { display:grid; place-items:center; flex:none; min-width:356px }
@@ -177,33 +178,17 @@ async function compose({ icon, logo, primary, highlight, badge, name, role, team
   }));
   await document.fonts.ready;
 
-  // Measure balanced Korean lines rather than guessing by character count. Only shorten
-  // at the minimum readable size, using grapheme boundaries even for decomposed Hangul.
+  // Fit the exact approved copy. If it cannot fit, never invent a shorter version.
   function fit(id, max, min, lines, height = Infinity) {
     const box = el(id);
     if (box.hidden) return;
-    const node = box.querySelector('span') || box;
     const check = () => box.scrollWidth <= box.clientWidth + 1 &&
       box.getBoundingClientRect().height <= Math.min(height, parseFloat(getComputedStyle(box).lineHeight) * lines) + 1;
     for (let size = max; size >= min; size--) {
       box.style.fontSize = size + 'px';
       if (check()) return;
     }
-    const chars = Array.from(new Intl.Segmenter('ko').segment(node.textContent), part => part.segment);
-    let lo = 0, hi = chars.length;
-    const truncate = n => { node.textContent = chars.slice(0, n).join('').trimEnd() + '…'; };
-    while (lo < hi) {
-      const mid = Math.ceil((lo + hi) / 2);
-      truncate(mid);
-      if (check()) lo = mid; else hi = mid - 1;
-    }
-    // Leave a complete word before the ellipsis when doing so only costs a few glyphs.
-    if (chars[lo] !== ' ') {
-      const space = chars.lastIndexOf(' ', lo - 1);
-      if (space > 0 && lo - space <= 4) lo = space;
-    }
-    truncate(lo);
-    while (lo > 0 && !check()) truncate(--lo);
+    throw Error('공유 카드 '+id+'에 원문 전체가 들어가지 않습니다. 본인이 지정한 카드용 문구를 확인하세요.');
   }
   if (letter) {
     fit('author', 36, 24, 1);
@@ -252,7 +237,7 @@ async function main() {
         picture: image(SITE, s.photo?.src || s.photo) });
       // The stable archive link never republishes a cover or a specific month's prayer.
       await save(join(SITE, 'archive.jpg'), {picture: image(SITE, s.photo?.src || s.photo),
-        letter:{kind:'편지함',title:'기도편지와 사역 소식',summary:'날짜별로 편지를 읽고, 함께 기도해 주세요.'}});
+        letter:{kind:'',title:'기도편지',summary:''}});
     }
     for (const L of list) {
       const dir = join(LETTERS, L.id);
@@ -260,7 +245,8 @@ async function main() {
       const src = typeof first === 'string' ? first.replace(/^\//, '') : '';
       const prefix = `letters/${L.id}/`;
       const picture = image(dir, src.startsWith(prefix) ? src.slice(prefix.length) : src);
-      const kind = kinds.includes(L.kind) ? L.kind : '기도편지';
+      if (L.kind !== '기도편지') throw Error('기도편지가 아닌 자료입니다.');
+      const kind = '기도편지';
       const date = text(L.date) || L.id;
       const title = text(L.cardTitle) || text(L.title) || `${date} ${kind}`;
       const summary = text(L.summary);

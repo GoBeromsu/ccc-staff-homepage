@@ -69,10 +69,10 @@ function blankProfile() {
     },
     theme: { light: palette('light'), dark: palette('dark') },
     ui: {
-      more: '자세히', less: '접기', letterNew: '최신', letterText: '기도편지 글로 읽기',
-      vineBtn: '기도제목 남기기', cccBtn: 'CCC 소개 보기', homeLabel: 'CCC 홈페이지 바로가기',
+      more: '자세히', letterNew: '최신', letterText: '기도편지 글로 읽기',
+      vineBtn: '기도제목', cccBtn: 'CCC 소개', homeLabel: '한국CCC',
       supCopy: '계좌번호 복사', supTel: '전화', supMail: '이메일', cccVision: '비전',
-      contactLine: '', readOn: '이어 읽기', sms: '문자', smsBody: '',
+      contactLine: '', sms: '문자', smsBody: '',
       copiedLink: '링크를 복사했어요', copiedAcct: '계좌번호를 복사했어요',
       letterPast: '지난 기도편지', copiedPray: '기도제목을 복사했어요',
       copiedPrompt: '문장을 복사했어요'
@@ -80,7 +80,7 @@ function blankProfile() {
     nav: Object.entries(eyebrow).map(([id, label]) => ({ id, label })),
     pageTitle: {
       ministry: '사역 이야기', ccc: '한국대학생선교회 CCC', calling: '부르심 이야기',
-      letter: '기도편지와 사역 소식', vine: '기도로 함께하기', support: '사역 후원 안내'
+      letter: '기도편지', vine: '기도로 함께하기', support: '사역 후원 안내'
     },
     eyebrow, ministry: null, calling: null, support: null, vine: null, letters: { lead: '' }
   };

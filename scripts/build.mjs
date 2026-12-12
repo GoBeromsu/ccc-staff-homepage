@@ -25,7 +25,8 @@ const shared = readJson('content/ccc.json');
 const content = { ...profile, ...shared };
 const SITE = profile.site;
 if (!SITE.name?.trim() || !SITE.url?.trim()) throw Error('먼저 본인 이름과 사이트 주소를 채워 주세요.');
-const issues = library(); // validate before replacing any prior build
+const issues = library(); // Validate before replacing any prior build.
+if (new Set(issues.map(l=>l.contentHash)).size !== issues.length) throw Error('중복 기도편지 본문 또는 원본입니다.');
 const guide = readJson('content/prompts.json');
 content.guide = guide;
 
@@ -129,12 +130,14 @@ for (const { id, meta, body, pages } of issues) {
   mkdirSync(join(DIST, 'letters', id), { recursive: true });
   pages.forEach(p => copyFileSync(join(dir, p), join(DIST, 'letters', id, p)));
   if (existsSync(join(dir, 'og.jpg'))) copyFileSync(join(dir, 'og.jpg'), join(DIST, 'letters', id, 'og.jpg'));
-  const kind = meta.kind || '기도편지';
+  const kind = '기도편지';
   const [w,h] = pages.length && imgSize(join(dir,pages[0])) || [990,1400];
   letters.push({ id, y, m, d: d || null, date, kind, title: meta.title || date+' '+kind,
     label: meta.label || '', summary:meta.summary || '', cardTitle:meta.cardTitle || '',
     preview:meta.preview || 'text', ratio:w/h,
-    hasText:!!body.trim(), pages:pages.map(p => '/letters/'+id+'/'+p), ...parseLetter(body) });
+    hasText:!!body.trim(), pages:pages.map(p => '/letters/'+id+'/'+p), ...(meta.format === 'plain'
+      ? {intro:body ? '<div class="original-text">'+esc(body)+'</div>' : '', body:'', figs:[], prayers:[], prayTitle:''}
+      : parseLetter(body)) });
 }
 writeFileSync(join(DIST, 'letters.json'), JSON.stringify(letters));
 
@@ -172,12 +175,12 @@ const homeTitle=SITE.name+' · '+SITE.role;
 writeFileSync(indexPath,head({title:homeTitle,desc:SITE.share||SITE.desc,path:'/',image:homeCover,alt:homeTitle}));
 const archive=join(DIST,'letters');mkdirSync(archive,{recursive:true});
 indexHtml=indexHtml.replace(/<link rel="preload" as="image"[^>]*>/,'');
-const archiveTitle=SITE.name+' · 편지함';
+const archiveTitle=SITE.name+' · 기도편지';
 const archiveImage=join(DIST,'archive.jpg');
 const archiveCover=existsSync(archiveImage)?'/archive.jpg'+imageVersion(archiveImage):homeCover;
-writeFileSync(join(archive,'index.html'),head({title:archiveTitle,desc:'기도편지와 사역보고를 날짜별로 읽고 나누는 곳입니다.',path:'/letters/',image:archiveCover,alt:archiveTitle}));
+writeFileSync(join(archive,'index.html'),head({title:archiveTitle,desc:SITE.name+' 간사의 기도편지',path:'/letters/',image:archiveCover,alt:archiveTitle}));
 for (const L of letters) {
-  const title = L.title+' · '+SITE.name+' '+L.kind;
+  const title = L.title.includes(SITE.name) ? L.title : L.title+' · '+SITE.name;
   // Never infer public preview copy from a private prayer, personal story or first paragraph.
   const desc=L.summary || SITE.name+' · '+L.date+' '+L.kind;
   const path='/letters/'+L.id+'/';

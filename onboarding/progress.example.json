@@ -14,49 +14,49 @@
     {
       "id": "sources",
       "title": "자료와 공개 범위",
-      "check": "출처와 쪽·문단, 참고용과 공개 후보 구분. 자료가 없으면 본인 설명부터, 모르는 것만 하나씩 질문",
+      "check": "출처와 공개 동의 구분. 표현·공백·줄바꿈·순서 보존. 일부라도 미승인이면 해당 자료 전체를 비공개로 두고 본인의 공개용 원본 요청",
       "done": false,
       "evidence": ""
     },
     {
       "id": "profile",
-      "title": "이름과 소속",
-      "check": "본인이 확인한 site.name·site.role, 계획한 site.url과 확정 여부 기록",
+      "title": "이름과 현재 소속",
+      "check": "본인이 확인한 site.name·site.role, 예정 주소와 확정 여부. 현재 지구·별칭과 팀명으로 공식 인스타그램 검색",
       "done": false,
       "evidence": ""
     },
     {
       "id": "mission",
-      "title": "한 줄 소개와 설명",
-      "check": "site.tagline·site.desc는 본인의 표현. 모토는 본인이 정한 경우만 사용",
+      "title": "본인이 쓴 소개와 설명",
+      "check": "site.desc는 본인이 제공한 원문 사용. site.tagline은 선택. AI가 소개·발췌·요약을 만들지 않음",
       "done": false,
       "evidence": ""
     },
     {
       "id": "calling",
       "title": "부르심과 말씀 (선택)",
-      "check": "calling은 null 또는 본인이 밝힌 body와 공개용 source. verse는 확인된 verseRef와 함께, 표지 말씀은 그 편지에만 사용",
+      "check": "calling은 null 또는 본인이 지정한 body와 공개용 source. 말씀·메시지는 그대로 두고 표지 말씀은 그 편지에만 사용",
       "done": false,
       "evidence": ""
     },
     {
       "id": "ministry",
       "title": "사역과 사진 (선택)",
-      "check": "본인 사역만 반영. 카드마다 승인된 사진이 있거나 카드 생략. 원본 보존 및 위치정보 확인",
+      "check": "본인 사역만 반영. 승인한 사진이 없는 사역 카드는 생략. 위치정보 확인 후 이미지 바이트·순서 그대로 유지",
       "done": false,
       "evidence": ""
     },
     {
       "id": "contact",
-      "title": "연락처 (선택)",
-      "check": "site.phone·email·links 중 동의한 항목만 남기거나 모두 생략",
+      "title": "공식 계정과 연락처 (선택)",
+      "check": "공개 소개와 캠퍼스·본부 연결을 대조해 개인·캠퍼스·팀·지구별 링크와 근거 제시. 소속 확인과 연결 허락 후 소속은 ministry.links, 개인은 site.links. 승인한 연락처만 사용",
       "done": false,
       "evidence": ""
     },
     {
       "id": "support",
-      "title": "후원 (기본 없음)",
-      "check": "support: null / inquiry는 공개 연락처 / plan은 plan.period와 plan.text / details는 승인한 신청 방법만. 비선택 값 제거",
+      "title": "본인 요청이 없으면 생략",
+      "check": "먼저 묻거나 권하지 않음. 기본 support: null. 요청 시 inquiry는 문의처, plan은 기간과 계획, details는 승인한 안내만 사용",
       "done": false,
       "evidence": ""
     },
@@ -69,22 +69,22 @@
     },
     {
       "id": "letters",
-      "title": "첫 편지 (선택)",
-      "check": "편지 없이 시작 또는 발행일·종류·중복 확인 후 한 통만 로컬 초안으로 작성. 기존 편지와 주소 보존",
+      "title": "첫 기도편지 (선택)",
+      "check": "없으면 빈 편지함. 발행일과 중복 확인 후 한 통만 원본 그대로 로컬 검토. format: plain, preview: text. 기존 주소 유지",
       "done": false,
       "evidence": ""
     },
     {
       "id": "theme",
       "title": "색과 화면",
-      "check": "기본색 유지 또는 자료에 맞춰 조정. 밝고 어두운 화면 모두 대비 검사 통과",
+      "check": "밝고 어두운 화면 대비, 홈의 /letters/ 링크, 기도편지만 발행일 내림차순, 하단 가운데 펼침 버튼의 이름·초점·상태와 실제 연결 대상 확인",
       "done": false,
       "evidence": ""
     },
     {
       "id": "assets",
       "title": "공개 전 로컬 검토",
-      "check": "홈·편지함·해당 편지의 휴대폰과 PC 화면 및 OG 카드 실물 검토. 사진·글·OCR·공유 정보에서 미동의 자료 제외",
+      "check": "홈·편지함·해당 통의 휴대폰·PC 화면과 공유 이미지 확인. 가림·자르기·압축·OCR 대체 없이 글과 이미지 원본 대조",
       "done": false,
       "evidence": ""
     },
@@ -105,7 +105,7 @@
     {
       "id": "verify",
       "title": "승인본 로컬 검사",
-      "check": "승인한 새 편지만 add 날짜 --approved. prepare·qa·verify와 회귀 검사 통과. 최종 화면과 카드가 승인본과 일치",
+      "check": "승인한 한 통만 add 날짜 --approved. original.sha256 자동 생성 확인, 임의 갱신 금지. prepare·qa·verify와 회귀 검사 통과. 승인 화면·공유 이미지 일치",
       "done": false,
       "evidence": ""
     },

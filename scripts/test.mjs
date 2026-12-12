@@ -189,7 +189,8 @@ function test() {
   write(`${draft(first)}/letter.md`, original);
   run('letters', ['add', first, '--approved'], /이미 발행/);
 
-  newDraft(second, '두 번째 소식입니다.', '사역보고', 'cover');
+  for (const kind of ['사역보고','소식','기도카드']) run('letters',['new',second,kind],/기도편지/);
+  newDraft(second, '두 번째 편지입니다.  \n\n  여백과 **표기** 그대로.', '기도편지', 'cover');
   const page = card(2);
   write(`${draft(second)}/01.jpg`, page);
   assert.match(run('letters', ['review', second]), /01\.jpg/);
@@ -199,7 +200,13 @@ function test() {
   assert.deepEqual(unchanged, text);
   assert.deepEqual(image.pages, [`/${published(second)}/01.jpg`]);
   assert.equal(image.preview, 'cover');
-  assert.equal(image.kind, '사역보고');
+  assert.equal(image.kind, '기도편지');
+  assert(image.intro.includes('두 번째 편지입니다.  \n\n  여백과 **표기** 그대로.'));
+  write(published(second)+'/01.jpg',card(5));
+  run('build',[],/승인한 원문/);
+  write(published(second)+'/01.jpg',page);
+  const bodyPath=published(second)+'/letter.md'; const exact=read(bodyPath);
+  write(bodyPath,exact+' ');run('check',[],/승인한 원문/);write(bodyPath,exact);
   assert.deepEqual(read(`dist${image.pages[0]}`), page);
   assert.equal(hash(cardPath), oldHash);
   assert.equal(hash(`dist/${cardPath}`), oldHash);

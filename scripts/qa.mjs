@@ -130,7 +130,21 @@ for (const v of VIEWS) {
       if (await page.locator(opened).first().isVisible()) fail(`상호작용: 뒤로 가기로 ${label} 이(가) 닫히지 않습니다`);
     };
     await tryOpen('[data-work]', '.sheet-root.on', '사역');
-    await tryOpen('.lt-card', '.reader.on', '기도편지');
+    if (await page.locator('.lt-card').count() || !(await page.locator('#letter .all-letters[href="/letters/"]').count())) fail(v.tag+': 홈에는 편지함으로 가는 링크만 두세요');
+    const fold=page.locator('[data-fold]');
+    if(await fold.count()) {
+      const before=await page.locator('#calling-body').textContent();
+      if ((await fold.innerText()).trim() || !await fold.evaluate(el=>Math.abs(el.getBoundingClientRect().left+el.clientWidth/2-innerWidth/2)<3)) fail(v.tag+': 중앙 아이콘을 확인하세요');
+      await fold.click(); if(await fold.getAttribute('aria-expanded')!=='true')fail(v.tag+': 부르심 펼침 실패');
+      await fold.click(); if(await fold.getAttribute('aria-expanded')!=='false' || before!==await page.locator('#calling-body').textContent())fail(v.tag+': 원문 또는 접기 상태 확인');
+    }
+    const rail=page.locator('.message-rail');
+    if(v.w>=512 && await rail.isVisible()) {
+      await rail.locator('[aria-current]').focus(); await page.keyboard.press('Home');await page.keyboard.press('ArrowDown');
+      if(!await rail.locator('.rail-preview').isVisible())fail(v.tag+': 레일 미리보기 실패');
+      await page.keyboard.press('Enter');await page.waitForTimeout(950);
+      if(!page.url().includes('#'))fail(v.tag+': 레일 이동 실패');
+    } else if(v.w<512 && await rail.isVisible()) fail(v.tag+': 좁은 화면에 레일이 표시됩니다');
     if(await page.locator('#dock [data-sheet="contact"]').count()) {
       await page.locator('#ccc').evaluate(el=>window.scrollTo({top:el.offsetTop-50,behavior:'instant'}));
       await page.waitForTimeout(500);
@@ -147,8 +161,8 @@ for (const v of VIEWS) {
     await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.querySelectorAll('.lt-card img')].slice(0,3).map(im=>im.decode().catch(()=>{})));});
     await page.waitForTimeout(380);
     await page.screenshot({path:join(OUT,`${v.tag}-archive.jpg`),type:'jpeg',quality:88});
-    await page.locator('#find-issue').fill('__no_matching_letter__');
-    await page.locator('.no-match button').click();
+    const ids=await page.locator('.lt-card').evaluateAll(links=>links.map(a=>a.dataset.read));
+    if (ids.join()!==ids.slice().sort().reverse().join())fail(v.tag+': 최신순이 아닙니다');
     const first=page.locator('.lt-card').first(), path=await first.getAttribute('href');
     await first.click();await page.waitForSelector('.reader.on');
     if(new URL(page.url()).pathname!==path)fail(`${v.tag}: 주소가 선택한 편지와 다릅니다`);
@@ -157,12 +171,9 @@ for (const v of VIEWS) {
     if(total!==await page.locator('.lt-card').count())fail(`${v.tag}: 목록이 복구되지 않았습니다`);
     await page.goForward(); await page.waitForSelector('.reader.on',{timeout:5000});
     await page.keyboard.press('Escape');await page.waitForURL(/\/letters\/$/);
-    if(await page.locator('[data-kind="기도편지"]').count()) {
-      if(!await page.locator('[data-kind="기도편지"][aria-pressed="true"]').count()) fail(v.tag+': 기도편지가 첫 화면이 아닙니다');
-      await page.locator('[data-kind=""]').click();
-      if(await page.locator('.lt-card').count()<=total) fail(v.tag+': 종류 전환이 되지 않습니다');
-    }
+    if(await page.locator('[data-kind],.archive-filter,.issue-kinds').count())fail(v.tag+': 불필요한 편지 분류');
     await page.goto(new URL(path,url).href,{waitUntil:'domcontentloaded'});await page.waitForSelector('.reader.on');
+    if(await page.locator('.pg-in img').count() && !await page.locator('.pg-in img').evaluateAll(imgs=>imgs.every(i=>!i.srcset && new URL(i.src).pathname.startsWith('/letters/') && getComputedStyle(i).objectFit==='contain')))fail(v.tag+': 원본 기도편지 대신 가공본이 표시됩니다');
     if(await page.locator('.rd-seg:visible').count()) {
       const button=page.locator('[data-rd-view="text"]'); await button.click();
       if(!await page.locator('#rd-text .rd-h').isVisible()) fail(v.tag+': 글로 읽기 실패');

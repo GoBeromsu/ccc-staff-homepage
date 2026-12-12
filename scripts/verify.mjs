@@ -59,5 +59,8 @@ for(const issue of letters){
   if(selected && issue.id!==selected)continue;
   const path=`/letters/${issue.id}/`;
   await page(path,path+'og.jpg',true);
-  for (const src of issue.pages) await compare(src);
+  for (const src of issue.pages) {
+    assert.deepEqual(get(src),readFileSync(join(root,src)),src+'가 원본과 다릅니다.');
+    await compare(src);
+  }
 }

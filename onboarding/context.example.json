@@ -5,7 +5,7 @@
   "ministryAndPeople": "",
   "sources": [],
   "publicDecisions": {"calling": "omit", "verse": "omit", "support": "off", "contact": [], "preview": "text"},
-  "style": {"tone": "", "colors": [], "avoid": []},
+  "style": {"tone": "", "colors": [], "avoid": ["원문 대필·요약·발췌", "공백·순서 변경", "이미지 가림·자르기·압축", "OCR 본문 대체", "후원 권유"]},
   "lastVerifiedIssue": "",
   "pendingQuestion": ""
 }
