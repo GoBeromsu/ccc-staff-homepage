@@ -43,7 +43,7 @@
     return `<img${cls ? ` class="${cls}"` : ''} src="${opt(src, ws.at(-1), 90)}"${OPT ? ` srcset="${ws.map(v => `${opt(src, v, 90)} ${v}w`).join(', ')}" sizes="${w}px"` : ''} alt="${esc(alt)}" width="${w}" height="${h}" decoding="async">`;
   };
   // Only shared CCC artwork uses the image service. Never rewrite the staff member's own files.
-  const sharedArt = u => OPT && /^\/?img\/(?:brand|ccc)\//.test(u);
+  const sharedArt = u => OPT && /^\/?(?:img|letters)\//.test(u) && !/\.svg$/i.test(u);
   const abs = u => /^(https?:)?\/\//.test(u) ? u : '/' + u.replace(/^\//, '');
   const pic = (u, { ws = [480, 960], sizes = '100vw', alt = '', cls = '', eager = false, w = '', h = '' } = {}) =>
     `<img class="fade ${cls}" src="${esc(sharedArt(u) ? opt(abs(u), ws[0]) : abs(u))}"${sharedArt(u) ? ` srcset="${ws.map(x => `${opt(abs(u), x)} ${x}w`).join(', ')}" sizes="${sizes}"` : ''} alt="${esc(alt)}"${w ? ` width="${w}" height="${h}"` : ''}${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">`;
@@ -70,26 +70,28 @@
     </div>
   </section>`;
 
+  // One frame per album: the median photo ratio, so whole photos fit with little empty space.
+  const frame = list => { const r=list.map(u=>(C.dims||{})[String(u).replace(/^\//,'')]).filter(Boolean).map(([w,h])=>w/h).sort((x,y)=>x-y); return r.length ? r[r.length>>1].toFixed(3) : '1.333'; };
   const workCard = (w, i) => `<li class="work reveal" style="--d:${i * 40}ms">
     <button type="button" class="work-btn" data-work="${i}" aria-haspopup="dialog">
       <span class="work-cover">${pic('/' + w.photos[0], { alt:w.t, ws: [400, 640, 960], sizes: '(min-width:860px) 340px, 50vw', eager: i < 2 })}
         </span>
-      <span class="work-txt"><b>${esc(w.t)}${w.photos.length > 1 ? `<span class="work-count">${ic('pages')}${w.photos.length}</span>` : ''}</b>${w.d ? `<span>${esc(w.d)}</span>` : ''}</span>
+      <span class="work-txt"><b>${esc(w.t)}</b>${w.d ? `<span>${esc(w.d)}</span>` : ''}</span>
     </button></li>`;
 
   const ministry = () => { const s = C.ministry; if (!s) return ''; return `
   <section class="sec sec-ministry" id="ministry" data-theme="ministry">
     <div class="wrap">
       <header class="sec-head ministry-head">
-        <h2 class="logo-title">${s.logo ? fixed(s.logo, 40, s.name) : `<span class="ministry-name">${esc(C.site.role.includes(s.name) ? C.eyebrow.ministry : s.name)}</span>`}</h2>
-        <div class="social">${linkBtns(s.links)}</div>
+        <h2 class="logo-title">${s.logo ? fixed(s.logo, 40, s.name) : `<span class="ministry-name">${esc(C.site.role.includes(s.name) ? (s.worksTitle || C.eyebrow.ministry) : s.name)}</span>`}</h2>
+        <div class="social handles">${(s.links||[]).map(l=>{const h=l.url.match(/(?:instagram\.com|youtube\.com)\/(@?[\w.]+)/i)?.[1];return `<a class="contact-value" href="${esc(l.url)}" ${ext} aria-label="${esc(l.label||l.type)}">${ic(LINK_IC[l.type]||'globe')}<span>${esc(h?(h.startsWith('@')?h:'@'+h):(l.label||l.type))}</span></a>`}).join('')}</div>
       </header>
       ${s.lead ? `<p class="sec-lead reveal">${esc(s.lead)}</p>` : ''}
       ${s.note ? `<p class="note reveal">${s.note}</p>` : ''}
-      ${s.book?.length?`<div class="album-actions"><button type="button" class="btn btn-me" data-sheet="intro">사역 소개서 · ${s.book.length}쪽</button></div>`:''}
-      ${s.works?.length?`<h3 class="h3">${esc(s.worksTitle)}</h3>`:''}
-      <ul class="works" role="list">${(s.works||[]).map(workCard).join('')}</ul>
-      ${C.posts?.length ? `<h3 class="h3 posts-title">인스타그램</h3><ul class="works post-grid" role="list">${C.posts.map(p=>`<li><a class="post-link" href="${esc(p.url)}" ${ext}>${p.photo?`<span class="post-image">${pic('/'+p.photo,{alt:''})}</span>`:''}<span>${esc(p.title)} ${ic('out','i sm')}</span></a></li>`).join('')}</ul>` : ''}
+      ${s.book?.length?`<div class="album-actions"><button type="button" class="btn btn-me" data-sheet="intro">사역 소개서</button></div>`:''}
+      ${s.works?.length && !C.site.role.includes(s.name) && s.worksTitle ? `<h3 class="h3">${esc(s.worksTitle)}</h3>`:''}
+      <ul class="works" role="list" style="--frame:${frame((s.works||[]).map(w=>w.photos[0]))}">${(s.works||[]).map(workCard).join('')}</ul>
+      ${C.posts?.length ? `<h3 class="h3 posts-title">${(()=>{const l=(C.site.links||[]).find(x=>x.type==='instagram'),h=l?.url.match(/instagram\.com\/([\w.]+)/i)?.[1];return h?`<a href="${esc(l.url)}" ${ext}>인스타그램 @${esc(h)}</a>`:'인스타그램'})()}</h3><ul class="works posts-grid" role="list" style="--frame:${frame(C.posts.map(p=>p.photo))}">${C.posts.map(p=>`<li class="work"><a class="work-btn" href="${esc(p.url)}" ${ext}>${p.photo?`<span class="work-cover">${pic('/'+p.photo,{alt:'',ws:[400,640,960],sizes:'(min-width:860px) 260px, 50vw'})}</span>`:''}<span class="work-txt"><b>${esc(p.title)}</b></span></a></li>`).join('')}</ul>` : ''}
       ${s.why ? `<figure class="pull reveal">
         <figcaption class="h3">${esc(s.why.title)}</figcaption>
         <blockquote>${esc(s.why.quote)}</blockquote>
@@ -123,13 +125,13 @@
     const k=C.calling;
     if (!k?.body) return '';
     // Hide later paragraphs with CSS only. Never reconstruct or re-order the testimony.
-    const split = (k.body.match(/<p(?:\s[^>]*)?>/gi)||[]).length > 1;
+    // Collapse only when the testimony is long on this screen; the text itself is never changed.
     return `<section class="sec sec-calling" id="calling" data-theme="me"><div class="wrap narrow">
       ${head('calling')}
       ${k.lead ? `<p class="sec-lead reveal">${esc(k.lead)}</p>` : ''}
       ${k.motto ? `<figure class="motto reveal"><blockquote>${esc(k.motto)}</blockquote>${k.mottoLabel ? `<figcaption>${esc(k.mottoLabel)}</figcaption>` : ''}</figure>` : ''}
-      <div class="prose${split?' fold':''}" id="calling-body" data-open="false">${k.body}</div>
-      ${split?`<button type="button" class="readon" data-fold="calling-body" aria-controls="calling-body" aria-expanded="false" aria-label="부르심 전체 펼치기">${ic('down')}</button>`:''}
+      <div class="prose fold" id="calling-body" data-open="true">${k.body}</div>
+      <button type="button" class="readon" hidden data-fold="calling-body" aria-controls="calling-body" aria-expanded="false" aria-label="부르심 전체 펼치기">${ic('down')}</button>
       ${k.verseRef ? `<figure class="verse reveal">${k.verse?`<blockquote>${esc(k.verse)}</blockquote>`:''}<figcaption>부르심 말씀 · ${esc(k.verseRef)}</figcaption></figure>`:''}
       ${k.body2 ? `<div class="prose reveal">${k.body2}</div>`:''}
     </div></section>`;
@@ -158,9 +160,9 @@
         <div class="issue-tools">${action('copy',x.title+' 링크 복사',`data-copy="${location.origin}/letters/${x.id}/" data-toast="${esc(C.ui.copiedLink)}"`)}${action('share',x.title+' 공유',`data-issue-share="${x.id}"`)}</div>
       </div>
       <a href="/letters/${x.id}/" class="lt-card" data-read="${x.id}" aria-haspopup="dialog" aria-label="${esc(x.date)} ${esc(shortTitle(x))}">
-        <span class="lt-cover${x.ratio > 1 ? ' wide' : ''}" style="--ratio:${x.ratio}">${x.pages.length ? `<img src="${esc(x.pages[0])}" loading="lazy" decoding="async" alt="">` : ic('text')}</span>
+        <span class="lt-cover${x.ratio > 1 ? ' wide' : ''}" style="--ratio:${x.ratio}">${x.pages.length ? `<img src="${esc(OPT ? opt(x.pages[0], 320) : x.pages[0])}" loading="lazy" decoding="async" alt="">` : ic('text')}</span>
         <span class="lt-body"><b class="lt-title">${esc(shortTitle(x))}</b>
-        ${x.pages.length ? `<span class="lt-pages">${ic('pages')}${x.pages.length}쪽</span>` : ''}</span>${ic('chev','i lt-go')}
+        </span>${ic('chev','i lt-go')}
       </a></li>`;
   };
   // One list determines ordering and navigation. Only the home preview is limited.
@@ -172,7 +174,6 @@
       ${LS.length ? issueList(LS.slice(0,3)) : '<p class="empty-archive">아직 공개된 기도편지가 없습니다.</p>'}
       <div class="mailbox-row">
         <a class="all-letters" href="/letters/">${ic('pages')}<b>전체 편지함</b><span>${LS.length ? LS.length+'통' : ''}</span>${ic('chev')}</a>
-        <button type="button" class="archive-share" data-archive-share aria-label="전체 편지함 공유">${ic('share')}<span>공유</span></button>
       </div>
     </div>
   </section>`;
@@ -640,6 +641,28 @@
     }).join('')+'</div>';
     $('[aria-current]',tabs)?.scrollIntoView({inline:'center',block:'nearest',behavior:'instant'});
   }
+  // Long testimony starts folded with a soft edge and opens smoothly.
+  const foldLimit = () => Math.max(260, Math.round(innerHeight * (innerWidth < 640 ? .55 : .5)));
+  function fitFold() {
+    const el=$('#calling-body'), btn=$('[data-fold="calling-body"]'); if(!el||!btn) return;
+    if (el.dataset.open==='true' && !btn.hidden) return;
+    el.style.maxHeight='none';
+    const long=el.scrollHeight > foldLimit()*1.25;
+    btn.hidden=!long; el.classList.toggle('is-long',long);
+    el.dataset.open=String(!long); btn.setAttribute('aria-expanded',String(!long));
+    el.style.maxHeight=long ? foldLimit()+'px' : 'none';
+  }
+  function toggleFold(el, btn) {
+    const open = el.dataset.open !== 'true', from = el.getBoundingClientRect().height;
+    el.dataset.open=String(open); btn.setAttribute('aria-expanded',String(open)); btn.setAttribute('aria-label',open?'부르심 접기':'부르심 전체 펼치기');
+    const to = open ? el.scrollHeight : foldLimit();
+    el.style.maxHeight=from+'px';
+    if (reduce) { el.style.maxHeight=open?'none':to+'px'; }
+    else requestAnimationFrame(()=>{ el.style.maxHeight=to+'px'; });
+    if (open && !reduce) el.addEventListener('transitionend',()=>{ if(el.dataset.open==='true') el.style.maxHeight='none'; },{once:true});
+    if (!open && el.getBoundingClientRect().top < $('#topbar').offsetHeight) el.scrollIntoView({ behavior: reduce?'instant':'smooth', block: 'start' });
+  }
+  addEventListener('resize',()=>requestAnimationFrame(fitFold));
   function spy() {
     const tabs = $('#tabs'), secs = C.nav.map(n => document.getElementById(n.id)).filter(Boolean);
     const io = new IntersectionObserver(() => {
@@ -653,12 +676,11 @@
     }, { rootMargin: '-35% 0px -55% 0px' });
     secs.forEach(s => io.observe(s));
     const hero = $('.hero'), dock = $('#dock'), sup = $('#support') || $('.foot');
-    const posts=$('.post-grid');
+    const albums=[...document.querySelectorAll('.works')];
     const upd = () => {
       $('#topbar').classList.toggle('scrolled', scrollY > 8);
       const link=$('#letter').getBoundingClientRect();
-      const grid=posts?.getBoundingClientRect();
-      const coversPhotos=grid && grid.top < innerHeight && grid.bottom > innerHeight-110;
+      const coversPhotos=albums.some(g=>{const r=g.getBoundingClientRect();return r.top < innerHeight-40 && r.bottom > innerHeight-110;});
       const on = !coversPhotos && hero.getBoundingClientRect().bottom < 80 && sup.getBoundingClientRect().top > innerHeight * .6 && (link.bottom < 0 || link.top > innerHeight);
       dock.classList.toggle('on', on); dock.setAttribute('aria-hidden', String(!on)); dock.inert = !on;
     };
@@ -678,20 +700,16 @@
     else if (history.state?.layer==='sheet' && Object.hasOwn(sheets,history.state.kind)) openSheet(history.state.kind,history.state.arg,false);
   });
   document.addEventListener('click', async e => {
-    const t = e.target.closest('[data-jump],[data-work],[data-sheet],[data-close],[data-fold],[data-copy],[data-share],[data-archive-share],[data-issue-share],[data-dept],[data-mode-toggle],[data-read],[data-rd-close],[data-rd-view],[data-rd-step],[data-rd-go],[data-rd-share],[data-rd-letter],[data-pcopy],[data-pshare]');
+    const t = e.target.closest('[data-jump],[data-work],[data-sheet],[data-close],[data-fold],[data-copy],[data-share],[data-issue-share],[data-dept],[data-mode-toggle],[data-read],[data-rd-close],[data-rd-view],[data-rd-step],[data-rd-go],[data-rd-share],[data-rd-letter],[data-pcopy],[data-pshare]');
     if (!t || (t.matches('a[href]') && (e.metaKey||e.ctrlKey||e.shiftKey||e.altKey||e.button!==0))) return;
     const d = t.dataset;
     if (d.jump) { e.preventDefault(); if (sheetOpen) closeSheet(); jump(d.jump); }
     else if (d.work != null) openSheet('work', +d.work);
     else if (d.sheet) openSheet(d.sheet);
     else if (t.hasAttribute('data-close')) closeSheet();
-    else if (d.fold) {
-      const el = document.getElementById(d.fold), open = el.dataset.open !== 'true';
-      el.dataset.open = String(open); t.setAttribute('aria-expanded', String(open)); t.setAttribute('aria-label',open?'부르심 접기':'부르심 전체 펼치기'); t.removeAttribute('title');
-      if (!open && el.getBoundingClientRect().top < $('#topbar').offsetHeight) el.scrollIntoView({ behavior: 'instant', block: 'start' });
-    }
+    else if (d.fold) toggleFold(document.getElementById(d.fold), t);
     else if (d.copy) { if (await copy(d.copy)) { flash(t); toast(d.toast); } }
-    else if (t.hasAttribute('data-archive-share') || (t.hasAttribute('data-share') && isArchive)) archiveShare();
+    else if (t.hasAttribute('data-share') && isArchive) archiveShare();
     else if (t.hasAttribute('data-share')) share({title:C.site.name,text:C.site.share,url:location.origin+'/'}, C.ui.copiedLink);
     else if (d.dept != null) { $$('[data-dept]', body).forEach(b => b.setAttribute('aria-selected', String(b === t))); $('#dept-pane', body).innerHTML = dept(+d.dept); }
     else if (t.hasAttribute('data-mode-toggle')) {
@@ -764,7 +782,7 @@
       messageRail([{el:$('#top'),label:C.site.name},...C.nav.map(n=>({
         el:document.getElementById(n.id),label:n.id==='support'?supportLabel():n.label
       }))]);
-      spy(); reveal();
+      fitFold(); document.fonts?.ready.then(fitFold); spy(); reveal();
     }
     $('#app').removeAttribute('aria-busy');paintMode();markLoaded();
     $$('button[aria-label],a[aria-label]').forEach(el=>{if(!el.title && !el.hasAttribute('data-fold'))el.title=el.getAttribute('aria-label')});
