@@ -37,6 +37,8 @@
     const d = (C.dims || {})[u.replace(/^\//, '')], src = '/' + u.replace(/^\//, '');
     if (!d || /\.svg$/i.test(u)) return `<img${cls ? ` class="${cls}"` : ''} src="${esc(src)}" alt="${esc(alt)}" height="${h}">`;
     const w = Math.round(h * d[0] / d[1]);
+    // The small official logo is already compressed. Serve the original aspect ratio at every DPR.
+    if (src === '/img/brand/ccc-logo.webp') return `<img src="${src}" alt="${esc(alt)}" width="${w}" height="${h}" decoding="async">`;
     const ws = [...new Set([1, 2, 3].map(k => VW.find(v => v >= w * k) || VW.at(-1)).map(v => Math.min(v, VW.filter(x => x <= d[0]).at(-1) || VW[0])))];
     return `<img${cls ? ` class="${cls}"` : ''} src="${opt(src, ws.at(-1), 90)}"${OPT ? ` srcset="${ws.map(v => `${opt(src, v, 90)} ${v}w`).join(', ')}" sizes="${w}px"` : ''} alt="${esc(alt)}" width="${w}" height="${h}" decoding="async">`;
   };
@@ -709,6 +711,7 @@
     const lid=(route.match(/^\/letters\/([\d-]+)\/?$/)||[])[1] || q.get('letter');
     if (isArchive) {
       document.body.classList.add('archive-page');
+      $('[data-template-note]')?.remove();
       const home=$('.mark');home.href='/#letter';home.setAttribute('aria-label',C.site.name+' 홈으로 돌아가기');
       home.innerHTML=ic('left')+'<b>홈으로</b>'; $('#tabs').hidden=true; $('#dock').hidden=true;
       $('#app').innerHTML=archive();
