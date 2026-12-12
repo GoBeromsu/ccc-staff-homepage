@@ -57,7 +57,6 @@
     })].filter(Boolean).join('');
   }
   // CCC > ministry department (SLM, P2C, GSM, VLM...) > team. Every staff site states its place the same way.
-  const orgDept = () => C.org?.dept ? (C.ccc.depts||[]).find(d=>d.k===C.org.dept) : null;
   const orgPath = () => C.org ? [C.org.group||'한국대학생선교회(CCC)', C.org.dept||C.org.team].filter(Boolean).join(' · ') : C.site.role.replace(C.site.name+' 간사 · ','');
   const hero = () => `
   <section class="hero${C.site.photo?.src ? (C.site.photo.fit==='contain'?' uncropped':'') : ' text-only'}" id="top" aria-label="소개">
@@ -84,10 +83,9 @@
   const ministry = () => { const s = C.ministry; if (!s) return ''; return `
   <section class="sec sec-ministry" id="ministry" data-theme="ministry">
     <div class="wrap">
-      ${orgDept() ? (d=>`<header class="sec-head dept-head"><p class="eyebrow">${esc(C.org.group||'한국대학생선교회(CCC)')}</p><h2 class="sec-title">${esc(d.k)} <span class="dept-t">${esc(d.t)}</span></h2><p class="dept-en">${esc(d.en)}</p></header>${d.about||d.d?`<p class="sec-lead reveal">${esc(d.about||d.d)}</p>`:''}`)(orgDept()) : ''}
-      <header class="sec-head ministry-head${orgDept()?' team-head':''}">
-        ${orgDept()?`<p class="eyebrow">${esc(C.org.dept)} · ${esc(C.org.team||s.name)}</p>`:''}<h3 class="logo-title">${s.logo ? fixed(s.logo, 40, s.name) : `<span class="ministry-name">${esc(s.name)}</span>`}</h3>
-        <div class="social handles">${(s.links||[]).map(l=>{const h=l.url.match(/(?:instagram\.com|youtube\.com)\/(@?[\w.]+)/i)?.[1];return `<a class="contact-value" href="${esc(l.url)}" ${ext} aria-label="${esc(l.label||l.type)}">${ic(LINK_IC[l.type]||'globe')}<span>${esc(h?(h.startsWith('@')?h:'@'+h):(l.label||l.type))}</span></a>`}).join('')}</div>
+      <header class="sec-head ministry-head">
+        <h2 class="logo-title">${s.logo ? fixed(s.logo, 40, s.name) : `<span class="ministry-name">${esc(s.name)}</span>`}</h2>
+        <div class="social">${linkBtns(s.links)}</div>
       </header>
       ${s.lead ? `<p class="sec-lead reveal">${esc(s.lead)}</p>` : ''}
       ${s.note ? `<p class="note reveal">${s.note}</p>` : ''}

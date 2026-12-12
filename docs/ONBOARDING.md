@@ -41,7 +41,7 @@ https://github.com/GoBeromsu/ccc-staff-homepage
 `content/profile.json`은 화면에 안 보이는 값도 `content.json`으로 공개된다. 미승인 자료와 작업 메모를 넣지 않는다. 원본은 원래 자리에 보존하고 필요한 작업 사본만 `.private/`에 둔다.
 
 - **사이트:** `site.name`, `site.role`, `site.desc`, `site.url`은 필수다. 공개용 설명이 없으면 직접 쓴 설명을 요청한다. 한 줄 소개(`site.tagline`)는 선택이다. 없으면 비워 두고, 설명이나 편지를 줄여 채우지 않는다. `site.url`은 경로 없는 HTTPS 주소다. 계획한 주소와 확정된 주소를 구분한다. `site.share`도 본인이 지정한 문구만 쓴다. 제작자와 템플릿 링크는 유지한다.
-- **소속 위계(`org`):** 첫 화면 소속은 `한국대학생선교회(CCC) · 사역부`처럼 짧게 적는다(사역부가 없으면 팀 이름). `org.dept`는 `content/ccc.json`의 사역부 키(SLM·P2C·GSM·VLM) 중 하나, `org.team`은 지구나 팀 이름(예: 순천여수지구, 청소년사역팀 SHINE), `org.status`는 훈련 단계(예: GCTC 47기 훈련생간사)다. 사역 섹션은 사역부 공식 소개를 먼저 보여 주고 그 아래에 팀(`ministry`)을 소개한다. 사역부 소개 문구는 한국CCC 공식 사역 소개에서 가져오며 간사별로 바꾸지 않는다.
+- **소속 위계(`org`):** 첫 화면 소속은 `한국대학생선교회(CCC) · 사역부`처럼 짧게 적는다(사역부가 없으면 팀 이름). `org.dept`는 `content/ccc.json`의 사역부 키(SLM·P2C·GSM·VLM) 중 하나, `org.team`은 지구나 팀 이름(예: 순천여수지구, 청소년사역팀 SHINE), `org.status`는 훈련 단계(예: GCTC 47기 훈련생간사)다. 사역 소개는 한 섹션이다. 사역부 공식 소개와 지구·팀의 사진·이야기를 따로 나누지 않고 함께 쓴다.
 - **사역과 사진:** `ministry`에는 확인된 본인 사역만 쓴다. `content/departments/`의 SLM·P2C·GSM·VLM·SHINE은 참고용이지 소속 근거가 아니다. `ministry.works`는 항목마다 동의받은 사진이 필요하다. 없으면 해당 항목을 뺀다. `site.photo`는 선택이다. [사진 기준](MEDIA.md)에 따라 출처·동의·대체 텍스트·크기·위치정보를 확인한다.
 - **부르심과 말씀:** 기본은 `calling: null`. 본인이 지정한 원문은 `calling.body`에 둔다. 자료명·쪽수 등 출처는 `.private/context.json`에서만 확인한다. `calling.lead`나 `calling.motto`는 본인이 별도로 정했을 때만 쓴다. `calling.verseRef`와 `calling.verse`는 본인이 부르심의 말씀으로 밝힌 장절과 본문 그대로 쓴다. 역본이나 누락된 구절을 보충하지 않는다. 표지 말씀은 그 편지에만 둔다.
 - **연락과 동역:** `site.phone`, `site.email`, `site.links`, 동역자 팀·기도제목 받기(`vine`)는 동의받은 항목만 남긴다. 제작자 메일이나 소속 팀 계정을 개인 문의처로 쓰지 않는다.
