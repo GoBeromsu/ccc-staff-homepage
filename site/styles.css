@@ -850,3 +850,7 @@ a.work-btn:hover b{color:var(--accent)}
 @media(min-width:860px){:root{--hero-tag:32px}}
 .hero .hero-name,.hero.uncropped .hero-name{font-size:var(--hero-name);line-height:1}
 .hero .hero-tag,.hero.uncropped .hero-tag{font-size:var(--hero-tag)}
+/* Cropped hero frame is the same for every site (desktop 4:4.8, mobile 5:4, at most 400px wide on desktop). Each staff member only chooses where to crop: site.photo.focus (desktop) and site.photo.focusMobile, CSS object-position values that keep the face inside the frame. */
+@media(min-width:860px){.hero:not(.uncropped) .hero-photo{max-width:min(var(--portrait-limit,100%),400px)}}
+.hero-photo.has-focus img{object-position:var(--focus)}
+@media(max-width:859px){.hero-photo.has-focus img{object-position:var(--focus-m,var(--focus))}}
