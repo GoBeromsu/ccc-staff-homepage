@@ -131,6 +131,8 @@ node scripts/assets.mjs       # 아이콘과 링크 미리보기 다시 만들�
 
 1분쯤 뒤 새 편지가 타임라인 맨 위에 "최신"으로 올라갑니다.
 
+편지마다 주소가 따로 있습니다(`https://<주소>/letters/2027-01/`). 이 주소를 카카오톡에 보내면 그 편지의 제목과 표지가 미리보기로 뜹니다. 에이전트에게 맡기면 표지와 제목을 가로로 담은 미리보기 카드(`og.jpg`)도 만들어 줍니다. 직접 올렸을 때는 표지가 그대로 미리보기로 쓰입니다.
+
 <details>
 <summary><b>letter.md 쓰는 법</b></summary>
 
@@ -138,6 +140,7 @@ node scripts/assets.mjs       # 아이콘과 링크 미리보기 다시 만들�
 ---
 title: 편지 제목
 label: 짧은 이름 (예: 두 번째 기도편지)
+summary: 카카오톡 미리보기 설명 (선택, 없으면 첫 문단)
 ---
 
 인사말 문단을 씁니다. 문단 사이에는 빈 줄을 한 줄 둡니다.
@@ -175,12 +178,12 @@ onboarding/              진행 기록 템플릿
 content/profile.json     간사님 개인 정보와 글
 content/ccc.json         한국CCC 공통 소개
 content/departments/     부서 소개 초안
-letters/<날짜>/           기도편지 (이미지 + letter.md)
+letters/<날짜>/           기도편지 (이미지 + letter.md + 미리보기 og.jpg)
 site/                    화면 코드, 사진, 아이콘
 scripts/build.mjs        사이트 빌드
 scripts/check.mjs        내용·파일 검사
 scripts/qa.mjs           실제 화면 검사 (휴대폰·PC, 라이트·다크)
-scripts/assets.mjs       아이콘·링크 미리보기 다시 만들기
+scripts/assets.mjs       아이콘·링크 미리보기·편지 미리보기 카드 다시 만들기
 ```
 
 ## 만든 사람과 라이선스

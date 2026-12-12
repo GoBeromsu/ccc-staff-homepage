@@ -2,6 +2,7 @@
 // No dependencies. Run: node scripts/build.mjs
 import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, copyFileSync, rmSync, existsSync } from 'node:fs';
 import { join, extname } from 'node:path';
+import { createHash } from 'node:crypto';
 
 const ROOT = new URL('..', import.meta.url).pathname;
 const DIST = join(ROOT, 'dist');
@@ -130,13 +131,14 @@ const letters = [];
 if (existsSync(lettersDir)) for (const id of readdirSync(lettersDir).filter(d => /^\d{4}-\d{2}(-\d{2})?$/.test(d)).sort().reverse()) {
   const dir = join(lettersDir, id);
   const md = join(dir, 'letter.md');
-  const pages = readdirSync(dir).filter(f => IMG.has(extname(f).toLowerCase())).sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
+  const pages = readdirSync(dir).filter(f => IMG.has(extname(f).toLowerCase()) && f !== 'og.jpg').sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
   if (!existsSync(md) && !pages.length) continue;
   const [meta, body] = existsSync(md) ? frontmatter(readFileSync(md, 'utf8')) : [{}, ''];
   const [y, m, d] = id.split('-').map(Number);
   const date = `${y}년 ${m}월${d ? ` ${d}일` : ''}`;
   mkdirSync(join(DIST, 'letters', id), { recursive: true });
   pages.forEach(p => copyFileSync(join(dir, p), join(DIST, 'letters', id, p)));
+  if (existsSync(join(dir, 'og.jpg'))) copyFileSync(join(dir, 'og.jpg'), join(DIST, 'letters', id, 'og.jpg'));
   letters.push({ id, y, m, d: d || null, date, title: meta.title || `${date} 기도편지`, label: meta.label || '', pages: pages.map(p => `/letters/${id}/${p}`), ...parseLetter(body) });
 }
 writeFileSync(join(DIST, 'letters.json'), JSON.stringify(letters));
@@ -149,6 +151,39 @@ for (const f of ['index.html', 'manifest.webmanifest', 'llms.txt']) {
   const p = join(DIST, f);
   if (existsSync(p)) writeFileSync(p, fill(readFileSync(p, 'utf8'), { themeCss }));
 }
+// One share page per letter (/letters/<id>/): same app, but KakaoTalk and other link previews
+// show that letter's title, summary and cover instead of the homepage card.
+const indexHtml = readFileSync(join(DIST, 'index.html'), 'utf8');
+const plain = h => h.replace(/<[^>]+>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
+const clip = (s, n) => s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s;
+for (const L of letters) {
+  const md = join(lettersDir, L.id, 'letter.md');
+  const [meta] = existsSync(md) ? frontmatter(readFileSync(md, 'utf8')) : [{}];
+  const title = `${L.title} · ${SITE.name} 기도편지`;
+  const desc = clip(meta.summary || plain(L.intro) || `${L.date} 기도편지`, 110);
+  const page = `${url}/letters/${L.id}/`;
+  // Landscape card from scripts/assets.mjs when there is one; otherwise the cover page as it is.
+  const card = join(lettersDir, L.id, 'og.jpg');
+  const cover = existsSync(card) ? `/letters/${L.id}/og.jpg?v=${createHash('md5').update(readFileSync(card)).digest('hex').slice(0, 8)}` : L.pages[0];
+  const size = cover && imgSize(existsSync(card) ? card : join(ROOT, cover.slice(1)));
+  const set = (h, prop, v) => h.replace(new RegExp(`(<meta (?:property|name)="${prop}" content=")[^"]*(")`), `$1${attr(v)}$2`);
+  let h = indexHtml
+    .replace(/<title>[^<]*<\/title>/, `<title>${attr(title)}</title>`)
+    .replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${attr(page)}$2`);
+  h = set(h, 'description', desc);
+  h = set(h, 'og:type', 'article');
+  h = set(h, 'og:title', title);
+  h = set(h, 'og:description', desc);
+  h = set(h, 'og:url', page);
+  if (cover && size) {
+    h = set(h, 'og:image', url + cover);
+    h = set(h, 'og:image:width', size[0]);
+    h = set(h, 'og:image:height', size[1]);
+    h = h.replace(/(<meta property="og:image:height"[^>]*>)/, `$1\n<meta property="og:image:alt" content="${attr(L.title)} · ${attr(L.date)} 기도편지">`);
+  }
+  writeFileSync(join(DIST, 'letters', L.id, 'index.html'), h);
+}
+
 const iconTpl = join(ROOT, 'site', 'icon.template.svg');
 if (existsSync(iconTpl)) writeFileSync(join(DIST, 'icon.svg'), fill(readFileSync(iconTpl, 'utf8')));
 

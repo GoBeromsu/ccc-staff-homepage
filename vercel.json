@@ -31,7 +31,7 @@
       ]
     },
     {
-      "source": "/(content.json|letters.json|sw.js|app.js|styles.css)",
+      "source": "/(content.json|letters.json|sw.js|app.js|styles.css|letters/[^/.]+/?|letters/[^/.]+/index.html)",
       "headers": [
         {
           "key": "Cache-Control",
