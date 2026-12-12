@@ -1,0 +1,11 @@
+{
+  "localOnly": true,
+  "audience": "",
+  "inMyWords": [],
+  "ministryAndPeople": "",
+  "sources": [],
+  "publicDecisions": {"calling": "omit", "verse": "omit", "support": "off", "contact": [], "preview": "text"},
+  "style": {"tone": "", "colors": [], "avoid": []},
+  "lastVerifiedIssue": "",
+  "pendingQuestion": ""
+}

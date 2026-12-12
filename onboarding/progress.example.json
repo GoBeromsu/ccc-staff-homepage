@@ -2,20 +2,126 @@
   "staff": "",
   "repo": "",
   "url": "",
-  "notes": "다음 세션이 알아야 할 것: 간사님이 정한 것, 보류한 것, 받기로 한 자료",
+  "notes": "로컬 전용. 결정·보류·다음 질문 하나만 기록한다. 선택 항목을 생략했다면 evidence에 이유를 남긴다. 비공개 원문과 인증 정보는 기록하지 않는다.",
   "steps": [
-    { "id": "profile",   "title": "기본 정보: 이름, 직분, 부서, 소속",                    "check": "profile.json site.name/role 채움",                 "done": false, "evidence": "" },
-    { "id": "mission",   "title": "사명 한 문장과 한 줄 소개",                            "check": "calling.motto, site.tagline 이 간사님 원문",        "done": false, "evidence": "" },
-    { "id": "calling",   "title": "부르심 이야기",                                      "check": "calling.body 가 간사님 원문 그대로",                 "done": false, "evidence": "" },
-    { "id": "ministry",  "title": "부서와 하는 사역, 사역 사진",                         "check": "ministry.works 마다 사진, MEDIA.md 기준 통과",        "done": false, "evidence": "" },
-    { "id": "contact",   "title": "공개할 연락처 (항목마다 동의)",                       "check": "동의한 항목만 site.phone/email/links 에 있음",        "done": false, "evidence": "" },
-    { "id": "support",   "title": "후원 안내",                                         "check": "support 채움, 모금액 없음",                          "done": false, "evidence": "" },
-    { "id": "vine",      "title": "동역자 팀과 기도제목 받기 (선택)",                     "check": "vine 채움 또는 삭제",                                "done": false, "evidence": "" },
-    { "id": "letters",   "title": "기도편지 (실제로 보낸 것만)",                          "check": "letters/<날짜>/ 원본 그대로, 예시 편지 삭제",          "done": false, "evidence": "" },
-    { "id": "theme",     "title": "색: 간사님 자료에서 primary, fill, highlight",         "check": "check.mjs 대비 통과, 근거가 된 자료 기록",            "done": false, "evidence": "" },
-    { "id": "assets",    "title": "아이콘과 링크 미리보기",                               "check": "assets.mjs 실행, og.jpg 에 간사님 이름과 사진",       "done": false, "evidence": "" },
-    { "id": "verify",    "title": "검사",                                             "check": "check.mjs 0, qa.mjs 0, 별도 검토자 통과",             "done": false, "evidence": "" },
-    { "id": "deploy",    "title": "배포",                                             "check": "Vercel 주소에서 qa.mjs 0, site.url 갱신",            "done": false, "evidence": "" },
-    { "id": "handoff",   "title": "간사님 확인과 새 편지 올리는 법 안내",                  "check": "간사님이 휴대폰으로 확인함",                           "done": false, "evidence": "" }
+    {
+      "id": "target",
+      "title": "작업 대상",
+      "check": "본인 폴더·저장소·사이트·기존 편지를 대조. 신규만 원본 밖 빈 개인 폴더에서 시작",
+      "done": false,
+      "evidence": ""
+    },
+    {
+      "id": "sources",
+      "title": "자료와 공개 범위",
+      "check": "출처와 쪽·문단, 참고용과 공개 후보 구분. 자료가 없으면 본인 설명부터, 모르는 것만 하나씩 질문",
+      "done": false,
+      "evidence": ""
+    },
+    {
+      "id": "profile",
+      "title": "이름과 소속",
+      "check": "본인이 확인한 site.name·site.role, 계획한 site.url과 확정 여부 기록",
+      "done": false,
+      "evidence": ""
+    },
+    {
+      "id": "mission",
+      "title": "한 줄 소개와 설명",
+      "check": "site.tagline·site.desc는 본인의 표현. 모토는 본인이 정한 경우만 사용",
+      "done": false,
+      "evidence": ""
+    },
+    {
+      "id": "calling",
+      "title": "부르심과 말씀 (선택)",
+      "check": "calling은 null 또는 본인이 밝힌 body와 공개용 source. verse는 확인된 verseRef와 함께, 표지 말씀은 그 편지에만 사용",
+      "done": false,
+      "evidence": ""
+    },
+    {
+      "id": "ministry",
+      "title": "사역과 사진 (선택)",
+      "check": "본인 사역만 반영. 카드마다 승인된 사진이 있거나 카드 생략. 원본 보존 및 위치정보 확인",
+      "done": false,
+      "evidence": ""
+    },
+    {
+      "id": "contact",
+      "title": "연락처 (선택)",
+      "check": "site.phone·email·links 중 동의한 항목만 남기거나 모두 생략",
+      "done": false,
+      "evidence": ""
+    },
+    {
+      "id": "support",
+      "title": "후원 (기본 없음)",
+      "check": "support: null / inquiry는 공개 연락처 / plan은 plan.period와 plan.text / details는 승인한 신청 방법만. 비선택 값 제거",
+      "done": false,
+      "evidence": ""
+    },
+    {
+      "id": "vine",
+      "title": "동역자 팀과 기도제목 받기 (선택)",
+      "check": "동의한 팀·폼만 사용하거나 vine: null",
+      "done": false,
+      "evidence": ""
+    },
+    {
+      "id": "letters",
+      "title": "첫 편지 (선택)",
+      "check": "편지 없이 시작 또는 발행일·종류·중복 확인 후 한 통만 로컬 초안으로 작성. 기존 편지와 주소 보존",
+      "done": false,
+      "evidence": ""
+    },
+    {
+      "id": "theme",
+      "title": "색과 화면",
+      "check": "기본색 유지 또는 자료에 맞춰 조정. 밝고 어두운 화면 모두 대비 검사 통과",
+      "done": false,
+      "evidence": ""
+    },
+    {
+      "id": "assets",
+      "title": "공개 전 로컬 검토",
+      "check": "홈·편지함·해당 편지의 휴대폰과 PC 화면 및 OG 카드 실물 검토. 사진·글·OCR·공유 정보에서 미동의 자료 제외",
+      "done": false,
+      "evidence": ""
+    },
+    {
+      "id": "accounts",
+      "title": "계정과 대상 확인",
+      "check": "기존 연결 확인 또는 본인 계정의 빈 Private 저장소 준비. Vercel 팀·권한·예정 주소 대조. 가입만 요청했다면 배포하지 않음",
+      "done": false,
+      "evidence": ""
+    },
+    {
+      "id": "approval",
+      "title": "공개 및 배포 승인",
+      "check": "자료 제공과 별도로 내용·카드·대상·범위 승인 확인. 미리보기만 요청했으면 여기서 중단하고 미완료로 유지",
+      "done": false,
+      "evidence": ""
+    },
+    {
+      "id": "verify",
+      "title": "승인본 로컬 검사",
+      "check": "승인한 새 편지만 add 날짜 --approved. prepare·qa·verify와 회귀 검사 통과. 최종 화면과 카드가 승인본과 일치",
+      "done": false,
+      "evidence": ""
+    },
+    {
+      "id": "deploy",
+      "title": "운영 배포와 주소 확인",
+      "check": "승인한 개인 사이트의 Production 버전과 site.url 대조. verify --live와 운영 qa 통과. 홈·편지함·해당 통과 이전 주소 확인",
+      "done": false,
+      "evidence": ""
+    },
+    {
+      "id": "handoff",
+      "title": "주소와 다음 편지 안내",
+      "check": "확인된 주소와 다음 한 통 요청법 전달. 실제 기기·카카오 수신은 확인한 범위만 기록",
+      "done": false,
+      "evidence": ""
+    }
   ]
 }

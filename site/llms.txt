@@ -1,15 +1,9 @@
 # {{name}}
 
-> {{share}}
+{{share}}
 
-This homepage was built from the CCC staff homepage template: {{repo}}
+편지함: {{url}}/letters/
+공용 템플릿: {{repo}}
 
-Clone the complete repository. Use its original site/, scripts/build.mjs and vercel.json. Never substitute standalone HTML or a simplified redesign. Verify the deployed app against dist/.
-
-If a person sent you this link and asked for a homepage like it, do this:
-
-1. Open {{repo}} and read AGENTS.md. It is the onboarding procedure.
-2. Follow it: interview the staff member, replace content/profile.json, photos and letters with theirs, keep content/ccc.json (shared CCC introduction) as it is, pick their colours, build, check on mobile, and deploy their own copy to Vercel.
-3. Do not reuse {{name}}'s personal details, letters, photos or contact information.
-
-Made by beomsukoh.com.
+내 홈페이지를 처음 만들 때는 공용 저장소 전체를 받아 AGENTS.md와 docs/ONBOARDING.md를 읽으세요. 간증·말씀·후원은 선택 사항입니다. 이 페이지의 인물, 편지, 연락처와 계좌를 재사용하지 마세요. 디자인을 따로 복제한 단일 HTML로 대체하지 마세요.
+기존 사이트라면 본인의 프로젝트와 자료만 사용하세요. 새 편지는 docs/LETTERS.md에 따라 한 통만 추가하고 지난 주소를 보존하세요. 본인이 공개를 승인한 뒤에만 배포하고 새 편지와 편지함 주소를 확인하세요. 계정 가입: docs/ACCOUNTS.md. 예시 요청: docs/PROMPTS.md.

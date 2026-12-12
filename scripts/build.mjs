@@ -1,12 +1,10 @@
 // Build: site/ + content/{profile,ccc}.json + letters/<date>/ -> dist/
 // No dependencies. Run: node scripts/build.mjs
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, statSync, copyFileSync, rmSync, existsSync } from 'node:fs';
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, lstatSync, copyFileSync, rmSync, existsSync } from 'node:fs';
 import { join, extname } from 'node:path';
-import { createHash } from 'node:crypto';
 
-const ROOT = new URL('..', import.meta.url).pathname;
+import { root as ROOT, library, digest } from './library.mjs';
 const DIST = join(ROOT, 'dist');
-const IMG = new Set(['.jpg', '.jpeg', '.png', '.webp']);
 const readJson = p => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
 
 const copyDir = (from, to) => {
@@ -14,7 +12,10 @@ const copyDir = (from, to) => {
   for (const f of readdirSync(from)) {
     if (f.startsWith('.') || f.endsWith('.template.svg')) continue;
     const a = join(from, f), b = join(to, f);
-    statSync(a).isDirectory() ? copyDir(a, b) : copyFileSync(a, b);
+    const entry=lstatSync(a);
+    if(entry.isDirectory()) copyDir(a,b);
+    else if(entry.isFile()) copyFileSync(a,b);
+    else throw Error('공개 폴더 안에 링크가 있습니다: '+a);
   }
 };
 
@@ -23,6 +24,10 @@ const profile = readJson('content/profile.json');
 const shared = readJson('content/ccc.json');
 const content = { ...profile, ...shared };
 const SITE = profile.site;
+if (!SITE.name?.trim() || !SITE.url?.trim()) throw Error('먼저 본인 이름과 사이트 주소를 채워 주세요.');
+const issues = library(); // validate before replacing any prior build
+const guide = readJson('content/prompts.json');
+content.guide = guide;
 
 /* ---------- theme tokens -> CSS variables ---------- */
 const T = profile.theme || {};
@@ -41,18 +46,7 @@ const themeCss = `:root{${vars(T.light || {}, M)}}` +
 const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 const inline = s => esc(s)
   .replace(/\*\*(.+?)\*\*/g, '<b>$1</b>')
-  .replace(/\[(.+?)\]\((https?:\/\/[^\s)]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
-
-function frontmatter(src) {
-  const m = src.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n?/);
-  if (!m) return [{}, src];
-  const meta = {};
-  for (const line of m[1].split(/\r?\n/)) {
-    const i = line.indexOf(':');
-    if (i > 0) meta[line.slice(0, i).trim()] = line.slice(i + 1).trim();
-  }
-  return [meta, src.slice(m[0].length)];
-}
+  .replace(/\[(.+?)\]\((https?:\/\/[^\s)"']+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>');
 
 function parseLetter(body) {
   const sections = [{ title: null, lines: [] }];
@@ -128,18 +122,19 @@ writeFileSync(join(DIST, 'content.json'), JSON.stringify(content));
 // Letters: one folder per letter, named by date: 2026-12 or 2026-12-05. No fixed schedule.
 const lettersDir = join(ROOT, 'letters');
 const letters = [];
-if (existsSync(lettersDir)) for (const id of readdirSync(lettersDir).filter(d => /^\d{4}-\d{2}(-\d{2})?$/.test(d)).sort().reverse()) {
+for (const { id, meta, body, pages } of issues) {
   const dir = join(lettersDir, id);
-  const md = join(dir, 'letter.md');
-  const pages = readdirSync(dir).filter(f => IMG.has(extname(f).toLowerCase()) && f !== 'og.jpg').sort((a, b) => a.localeCompare(b, 'en', { numeric: true }));
-  if (!existsSync(md) && !pages.length) continue;
-  const [meta, body] = existsSync(md) ? frontmatter(readFileSync(md, 'utf8')) : [{}, ''];
   const [y, m, d] = id.split('-').map(Number);
   const date = `${y}년 ${m}월${d ? ` ${d}일` : ''}`;
   mkdirSync(join(DIST, 'letters', id), { recursive: true });
   pages.forEach(p => copyFileSync(join(dir, p), join(DIST, 'letters', id, p)));
   if (existsSync(join(dir, 'og.jpg'))) copyFileSync(join(dir, 'og.jpg'), join(DIST, 'letters', id, 'og.jpg'));
-  letters.push({ id, y, m, d: d || null, date, title: meta.title || `${date} 기도편지`, label: meta.label || '', pages: pages.map(p => `/letters/${id}/${p}`), ...parseLetter(body) });
+  const kind = meta.kind || '기도편지';
+  const [w,h] = pages.length && imgSize(join(dir,pages[0])) || [990,1400];
+  letters.push({ id, y, m, d: d || null, date, kind, title: meta.title || date+' '+kind,
+    label: meta.label || '', summary:meta.summary || '', cardTitle:meta.cardTitle || '',
+    preview:meta.preview || 'text', ratio:w/h,
+    hasText:!!body.trim(), pages:pages.map(p => '/letters/'+id+'/'+p), ...parseLetter(body) });
 }
 writeFileSync(join(DIST, 'letters.json'), JSON.stringify(letters));
 
@@ -147,41 +142,49 @@ writeFileSync(join(DIST, 'letters.json'), JSON.stringify(letters));
 const attr = s => String(s ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;');
 const url = String(SITE.url || '').replace(/\/$/, '');
 const fill = (s, raw = {}) => s.replace(/\{\{(\w+)\}\}/g, (_, k) => k in raw ? raw[k] : attr(k === 'description' ? SITE.desc : k === 'url' ? url : k === 'primary' ? (T.light || {}).primary : SITE[k]));
-for (const f of ['index.html', 'manifest.webmanifest', 'llms.txt']) {
-  const p = join(DIST, f);
-  if (existsSync(p)) writeFileSync(p, fill(readFileSync(p, 'utf8'), { themeCss }));
-}
-// One share page per letter (/letters/<id>/): same app, but KakaoTalk and other link previews
-// show that letter's title, summary and cover instead of the homepage card.
-const indexHtml = readFileSync(join(DIST, 'index.html'), 'utf8');
-const plain = h => h.replace(/<[^>]+>/g, ' ').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&').replace(/\s+/g, ' ').trim();
-const clip = (s, n) => s.length > n ? s.slice(0, n - 1).replace(/\s+\S*$/, '') + '…' : s;
-for (const L of letters) {
-  const md = join(lettersDir, L.id, 'letter.md');
-  const [meta] = existsSync(md) ? frontmatter(readFileSync(md, 'utf8')) : [{}];
-  const title = `${L.title} · ${SITE.name} 기도편지`;
-  const desc = clip(meta.summary || plain(L.intro) || `${L.date} 기도편지`, 110);
-  const page = `${url}/letters/${L.id}/`;
-  // Landscape card from scripts/assets.mjs when there is one; otherwise the cover page as it is.
-  const card = join(lettersDir, L.id, 'og.jpg');
-  const cover = existsSync(card) ? `/letters/${L.id}/og.jpg?v=${createHash('md5').update(readFileSync(card)).digest('hex').slice(0, 8)}` : L.pages[0];
-  const size = cover && imgSize(existsSync(card) ? card : join(ROOT, cover.slice(1)));
-  const set = (h, prop, v) => h.replace(new RegExp(`(<meta (?:property|name)="${prop}" content=")[^"]*(")`), `$1${attr(v)}$2`);
-  let h = indexHtml
-    .replace(/<title>[^<]*<\/title>/, `<title>${attr(title)}</title>`)
-    .replace(/(<link rel="canonical" href=")[^"]*(")/, `$1${attr(page)}$2`);
-  h = set(h, 'description', desc);
-  h = set(h, 'og:type', 'article');
-  h = set(h, 'og:title', title);
-  h = set(h, 'og:description', desc);
-  h = set(h, 'og:url', page);
-  if (cover && size) {
-    h = set(h, 'og:image', url + cover);
-    h = set(h, 'og:image:width', size[0]);
-    h = set(h, 'og:image:height', size[1]);
-    h = h.replace(/(<meta property="og:image:height"[^>]*>)/, `$1\n<meta property="og:image:alt" content="${attr(L.title)} · ${attr(L.date)} 기도편지">`);
+const homeImage = join(DIST,'og.jpg');
+const imageVersion = file => '?v=' + digest(readFileSync(file)).slice(0,12);
+const homeCover = '/og.jpg' + (existsSync(homeImage) ? imageVersion(homeImage) : '');
+const indexPath = join(DIST,'index.html');
+let indexHtml = fill(readFileSync(indexPath,'utf8'), { themeCss });
+if (!SITE.photo?.src || SITE.photo.src!=='img/portrait.jpg') indexHtml=indexHtml.replace(/<link rel="preload" as="image"[^>]*>/,'');
+const manifest=join(DIST,'manifest.webmanifest');
+const appManifest=JSON.parse(readFileSync(manifest,'utf8'));
+Object.assign(appManifest,{name:SITE.name,short_name:SITE.name,description:SITE.desc,theme_color:T.light.primary});
+writeFileSync(manifest,JSON.stringify(appManifest,null,2));
+const llms=join(DIST,'llms.txt');writeFileSync(llms,fill(readFileSync(llms,'utf8')));
+const head = ({title,desc,path,image,alt,article=false,size=[1200,630]}) => {
+  let h=indexHtml.replace(/<title>[^<]*<\/title>/,()=>'<title>'+attr(title)+'</title>')
+    .replace(/<link rel="canonical"[^>]*>/,()=>'<link rel="canonical" href="'+attr(url+path)+'">');
+  const values = {'og:type':article?'article':'website','og:title':title,'og:description':desc,
+    'og:url':url+path,'og:image':url+image,'og:image:width':size[0],'og:image:height':size[1],
+    'og:image:alt':alt,'og:image:type':/\.png(?:\?|$)/i.test(image)?'image/png':/\.webp(?:\?|$)/i.test(image)?'image/webp':'image/jpeg',
+    'twitter:title':title,'twitter:description':desc,'twitter:image':url+image,'twitter:image:alt':alt};
+  if (article || path==='/letters/') values.description=desc;
+  for (const [key,val] of Object.entries(values)) {
+    const tag='<meta '+(key.startsWith('og:')?'property':'name')+'="'+key+'" content="'+attr(val)+'">';
+    const re=new RegExp('<meta (?:property|name)="'+key+'" [^>]*>');
+    h=re.test(h)?h.replace(re,()=>tag):h.replace('</head>',()=>tag+'\n</head>');
   }
-  writeFileSync(join(DIST, 'letters', L.id, 'index.html'), h);
+  return h;
+};
+const homeTitle=SITE.name+' · '+SITE.role;
+writeFileSync(indexPath,head({title:homeTitle,desc:SITE.share||SITE.desc,path:'/',image:homeCover,alt:homeTitle}));
+const archive=join(DIST,'letters');mkdirSync(archive,{recursive:true});
+indexHtml=indexHtml.replace(/<link rel="preload" as="image"[^>]*>/,'');
+const archiveTitle=SITE.name+' · 편지함';
+const archiveImage=join(DIST,'archive.jpg');
+const archiveCover=existsSync(archiveImage)?'/archive.jpg'+imageVersion(archiveImage):homeCover;
+writeFileSync(join(archive,'index.html'),head({title:archiveTitle,desc:'기도편지와 사역보고를 날짜별로 읽고 나누는 곳입니다.',path:'/letters/',image:archiveCover,alt:archiveTitle}));
+for (const L of letters) {
+  const title = L.title+' · '+SITE.name+' '+L.kind;
+  // Never infer public preview copy from a private prayer, personal story or first paragraph.
+  const desc=L.summary || SITE.name+' · '+L.date+' '+L.kind;
+  const path='/letters/'+L.id+'/';
+  const card=join(DIST,'letters',L.id,'og.jpg');
+  const image=existsSync(card)?path+'og.jpg'+imageVersion(card):homeCover;
+  writeFileSync(join(archive,L.id,'index.html'),head({title,desc,path,image,article:true,
+    alt:existsSync(card)?L.date+' · '+(L.cardTitle||L.title):homeTitle}));
 }
 
 const iconTpl = join(ROOT, 'site', 'icon.template.svg');

@@ -6,25 +6,29 @@
 // Writes screen-by-screen screenshots to qa/ so a reviewer (person or a separate agent) can look at them.
 import { createServer } from 'node:http';
 import { readFileSync, existsSync, mkdirSync, statSync } from 'node:fs';
-import { join, extname } from 'node:path';
+import { join, extname, sep } from 'node:path';
 import { createRequire } from 'node:module';
 
-const ROOT = new URL('..', import.meta.url).pathname;
+import { root as ROOT } from './library.mjs';
 const require = createRequire(import.meta.url);
 let chromium;
 try { ({ chromium } = require('playwright-core')); } catch { console.error('playwright-core 가 없습니다: npm i -D playwright-core'); process.exit(2); }
 const CHROME = process.env.CHROME_PATH || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', 'C:/Program Files/Google/Chrome/Application/chrome.exe'].find(existsSync);
 
 /* serve dist/ unless a URL is given */
-let url = process.argv[2], server;
+let url = process.argv.slice(2).find(arg=>arg!=='--quick'), server;
 if (!url) {
   const DIST = join(ROOT, 'dist');
   if (!existsSync(DIST)) { console.error('먼저 node scripts/build.mjs 를 실행하세요'); process.exit(2); }
   const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.jpg': 'image/jpeg', '.jpeg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.ico': 'image/x-icon', '.txt': 'text/plain', '.webmanifest': 'application/manifest+json' };
   server = createServer((req, res) => {
     let p = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+    // Local HTTP has no Vercel optimizer: serve the corresponding original for image preloads.
+    if (p === '/_vercel/image') p = new URL(req.url,'http://x').searchParams.get('url') || '/';
     let f = join(DIST, p);
-    if (!f.startsWith(DIST) || !existsSync(f) || statSync(f).isDirectory()) f = join(DIST, 'index.html');
+    if (!f.startsWith(DIST+sep) || !existsSync(f)) {res.writeHead(404);res.end();return;}
+    if(statSync(f).isDirectory()) f=join(f,'index.html');
+    if(!existsSync(f)){res.writeHead(404);res.end();return;}
     res.writeHead(200, { 'content-type': TYPES[extname(f)] || 'application/octet-stream' });
     res.end(readFileSync(f));
   }).listen(0, '127.0.0.1');
@@ -96,7 +100,7 @@ for (const v of VIEWS) {
     if (im.nh && Math.abs(im.nw / im.nh - im.w / im.h) > 0.02 && im.fit !== 'cover' && im.fit !== 'contain') fail(`${v.tag}: 비율이 찌그러졌습니다 ${name}`);
   }
   errs.forEach(e => fail(`${v.tag}: ${e}`));
-  {
+  if (!process.argv.includes('--quick')) {
     // Screen-by-screen shots, exactly what a visitor sees while scrolling (full-page captures can drop lazy images).
     const sctx = await browser.newContext({ viewport: { width: v.w, height: v.h }, deviceScaleFactor: 1, isMobile: v.mobile, hasTouch: v.mobile, colorScheme: v.scheme });
     const sp = await sctx.newPage();
@@ -127,8 +131,48 @@ for (const v of VIEWS) {
     };
     await tryOpen('[data-work]', '.sheet-root.on', '사역');
     await tryOpen('.lt-card', '.reader.on', '기도편지');
-    await tryOpen('#dock [data-sheet="contact"]', '.sheet-root.on', '연락');
+    if(await page.locator('#dock [data-sheet="contact"]').count()) {
+      await page.locator('#ccc').evaluate(el=>window.scrollTo({top:el.offsetTop-50,behavior:'instant'}));
+      await page.waitForTimeout(500);
+      await tryOpen('#dock [data-sheet="contact"]', '.sheet-root.on', '연락');
+    }
   }
+  // Check the archive as its own page, including restoring the list after closing a letter.
+  await page.goto(new URL('/letters/',url).href,{waitUntil:'domcontentloaded'});
+  await page.waitForSelector('.archive-header');
+  if(await page.locator('.hero,#support,#calling,.foot').count()) fail(`${v.tag}: 편지함에 홈 섹션이 섞였습니다`);
+  if(await page.evaluate(()=>document.documentElement.scrollWidth>innerWidth+1)) fail(`${v.tag}: 편지함 가로 넘침`);
+  const total=await page.locator('.lt-card').count();
+  if(total){
+    await page.evaluate(async()=>{await document.fonts.ready;await Promise.all([...document.querySelectorAll('.lt-card img')].slice(0,3).map(im=>im.decode().catch(()=>{})));});
+    await page.waitForTimeout(380);
+    await page.screenshot({path:join(OUT,`${v.tag}-archive.jpg`),type:'jpeg',quality:88});
+    await page.locator('#find-issue').fill('__no_matching_letter__');
+    await page.locator('.no-match button').click();
+    const first=page.locator('.lt-card').first(), path=await first.getAttribute('href');
+    await first.click();await page.waitForSelector('.reader.on');
+    if(new URL(page.url()).pathname!==path)fail(`${v.tag}: 주소가 선택한 편지와 다릅니다`);
+    await page.locator('.rd-top [data-rd-close]').click();await page.waitForSelector('.reader.on',{state:'hidden'});
+    await page.waitForURL(/\/letters\/$/);
+    if(total!==await page.locator('.lt-card').count())fail(`${v.tag}: 목록이 복구되지 않았습니다`);
+    await page.goForward(); await page.waitForSelector('.reader.on',{timeout:5000});
+    await page.keyboard.press('Escape');await page.waitForURL(/\/letters\/$/);
+    if(await page.locator('[data-kind="기도편지"]').count()) {
+      if(!await page.locator('[data-kind="기도편지"][aria-pressed="true"]').count()) fail(v.tag+': 기도편지가 첫 화면이 아닙니다');
+      await page.locator('[data-kind=""]').click();
+      if(await page.locator('.lt-card').count()<=total) fail(v.tag+': 종류 전환이 되지 않습니다');
+    }
+    await page.goto(new URL(path,url).href,{waitUntil:'domcontentloaded'});await page.waitForSelector('.reader.on');
+    if(await page.locator('.rd-seg:visible').count()) {
+      const button=page.locator('[data-rd-view="text"]'); await button.click();
+      if(!await page.locator('#rd-text .rd-h').isVisible()) fail(v.tag+': 글로 읽기 실패');
+      await page.locator('[data-rd-view="paper"]').click();
+    }
+    await page.keyboard.press('Escape');await page.waitForSelector('.reader.on',{state:'hidden'});
+    if(new URL(page.url()).pathname!=='/letters/')fail(v.tag+': 직접 방문한 편지에서 편지함으로 돌아오지 않았습니다');
+  }
+
+  errs.forEach(e => {const msg=`${v.tag}: ${e}`;if(!fails.includes(msg))fail(msg)});
   await ctx.close();
 }
 await browser.close();

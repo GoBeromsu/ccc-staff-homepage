@@ -1,3 +1,8 @@
 .env*
 .DS_Store
 dist
+.private
+*.local.json
+onboarding/progress.json
+qa
+node_modules

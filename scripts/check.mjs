@@ -2,7 +2,7 @@
 import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, extname } from 'node:path';
 
-const ROOT = new URL('..', import.meta.url).pathname;
+import { root as ROOT, library, digest } from './library.mjs';
 const P = JSON.parse(readFileSync(join(ROOT, 'content/profile.json'), 'utf8'));
 const CCC = JSON.parse(readFileSync(join(ROOT, 'content/ccc.json'), 'utf8')).ccc;
 const errors = [], warns = [];
@@ -11,9 +11,28 @@ const err = m => errors.push(m), warn = m => warns.push(m);
 /* required fields */
 const need = (path, v) => { if (v === undefined || v === null || v === '') err(`profile.json: ${path} 가 비어 있습니다`); };
 need('site.name', P.site?.name); need('site.role', P.site?.role); need('site.tagline', P.site?.tagline);
-need('site.url', P.site?.url); need('site.photo.src', P.site?.photo?.src);
-need('theme.light.primary', P.theme?.light?.primary); need('calling.motto', P.calling?.motto);
-if (P.support !== null) need('support', P.support);
+need('site.url', P.site?.url); need('site.desc', P.site?.desc);
+need('theme.light.primary', P.theme?.light?.primary);
+if (P.calling) {
+  need('calling.body',P.calling.body?.trim());
+  if (P.calling.verse && !P.calling.verseRef) err('부르심 말씀은 확인된 장절과 함께 넣거나 생략하세요.');
+  if (!P.calling.source) err('calling.source에 본인이 부르심이라고 밝힌 자료의 공개용 이름을 적거나 calling을 null로 두세요.');
+}
+if (P.site.photo) need('site.photo.src',P.site.photo.src);
+const hasContact=!!(P.site.email || P.site.phone || P.site.links?.length);
+const sup=P.support;
+if (sup) {
+  const mode = sup.mode || 'details';
+  if (!['inquiry','plan','details'].includes(mode)) err('후원: null 또는 inquiry / plan / details를 선택하세요.');
+  if ((mode==='inquiry'||sup.inquiry) && !hasContact) err('후원 문의에 쓸 공개 연락처가 없습니다.');
+  if (mode==='plan' && (!sup.plan?.text?.trim() || !sup.plan?.period?.trim())) err('후원 계획에는 계획과 기준 기간이 모두 필요합니다.');
+  if (mode!=='details' && Object.keys(sup).some(k=>!['mode','lead','plan','inquiry','title'].includes(k))) err('사용하지 않는 계좌·CMS 등 상세 필드를 JSON에 남기지 마세요.');
+  if (mode==='inquiry' && sup.plan) err('문의 전용에서는 계획을 빼세요.');
+  if (mode==='details' && !sup.regText && !sup.online && !sup.acct && !sup.inquiry) err('후원 상세 내역이 없습니다. 필요 없으면 support: null로 두세요.');
+  if (sup.online && !/^https:\/\//.test(sup.online)) err('후원 주소는 https://로 시작해야 합니다.');
+}
+if (P.site.name !== '심주영' && (P.site.url?.includes('simjuyeong.vercel.app') || P.site.links?.some(l=>l.url?.includes('ju_zero_1115')))) err('예시 주소 또는 연락처를 개인 주소로 바꾸세요.');
+if (P.site.url && !/^https:\/\/[a-z0-9.-]+\/?$/i.test(P.site.url)) err('site.url은 경로 없는 공개 HTTPS 주소입니다.');
 // Guard against accidentally replacing the template with a stand-alone landing page.
 for (const [file, markers] of Object.entries({
   'site/index.html': ['id="app"', 'id="dock"', 'data-mode-toggle', 'id="tabs"'],
@@ -51,6 +70,7 @@ const img = (rel, minW, label) => {
 };
 const ph = P.site?.photo;
 if (ph?.src) { const s = img(ph.src, 700, '프로필 사진'); if (s && (s.w !== ph.width || s.h !== ph.height)) err(`site.photo 의 width/height(${ph.width}x${ph.height})가 실제 크기(${s.w}x${s.h})와 다릅니다`); }
+for (const page of P.ministry?.book || []) img(page.src,700,'사역 소개서');
 if (P.ministry?.logo) img(P.ministry.logo, 0, '부서 로고');
 (P.ministry?.works || []).forEach(w => (w.photos || []).forEach((p, i) => img(p, i === 0 ? 700 : 900, `사역 "${w.t}"`)));
 if (P.ministry?.works?.some(w => !w.photos?.length)) err('사역 카드에는 사진이 한 장 이상 있어야 합니다 (ministry.works[].photos)');
@@ -80,7 +100,7 @@ const walk = d => existsSync(d) ? readdirSync(d, { withFileTypes: true }).flatMa
 const media = [...walk(join(ROOT, 'site/img')), ...walk(join(ROOT, 'letters'))].filter(f => ['.jpg', '.jpeg', '.png', '.webp'].includes(extname(f).toLowerCase()));
 for (const f of media) {
   const b = readFileSync(f), rel = f.slice(ROOT.length);
-  if (hasGps(b)) err(`${rel}: 사진에 위치정보(GPS)가 들어 있습니다. 빌드가 메타데이터를 지우지만, 원본도 지운 뒤 넣으세요`);
+  if (hasGps(b)) err(`${rel}: 사진에 위치정보(GPS)가 들어 있습니다. 빌드 전에 위치정보를 제거하세요`);
   const kb = b.length / 1024;
   if (kb > 2048) err(`${rel}: ${Math.round(kb)}KB — 2MB 이하로 줄이세요 (긴 변 1800px, JPEG 품질 80 정도)`);
   else if (kb > 900) warn(`${rel}: ${Math.round(kb)}KB — 조금 무겁습니다`);
@@ -88,14 +108,14 @@ for (const f of media) {
 if (P.site?.photo && !P.site.photo.alt) err('site.photo.alt 가 비어 있습니다 (예: "홍길동 간사")');
 
 /* letters: real dates only, nothing in the future */
-const today = new Date(); const ymd = today.toISOString().slice(0, 10);
-const LD = join(ROOT, 'letters');
-if (existsSync(LD)) for (const id of readdirSync(LD).filter(d => !d.startsWith('.'))) {
-  if (!/^\d{4}-\d{2}(-\d{2})?$/.test(id)) { err(`letters/${id}: 폴더 이름은 2026-12 또는 2026-12-05 형식이어야 합니다`); continue; }
-  if (id > ymd.slice(0, id.length)) err(`letters/${id}: 아직 오지 않은 날짜입니다. 미리 만든 편지는 넣지 않습니다`);
-  const files = readdirSync(join(LD, id));
-  if (!files.includes('letter.md') && !files.some(f => ['.jpg', '.jpeg', '.png', '.webp'].includes(extname(f).toLowerCase()))) err(`letters/${id}: letter.md 나 편지지 이미지가 없습니다`);
-}
+try {
+  const all=library(), hashes=new Set();
+  for (const issue of all) {
+    if(hashes.has(issue.fingerprint)) err(issue.id+': 동일한 편지 파일이 이미 있습니다.');
+    hashes.add(issue.fingerprint);
+    if(P.site.name!=='심주영' && (issue.body+JSON.stringify(issue.meta)).includes('심주영')) err(issue.id+': 예시 편지를 확인하세요.');
+  }
+} catch(e) { err(e.message); }
 
 /* colour contrast (WCAG relative luminance) */
 const lum = hex => { const c = hex.replace('#', '').match(/../g).map(x => parseInt(x, 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
