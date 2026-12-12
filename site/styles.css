@@ -812,3 +812,8 @@ a.work-btn:hover b{color:var(--accent)}
 .social.handles{display:flex;flex-wrap:wrap;gap:0 18px;justify-content:flex-end}.ministry-head{align-items:center}
 @media(max-width:620px){.ministry-head{flex-wrap:wrap;gap:4px}.social.handles{justify-content:flex-start}}
 .sheet-lead{white-space:pre-line}
+.hero-status{margin:2px 0 0;font-size:14px;font-weight:500;color:var(--soft)}
+.sec-head.dept-head{display:block}.dept-head .sec-title{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.dept-t{font-size:.62em;font-weight:700;color:var(--soft)}.dept-en{margin:4px 0 0;font-size:14px;color:var(--faint);letter-spacing:.02em}
+.team-head{margin-top:44px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px}.team-head .eyebrow{flex-basis:100%;margin:0}
+.lt-new{font-size:14px;font-weight:700;color:var(--accent,var(--me))}
+.cms-go{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:4px 0 14px}.cms-go .btn{margin:0}

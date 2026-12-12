@@ -56,14 +56,17 @@
       return link(l.url,LINK_IC[l.type]||'globe',handle?'@'+handle:l.label||l.type,true);
     })].filter(Boolean).join('');
   }
+  // CCC > ministry department (SLM, P2C, GSM, VLM...) > team. Every staff site states its place the same way.
+  const orgDept = () => C.org?.dept ? (C.ccc.depts||[]).find(d=>d.k===C.org.dept) : null;
+  const orgPath = () => C.org ? [C.org.group||'한국대학생선교회(CCC)', C.org.dept, C.org.team].filter(Boolean).join(' · ') : C.site.role.replace(C.site.name+' 간사 · ','');
   const hero = () => `
   <section class="hero${C.site.photo?.src ? (C.site.photo.fit==='contain'?' uncropped':'') : ' text-only'}" id="top" aria-label="소개">
     ${C.site.photo?.src ? `<figure class="hero-photo" style="--portrait-limit:${Math.floor(C.site.photo.width/2)}px;--portrait:${Number(C.site.photo.width)||4}/${Number(C.site.photo.height)||5}">
       ${pic('/' + C.site.photo.src, { ws: [640, 960, 1280], sizes: '(min-width:860px) 520px, 100vw', alt: C.site.photo.alt, eager: true, w: C.site.photo.width, h: C.site.photo.height })}
-      ${C.ministry && !C.site.role.includes(C.ministry.name) ? `<figcaption>${C.ministry.logo ? fixed(C.ministry.logo, 14, C.ministry.name) : `<b>${esc(C.ministry.name)}</b>`}</figcaption>` : ''}
+      ${C.ministry?.logo ? `<figcaption>${C.ministry.logo ? fixed(C.ministry.logo, 14, C.ministry.name) : `<b>${esc(C.ministry.name)}</b>`}</figcaption>` : ''}
     </figure>` : ''}
     <div class="hero-text">
-      <p class="hero-role">${esc(C.site.role.replace(C.site.name+' 간사 · ',''))}</p>
+      <p class="hero-role">${esc(orgPath())}</p>${C.org?.status?`<p class="hero-status">${esc(C.org.status)}</p>`:''}
       <h1 class="hero-name">${esc(C.site.name)}</h1>
       ${C.site.tagline ? `<p class="hero-tag"><span>${esc(C.site.tagline)}</span></p>` : ''}
     </div>
@@ -81,14 +84,15 @@
   const ministry = () => { const s = C.ministry; if (!s) return ''; return `
   <section class="sec sec-ministry" id="ministry" data-theme="ministry">
     <div class="wrap">
-      <header class="sec-head ministry-head">
-        <h2 class="logo-title">${s.logo ? fixed(s.logo, 40, s.name) : `<span class="ministry-name">${esc(C.site.role.includes(s.name) ? (s.worksTitle || C.eyebrow.ministry) : s.name)}</span>`}</h2>
+      ${orgDept() ? (d=>`<header class="sec-head dept-head"><p class="eyebrow">${esc(C.org.group||'한국대학생선교회(CCC)')}</p><h2 class="sec-title">${esc(d.k)} <span class="dept-t">${esc(d.t)}</span></h2><p class="dept-en">${esc(d.en)}</p></header>${d.about||d.d?`<p class="sec-lead reveal">${esc(d.about||d.d)}</p>`:''}`)(orgDept()) : ''}
+      <header class="sec-head ministry-head${orgDept()?' team-head':''}">
+        ${orgDept()?`<p class="eyebrow">${esc(C.org.dept)} · ${esc(C.org.team||s.name)}</p>`:''}<h3 class="logo-title">${s.logo ? fixed(s.logo, 40, s.name) : `<span class="ministry-name">${esc(s.name)}</span>`}</h3>
         <div class="social handles">${(s.links||[]).map(l=>{const h=l.url.match(/(?:instagram\.com|youtube\.com)\/(@?[\w.]+)/i)?.[1];return `<a class="contact-value" href="${esc(l.url)}" ${ext} aria-label="${esc(l.label||l.type)}">${ic(LINK_IC[l.type]||'globe')}<span>${esc(h?(h.startsWith('@')?h:'@'+h):(l.label||l.type))}</span></a>`}).join('')}</div>
       </header>
       ${s.lead ? `<p class="sec-lead reveal">${esc(s.lead)}</p>` : ''}
       ${s.note ? `<p class="note reveal">${s.note}</p>` : ''}
       ${s.book?.length?`<div class="album-actions"><button type="button" class="btn btn-me" data-sheet="intro">사역 소개서</button></div>`:''}
-      ${s.works?.length && !C.site.role.includes(s.name) && s.worksTitle ? `<h3 class="h3">${esc(s.worksTitle)}</h3>`:''}
+      ${s.works?.length && s.worksTitle ? `<h3 class="h3">${esc(s.worksTitle)}</h3>`:''}
       <ul class="works" role="list" style="--frame:${frame((s.works||[]).map(w=>w.photos[0]))}">${(s.works||[]).map(workCard).join('')}</ul>
       ${s.why ? `<figure class="pull reveal">
         <figcaption class="h3">${esc(s.why.title)}</figcaption>
@@ -138,8 +142,7 @@
   const prayerList = (L, open = false) => `
     <ol class="prayers" role="list">${L.prayers.map((p, i) => !p.d ? `<li class="prayer-line"><span class="pn">${i + 1}</span><span class="pt">${esc(p.t)}</span></li>` : `<li><details${open ? ' open' : ''}><summary><span class="pn">${i + 1}</span><span class="pt">${esc(p.t)}</span>${ic('plus', 'i pm')}</summary>${p.d ? `<p>${esc(p.d)}</p>` : ''}</details></li>`).join('')}</ol>`;
   const prayerTools = id => `<div class="pray-tools">
-      <button type="button" class="ibtn ring" data-pcopy="${id}" aria-label="기도제목 복사">${ic('copy')}</button>
-      <button type="button" class="ibtn ring" data-pshare="${id}" aria-label="기도제목 공유">${ic('share')}</button></div>`;
+      <button type="button" class="ibtn ring" data-pcopy="${id}" aria-label="기도제목 복사">${ic('copy')}</button></div>`;
 
   const archivePath = '/letters/';
   const route = location.pathname.replace(/\/index\.html$/, '/');
@@ -154,8 +157,7 @@
   }
   const item = x => {
     return `<li id="issue-${x.id}" class="lt-item${x.id === LS[0].id ? ' is-latest' : ''}">
-      <div class="lt-date"><span>${esc(x.date)}</span>${x.id === LS[0].id ? `<span class="chip chip-new">${esc(C.ui.letterNew)}</span>` : ''}
-        <div class="issue-tools">${action('copy',x.title+' 링크 복사',`data-copy="${location.origin}/letters/${x.id}/" data-toast="${esc(C.ui.copiedLink)}"`)}${action('share',x.title+' 공유',`data-issue-share="${x.id}"`)}</div>
+      <div class="lt-date"><span>${esc(x.date)}</span>${x.id === LS[0].id ? `<span class="lt-new">${esc(C.ui.letterNew)}</span>` : ''}
       </div>
       <a href="/letters/${x.id}/" class="lt-card" data-read="${x.id}" aria-haspopup="dialog" aria-label="${esc(x.date)} ${esc(shortTitle(x))}">
         <span class="lt-cover${x.ratio > 1 ? ' wide' : ''}" style="--ratio:${x.ratio}">${x.pages.length ? `<img src="${esc(OPT ? opt(x.pages[0], 320) : x.pages[0])}" loading="lazy" decoding="async" alt="">` : ic('text')}</span>
@@ -218,7 +220,7 @@
       ${hasContact() ? `<div class="direct-contacts" aria-label="연락처">${directContacts()}</div>`:''}
       ${detailed ? `<div class="ways">
         ${s.regText ? way(s.regTitle||'정기후원',`<div class="prose">${telLinks(s.regText)}</div>`):''}
-        ${s.online ? way(s.cmsTitle||'온라인 후원',`<div class="prose cms">${(s.cms||'').replace(/<img class="qr" src="([^"]+)" alt="([^"]*)"[^>]*>/, (_,u,al)=>fixed(u,120,al,'qr'))}</div>`):''}
+        ${s.online ? (()=>{const q=(s.cms||'').match(/<p><a [^>]*><img class="qr" src="([^"]+)" alt="([^"]*)"[^>]*><\/a><\/p>/);const rest=q?s.cms.replace(q[0],''):(s.cms||'');return way(s.cmsTitle||'온라인 후원',`<div class="cms-go">${q?`<a href="${esc(s.online)}" ${ext} aria-label="${esc(q[2])}">${fixed(q[1],120,q[2],'qr')}</a>`:''}<a class="btn btn-me" href="${esc(s.online)}" ${ext}>${ic('out')}${esc(s.onlineText||'온라인 신청')}</a></div><div class="prose cms">${rest}</div>`)})():''}
         ${s.acct ? way(s.lumpTitle||'일시후원',`<p class="prose-p">${esc(s.lumpText)}</p><div class="acct"><span><small>${esc(s.bank)}</small><b>${esc(s.acct.replace(/(\d{4})(\d{6})(\d+)/,'$1-$2-$3'))}</b></span><button type="button" class="ibtn solid" data-copy="${esc(s.acct)}" data-toast="${esc(C.ui.copiedAcct)}" aria-label="${esc(C.ui.supCopy)}">${ic('copy')}</button></div>`):''}
       </div>`:''}
     </div></section>`;
