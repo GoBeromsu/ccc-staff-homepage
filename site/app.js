@@ -60,8 +60,8 @@
   // CCC > ministry department (SLM, P2C, GSM, VLM...) > team. Every staff site states its place the same way.
   const orgPath = () => C.org ? [C.org.group||'한국대학생선교회(CCC)', C.org.dept||C.org.team].filter(Boolean).join(' · ') : C.site.role.replace(C.site.name+' 간사 · ','');
   const hero = () => `
-  <section class="hero${C.site.photo?.src ? (C.site.photo.fit==='contain'?' uncropped':'') : ' text-only'}" id="top" aria-label="소개">
-    ${C.site.photo?.src ? `<figure class="hero-photo" style="--portrait-limit:${Math.floor(C.site.photo.width/2)}px;--portrait:${Number(C.site.photo.width)||4}/${Number(C.site.photo.height)||5}">
+  <section class="hero${C.site.photo?.src ? (C.site.photo.fit==='contain'?' uncropped':'') : ' text-only'}"${C.site.photo?.src?` style="--ratio:${((Number(C.site.photo.width)||4)/(Number(C.site.photo.height)||5)).toFixed(4)}${C.site.photo.heroHeight?`;--hero-max:${Number(C.site.photo.heroHeight)}px`:''}"`:''} id="top" aria-label="소개">
+    ${C.site.photo?.src ? `<figure class="hero-photo" style="--portrait-limit:${Math.floor(C.site.photo.width/2)}px;--portrait:${Number(C.site.photo.width)||4}/${Number(C.site.photo.height)||5};--ratio:${((Number(C.site.photo.width)||4)/(Number(C.site.photo.height)||5)).toFixed(4)}${C.site.photo.heroHeight?`;--hero-max:${Number(C.site.photo.heroHeight)}px`:''}">
       ${pic('/' + C.site.photo.src, { ws: [640, 960, 1280], sizes: '(min-width:860px) 520px, 100vw', alt: C.site.photo.alt, eager: true, w: C.site.photo.width, h: C.site.photo.height })}
       ${C.ministry?.logo ? `<figcaption>${C.ministry.logo ? fixed(C.ministry.logo, 14, C.ministry.name) : `<b>${esc(C.ministry.name)}</b>`}</figcaption>` : ''}
     </figure>` : ''}
@@ -172,7 +172,7 @@
       <header class="sec-head"><h2 class="sec-title" id="letters-heading">기도편지</h2></header>
       ${LS.length ? issueList(LS.slice(0,3)) : '<p class="empty-archive">아직 공개된 기도편지가 없습니다.</p>'}
       <div class="mailbox-row">
-        <a class="all-letters" href="/letters/">${ic('pages')}<b>전체 편지함</b><span>${LS.length ? LS.length+'통' : ''}</span>${ic('chev')}</a>
+        <a class="all-letters" href="/letters/">${ic('pages')}<b>전체 편지함</b>${ic('chev')}</a>
       </div>
     </div>
   </section>`;
@@ -180,7 +180,7 @@
     return `<div class="wrap narrow archive" id="letter" data-theme="me">
       <div class="archive-header">
         <div><p class="archive-sender">${esc(C.site.name)}</p>
-          <div class="archive-title"><h1>기도편지</h1>${LS.length ? `<span id="issue-count">${LS.length}통</span>` : ''}</div>
+          <div class="archive-title"><h1>기도편지</h1></div>
         </div>
         <span class="postmark" aria-hidden="true"><svg viewBox="0 0 112 72"><path d="M4 26q11 -7 22 0t22 0t22 0 M4 35q11 -7 22 0t22 0t22 0 M4 44q11 -7 22 0t22 0t22 0"/></svg>
         <span class="stamp"><img src="/icon.svg" width="32" height="32" alt=""></span></span>
@@ -754,8 +754,7 @@
     const lid=(route.match(/^\/letters\/([\d-]+)\/?$/)||[])[1] || q.get('letter');
     if (isArchive) {
       document.body.classList.add('archive-page');
-      const home=$('.mark');home.href='/#letter';home.setAttribute('aria-label',C.site.name+' 홈으로 돌아가기');
-      home.innerHTML=ic('left')+'<b>홈으로</b>'; sectionTabs(); $('#dock').hidden=true;
+      const home=$('.mark');home.href='/';home.setAttribute('aria-label',C.site.name+' 홈'); sectionTabs(); $('#dock').hidden=true;
       const shareButton=$('[data-share]');
       shareButton.setAttribute('aria-label','전체 편지함 공유');
       shareButton.before(document.createRange().createContextualFragment(action('copy','전체 편지함 링크 복사',`data-copy="${location.origin}${archivePath}" data-toast="${esc(C.ui.copiedLink)}"`)));

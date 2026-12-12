@@ -817,3 +817,12 @@ a.work-btn:hover b{color:var(--accent)}
 .team-head{margin-top:44px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px}.team-head .eyebrow{flex-basis:100%;margin:0}
 .lt-new{font-size:14px;font-weight:700;color:var(--accent,var(--me))}
 .cms-go{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:4px 0 14px}.cms-go .btn{margin:0}
+/* Uncropped portraits: the photo's own ratio (site.photo width/height) sets the photo size, and the name and tagline scale with it. site.photo.heroHeight caps the photo height. */
+@media(min-width:860px){
+.hero.uncropped{--hero-h:min(var(--hero-max,560px),68svh,calc(520px / var(--ratio,.75)));grid-template-columns:max-content auto;justify-content:center;column-gap:clamp(56px,calc(var(--hero-h) * .2),112px)}
+.hero.uncropped .hero-photo{height:var(--hero-h);width:calc(var(--hero-h) * var(--ratio,.75));max-width:none;aspect-ratio:auto;justify-self:start;margin:0}
+.hero.uncropped .hero-photo img{width:100%;height:100%;object-fit:contain}
+.hero.uncropped .hero-text{max-width:calc(var(--hero-h) * 1.1)}
+.hero.uncropped .hero-name{font-size:calc(var(--hero-h) * .17)}
+.hero.uncropped .hero-tag{font-size:max(20px,calc(var(--hero-h) * .052))}
+}
