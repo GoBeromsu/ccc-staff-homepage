@@ -148,11 +148,12 @@ for (const v of VIEWS) {
       await page.keyboard.press('Enter');await page.waitForTimeout(950);
       if(!page.url().includes('#'))fail(v.tag+': 레일 이동 실패');
     } else if(v.w<512 && await rail.isVisible()) fail(v.tag+': 좁은 화면에 레일이 표시됩니다');
-    if(await page.locator('#dock [data-sheet="contact"]').count()) {
-      await page.locator('#ccc').evaluate(el=>window.scrollTo({top:el.offsetTop-50,behavior:'instant'}));
-      await page.waitForTimeout(500);
-      await tryOpen('#dock [data-sheet="contact"]', '.sheet-root.on', '연락');
+    const direct=page.locator('.hero .contact-value');
+    for(const link of await direct.all()) {
+      const href=await link.getAttribute('href');
+      if(!/^(tel:|mailto:|https:\/\/)/.test(href) || !await page.locator('#dock a').evaluateAll((ls,h)=>ls.some(l=>l.getAttribute('href')===h),href)) fail('직접 연락 경로 확인');
     }
+    if(!await page.locator('.work-cover img,.post-image img,.hero.uncropped img').evaluateAll(imgs=>imgs.every(i=>getComputedStyle(i).objectFit==='contain' && Math.abs(i.clientHeight-i.clientWidth*i.naturalHeight/i.naturalWidth)<2)))fail('사진 원본 비율 불일치');
   }
   // Check the archive as its own page, including restoring the list after closing a letter.
   await page.goto(new URL('/letters/',url).href,{waitUntil:'domcontentloaded'});

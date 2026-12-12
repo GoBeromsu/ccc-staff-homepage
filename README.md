@@ -6,6 +6,8 @@
 
 ## 처음이라면
 
+GitHub를 쓴다면 [Fork로 시작](https://github.com/GoBeromsu/ccc-staff-homepage/fork)할 수 있습니다. 공용 코드를 고치거나 업데이트를 따라갈 때 편합니다. **공개 Fork에 개인 자료를 올리지 마세요.** [내 홈페이지 분리하기](docs/ACCOUNTS.md#fork로-시작하기)
+
 **1. 아래 문장을 복사하세요.** Claude Code, Codex, Antigravity, Aside처럼 파일을 열고 고칠 수 있는 AI에 붙여 넣으세요.
 
 ```text

@@ -48,16 +48,25 @@
   const pic = (u, { ws = [480, 960], sizes = '100vw', alt = '', cls = '', eager = false, w = '', h = '' } = {}) =>
     `<img class="fade ${cls}" src="${esc(sharedArt(u) ? opt(abs(u), ws[0]) : abs(u))}"${sharedArt(u) ? ` srcset="${ws.map(x => `${opt(abs(u), x)} ${x}w`).join(', ')}" sizes="${sizes}"` : ''} alt="${esc(alt)}"${w ? ` width="${w}" height="${h}"` : ''}${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">`;
 
+  function directContacts(compact=false) {
+    const {phone,email,links=[]}=C.site;
+    const link=(href,icon,label,external=false)=>'<a class="'+(compact?'dock-ic':'contact-value')+'" href="'+esc(href)+'" '+(external?ext:'')+' aria-label="'+esc(label)+'">'+ic(icon)+(compact?'':'<span>'+esc(label)+'</span>')+'</a>';
+    return [phone && link('tel:'+tel(phone),'phone',phone),email && link('mailto:'+email,'mail',email),...links.map(l=>{
+      const handle=l.type==='instagram' && l.url.match(/instagram\.com\/([\w.]+)/i)?.[1];
+      return link(l.url,LINK_IC[l.type]||'globe',handle?'@'+handle:l.label||l.type,true);
+    })].filter(Boolean).join('');
+  }
   const hero = () => `
   <section class="hero${C.site.photo?.src ? (C.site.photo.fit==='contain'?' uncropped':'') : ' text-only'}" id="top" aria-label="소개">
     ${C.site.photo?.src ? `<figure class="hero-photo" style="--portrait-limit:${Math.floor(C.site.photo.width/2)}px;--portrait:${Number(C.site.photo.width)||4}/${Number(C.site.photo.height)||5}">
       ${pic('/' + C.site.photo.src, { ws: [640, 960, 1280], sizes: '(min-width:860px) 520px, 100vw', alt: C.site.photo.alt, eager: true, w: C.site.photo.width, h: C.site.photo.height })}
-      ${C.ministry ? `<figcaption>${C.ministry.logo ? fixed(C.ministry.logo, 14, C.ministry.name) : `<b>${esc(C.ministry.name)}</b>`}</figcaption>` : ''}
+      ${C.ministry && !C.site.role.includes(C.ministry.name) ? `<figcaption>${C.ministry.logo ? fixed(C.ministry.logo, 14, C.ministry.name) : `<b>${esc(C.ministry.name)}</b>`}</figcaption>` : ''}
     </figure>` : ''}
     <div class="hero-text">
-      <p class="hero-role">${esc(C.site.role)}</p>
+      <p class="hero-role">${esc(C.site.role.replace(C.site.name+' 간사 · ',''))}</p>
       <h1 class="hero-name">${esc(C.site.name)}</h1>
       ${C.site.tagline ? `<p class="hero-tag"><span>${esc(C.site.tagline)}</span></p>` : ''}
+      ${hasContact()?`<div class="direct-contacts" aria-label="연락처">${directContacts()}</div>`:''}
     </div>
   </section>`;
 
@@ -72,7 +81,7 @@
   <section class="sec sec-ministry" id="ministry" data-theme="ministry">
     <div class="wrap">
       <header class="sec-head ministry-head">
-        <h2 class="logo-title">${s.logo ? fixed(s.logo, 40, s.name) : `<span class="ministry-name">${esc(s.name)}</span>`}</h2>
+        <h2 class="logo-title">${s.logo ? fixed(s.logo, 40, s.name) : `<span class="ministry-name">${esc(C.site.role.includes(s.name) ? C.eyebrow.ministry : s.name)}</span>`}</h2>
         <div class="social">${linkBtns(s.links)}</div>
       </header>
       ${s.lead ? `<p class="sec-lead reveal">${esc(s.lead)}</p>` : ''}
@@ -80,7 +89,7 @@
       ${s.book?.length?`<div class="album-actions"><button type="button" class="btn btn-me" data-sheet="intro">사역 소개서 · ${s.book.length}쪽</button></div>`:''}
       ${s.works?.length?`<h3 class="h3">${esc(s.worksTitle)}</h3>`:''}
       <ul class="works" role="list">${(s.works||[]).map(workCard).join('')}</ul>
-      ${C.posts?.length ? `<details class="disclose"><summary>인스타그램 ${ic('plus','i pm')}</summary>${C.posts.map(p=>`<a class="link-row" href="${esc(p.url)}" ${ext}>${esc(p.title)} ${ic('out')}</a>`).join('')}</details>` : ''}
+      ${C.posts?.length ? `<h3 class="h3 posts-title">인스타그램</h3><ul class="works post-grid" role="list">${C.posts.map(p=>`<li><a class="post-link" href="${esc(p.url)}" ${ext}>${p.photo?`<span class="post-image">${pic('/'+p.photo,{alt:''})}</span>`:''}<span>${esc(p.title)} ${ic('out','i sm')}</span></a></li>`).join('')}</ul>` : ''}
       ${s.why ? `<figure class="pull reveal">
         <figcaption class="h3">${esc(s.why.title)}</figcaption>
         <blockquote>${esc(s.why.quote)}</blockquote>
@@ -138,14 +147,19 @@
   const hasContact = () => !!(C.site.email || C.site.phone || C.site.links?.length);
   const inquiry = () => hasContact() && (C.support?.mode === 'inquiry' || C.support?.inquiry);
   const action = (icon,label,attrs) => `<button type="button" class="ibtn" ${attrs} aria-label="${esc(label)}" title="${esc(label)}">${ic(icon)}</button>`;
+  // Keep the complete publication title in the source and sharing metadata.
+  function shortTitle(x) {
+    const prefix=C.site.name+' 간사의 ';
+    return x.title.startsWith(prefix) ? x.title.slice(prefix.length) : x.title;
+  }
   const item = x => {
     return `<li id="issue-${x.id}" class="lt-item${x.id === LS[0].id ? ' is-latest' : ''}">
       <div class="lt-date"><span>${esc(x.date)}</span>${x.id === LS[0].id ? `<span class="chip chip-new">${esc(C.ui.letterNew)}</span>` : ''}
         <div class="issue-tools">${action('copy',x.title+' 링크 복사',`data-copy="${location.origin}/letters/${x.id}/" data-toast="${esc(C.ui.copiedLink)}"`)}${action('share',x.title+' 공유',`data-issue-share="${x.id}"`)}</div>
       </div>
-      <a href="/letters/${x.id}/" class="lt-card" data-read="${x.id}" aria-haspopup="dialog" aria-label="${esc(x.date)} ${esc(x.title)}">
+      <a href="/letters/${x.id}/" class="lt-card" data-read="${x.id}" aria-haspopup="dialog" aria-label="${esc(x.date)} ${esc(shortTitle(x))}">
         <span class="lt-cover${x.ratio > 1 ? ' wide' : ''}" style="--ratio:${x.ratio}">${x.pages.length ? `<img src="${esc(x.pages[0])}" loading="lazy" decoding="async" alt="">` : ic('text')}</span>
-        <span class="lt-body"><b class="lt-title">${esc(x.title)}</b>
+        <span class="lt-body"><b class="lt-title">${esc(shortTitle(x))}</b>
         ${x.pages.length ? `<span class="lt-pages">${ic('pages')}${x.pages.length}쪽</span>` : ''}</span>${ic('chev','i lt-go')}
       </a></li>`;
   };
@@ -165,7 +179,7 @@
   function archive() {
     return `<div class="wrap narrow archive" id="letter" data-theme="me">
       <div class="archive-header">
-        <div><p class="archive-sender">${esc(C.site.name)} 간사의</p>
+        <div><p class="archive-sender">${esc(C.site.name)}</p>
           <div class="archive-title"><h1>기도편지</h1>${LS.length ? `<span id="issue-count">${LS.length}통</span>` : ''}</div>
         </div>
         <span class="postmark" aria-hidden="true"><svg viewBox="0 0 112 72"><path d="M4 26q11 -7 22 0t22 0t22 0 M4 35q11 -7 22 0t22 0t22 0 M4 44q11 -7 22 0t22 0t22 0"/></svg>
@@ -202,7 +216,7 @@
       ${s.lead ? `<p class="sec-lead reveal">${esc(s.lead)}</p>`:''}
       ${s.intro && detailed ? `<div class="prose reveal">${s.intro}</div>`:''}
       ${s.plan ? `<article class="fund-plan"><b>${esc(s.plan.period)}</b><p>${esc(s.plan.text)}</p></article>`:''}
-      ${inquiry() ? `<button class="btn btn-me ask-fund" data-sheet="inquiry" type="button">${ic('chat')}문의</button>`:''}
+      ${inquiry() ? `<div class="direct-contacts">${directContacts()}</div>`:''}
       ${detailed ? `<div class="ways">
         ${s.regText ? way(s.regTitle||'정기후원',`<div class="prose">${telLinks(s.regText)}</div>`):''}
         ${s.online ? way(s.cmsTitle||'온라인 후원',`<div class="prose cms">${(s.cms||'').replace(/<img class="qr" src="([^"]+)" alt="([^"]*)"[^>]*>/, (_,u,al)=>fixed(u,120,al,'qr'))}</div><a class="btn btn-me" href="${esc(s.online)}" ${ext}>${ic('out')}${esc(s.onlineText||'후원 안내')}</a>`):''}
@@ -215,7 +229,7 @@
   }
   function dock() {
     const d=$('#dock');
-    const contact=hasContact() ? `<button class="dock-ic" type="button" data-sheet="contact" aria-label="연락처" title="연락처">${ic('chat')}</button>`:'';
+    const contact=directContacts(true);
     const middle=C.vine?.formUrl ? `<button class="dock-pill" type="button" data-sheet="pray" aria-label="기도제목 남기기">${ic('pen')}<span>기도제목</span></button>` : `<a class="dock-pill" href="#letter" data-jump="letter" aria-label="기도편지">${ic('pages')}<span>기도편지</span></a>`;
     // Financial information stays in its own section, not a persistent call to action.
     d.innerHTML=contact+middle;
@@ -226,7 +240,7 @@
     const {repo,maker,makerUrl}=C.site;
     const makePrompt = (C.guide.start||'').replace('{repo}',repo);
     return `<footer class="foot"><div class="wrap">
-      <div class="foot-top"><a class="foot-brand" href="#top"><img src="/icon.svg" width="30" height="30" alt=""><span><b>${esc(C.site.name)}</b>${C.site.team?`<small>${esc(C.site.team)}</small>`:''}</span></a></div>
+      <div class="foot-top"><a class="foot-brand" href="#top"><img src="/icon.svg" width="30" height="30" alt=""><span><b>${esc(C.site.name)}</b></span></a></div>
       <div class="template-actions">
         <a class="foot-gh template-mail" href="mailto:${esc(C.guide.help)}?subject=${encodeURIComponent('CCC 간사 홈페이지 템플릿 문의')}" title="제작자에게 이메일 보내기">${ic('mail')}간사 템플릿 문의</a>
         ${repo && makePrompt ? `<details class="template-help">
@@ -261,13 +275,6 @@
       return {title:C.site.name+' · 사역 소개서',tall:true,theme:'me',html:'<div class="intro-book">'+C.ministry.book.map((p,i)=>
         '<a href="/'+esc(p.src)+'" '+ext+'>'+pic('/'+p.src,{ws:[640,960,1280,1920],alt:p.title,sizes:'(min-width:720px) 680px, 100vw'})+'<span>'+(i+1)+' / '+C.ministry.book.length+' · '+esc(p.title)+' '+ic('out')+'</span></a>').join('')+'</div>'};
     },
-    inquiry() {
-      const u=C.site, address=esc(u.email), subject=encodeURIComponent(u.name+' 간사님께 후원 문의드립니다');
-      return {title:'후원 문의',theme:'me',html:`<p class="sheet-lead">${esc(u.name)} 간사에게 직접 문의하실 수 있습니다.</p>
-        ${u.email?`<div class="mail-row"><a class="link-row" href="mailto:${address}?subject=${subject}">${ic('mail')}<span>${address}</span></a>${action('copy','이메일 주소 복사',`data-copy="${address}" data-toast="이메일 주소를 복사했어요"`)}</div>`:''}
-        ${(u.links||[]).map(l=>`<a class="link-row" href="${esc(l.url)}" ${ext}>${ic(LINK_IC[l.type]||'globe')}<span>${esc(l.label||l.type)}</span>${ic('out')}</a>`).join('')}
-        ${u.phone?`<a class="link-row" href="tel:${tel(u.phone)}">${ic('phone')}${esc(u.phone)}</a>`:''}`};
-    },
     work(i) {
       const w = C.ministry.works[i], plain = (w.detail||'').replace(/<[^>]+>/g, '').trim();
       return { title: w.t, theme: 'ministry', html: `
@@ -292,19 +299,6 @@
           <div class="seg" role="tablist">${c.depts.map((d, i) => `<button type="button" role="tab" aria-selected="${i === 0}" data-dept="${i}">${esc(d.k)}</button>`).join('')}</div>
           <div id="dept-pane" role="tabpanel">${dept(0)}</div></section>
         <a class="btn btn-ccc" href="${esc(c.homepage)}" ${ext}>${ic('out')}${esc(C.ui.homeLabel)}</a>` };
-    },
-    contact() {
-      const p = C.site.phone, LBL = { instagram: 'Instagram', youtube: 'YouTube' };
-      const sms = p ? `sms:${tel(p)}${/iPhone|iPad|Macintosh/.test(navigator.userAgent) ? '&' : '?'}body=${encodeURIComponent(C.ui.smsBody || '')}` : '';
-      const items = [
-        p && `<li><a href="${sms}" aria-label="${esc(C.ui.sms)}">${ic('sms')}</a></li>`,
-        p && `<li><a href="tel:${tel(p)}" aria-label="${esc(C.ui.supTel)}">${ic('phone')}</a></li>`,
-        ...(C.site.links || []).map(l => `<li><a href="${esc(l.url)}" ${ext} aria-label="${esc(LBL[l.type] || l.label || l.type)}">${ic(LINK_IC[l.type] || 'globe')}</a></li>`),
-        C.site.email && `<li><a href="mailto:${esc(C.site.email)}" aria-label="${esc(C.ui.supMail)}">${ic('mail')}</a></li>`
-      ].filter(Boolean);
-      return { title: C.site.name, theme: 'me', html: `
-        ${C.ui.contactLine ? `<p class="sheet-lead">${esc(C.ui.contactLine)}</p>` : ''}
-        <ul class="contact" role="list" style="--n:${Math.min(items.length, 4)}">${items.join('')}</ul>` };
     },
     pray() {
       const v = C.vine, src = v.formEmbed || v.formUrl;
@@ -361,7 +355,7 @@
 
   function renderText(L) {
     return `<article class="rd-article">
-      <p class="rd-date">${esc(L.date)}</p><h2 class="rd-h">${esc(L.title)}</h2>
+      <p class="rd-date">${esc(L.date)}</p><h2 class="rd-h">${esc(shortTitle(L))}</h2>
       <div class="prose letter-prose">${L.intro}</div>
       ${L.figs.length ? `<ul class="figs" role="list">${L.figs.map(f => `<li><b>${esc(f.v)}</b><span>${esc(f.l)}</span></li>`).join('')}</ul>` : ''}
       <div class="prose letter-prose">${L.body}</div>
@@ -389,7 +383,7 @@
       <p class="rd-end-k">${esc(L.date)}</p>
       ${older ? `<a class="rd-end-card" href="${letterPath(older.id)}" data-rd-letter="${esc(older.id)}" aria-label="이전 편지 보기: ${esc(older.title)}">
           ${older.pages[0] ? `<span class="rd-end-cover" style="aspect-ratio:${older.ratio}"><img src="${esc(older.pages[0])}" alt="" loading="lazy" draggable="false"></span>` : ''}
-          <small>이전 편지 · ${esc(older.date)}</small><b>${esc(older.title)}</b></a>
+          <small>이전 편지 · ${esc(older.date)}</small><b>${esc(shortTitle(older))}</b></a>
         <a class="rd-end-btn" href="${letterPath(older.id)}" data-rd-letter="${esc(older.id)}">이전 편지${ic('chev')}</a>`
       : `<button type="button" class="rd-end-btn quiet" data-rd-close>닫기</button>`}
     </div></div>`;
@@ -401,7 +395,7 @@
     view = v || (L.pages.length ? (localStorage.getItem('rdView') || 'paper') : 'text');
     if (!L.pages.length) view = 'text'; else if (!L.hasText || view !== 'text') view = 'paper';
     document.title=L.title.includes(C.site.name) ? L.title : L.title+' · '+C.site.name;
-    $('#reader-title').textContent = L.title;
+    $('#reader-title').textContent = shortTitle(L);
     $('#reader-date').textContent = L.date;
     track.innerHTML = L.pages.map((p, i) => `<div class="pg" data-i="${i}"><div class="pg-in"><img src="${esc(p)}" alt="${esc(L.date)} ${esc(L.kind)} ${i + 1}쪽" decoding="async" ${i > 1 ? 'loading="lazy"' : ''} draggable="false"></div></div>`).join('') + (L.pages.length ? endCard(L) : '');
     thumbs.innerHTML = L.pages.map((p, i) => `<button type="button" data-rd-go="${i}" aria-label="${i + 1}쪽"><img src="${esc(p)}" alt="" loading="lazy"></button>`).join('');
@@ -659,10 +653,13 @@
     }, { rootMargin: '-35% 0px -55% 0px' });
     secs.forEach(s => io.observe(s));
     const hero = $('.hero'), dock = $('#dock'), sup = $('#support') || $('.foot');
+    const posts=$('.post-grid');
     const upd = () => {
       $('#topbar').classList.toggle('scrolled', scrollY > 8);
       const link=$('#letter').getBoundingClientRect();
-      const on = hero.getBoundingClientRect().bottom < 80 && sup.getBoundingClientRect().top > innerHeight * .6 && (link.bottom < 0 || link.top > innerHeight);
+      const grid=posts?.getBoundingClientRect();
+      const coversPhotos=grid && grid.top < innerHeight && grid.bottom > innerHeight-110;
+      const on = !coversPhotos && hero.getBoundingClientRect().bottom < 80 && sup.getBoundingClientRect().top > innerHeight * .6 && (link.bottom < 0 || link.top > innerHeight);
       dock.classList.toggle('on', on); dock.setAttribute('aria-hidden', String(!on)); dock.inert = !on;
     };
     addEventListener('scroll', upd, { passive: true }); upd();

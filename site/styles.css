@@ -789,3 +789,19 @@ p,li,dd,figcaption,.sec-lead,.prose p,.make-l{text-wrap:pretty}
 
 @media(min-width:512px) and (max-width:1160px){:root{--pad:40px}}
 @media(prefers-reduced-motion:reduce){.rail-tick span,.readon,.readon .i{transition:none}}
+
+/* Author photos retain their entire frame, including on hover. */
+.work-cover,.post-image{display:block;aspect-ratio:auto;height:auto;background:transparent;border-radius:12px;overflow:hidden}
+.work-cover img,.post-image img{display:block;width:100%;height:auto;object-fit:contain;transform:none}
+.posts-title{margin-top:44px}.post-link{display:grid;gap:10px;font-weight:700;font-size:16px}.post-link .i{vertical-align:middle;color:var(--soft)}
+.post-grid{align-items:center}.post-link:hover{color:var(--accent)}
+.direct-contacts{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:24px;align-items:center}
+.contact-value{display:inline-flex;align-items:center;min-height:44px;gap:9px;min-width:0;font-size:16px;font-weight:600;overflow-wrap:anywhere}
+.contact-value .i{color:var(--accent);width:19px;height:19px}.contact-value:hover span{text-decoration:underline;text-underline-offset:4px}
+.hero-text{min-width:0}.hero.uncropped .hero-photo img{height:auto}.hero.uncropped .hero-photo{aspect-ratio:auto}
+.hero.uncropped .hero-name{font-size:clamp(46px,7vw,80px);line-height:1.14;margin-top:10px}
+.hero.uncropped .hero-tag{margin-top:10px}.hero.uncropped .direct-contacts{flex-direction:column;align-items:flex-start}
+@media(min-width:860px){.hero.uncropped{width:min(940px,100% - 2*var(--pad));grid-template-columns:1.12fr 1fr;gap:5vw;padding-block:16px 56px}.hero.uncropped .hero-photo{width:min(100%,38svh,346px)}.hero.uncropped .hero-role{font-size:16px}}
+@media(max-width:859px){.hero.uncropped{gap:20px;padding-block:12px 32px}.hero.uncropped .hero-photo{width:min(64vw,29svh,280px)}.hero.uncropped .hero-name{font-size:clamp(40px,11vw,54px)}.hero.uncropped .hero-tag{font-size:20px;margin-top:5px}.hero.uncropped .direct-contacts{width:fit-content;margin:12px auto 0}.hero.uncropped .hero-role{line-height:1.55}.contact-value{font-size:15px}}
+.dock{max-width:calc(100vw - 16px);overflow-x:auto}.dock-ic,.dock-pill{flex-shrink:0}
+@media(min-width:860px){.works.post-grid:has(>:nth-child(4):last-child){grid-template-columns:repeat(4,minmax(0,1fr));align-items:end}}
