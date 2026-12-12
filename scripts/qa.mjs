@@ -100,6 +100,11 @@ for (const v of VIEWS) {
     if (im.nh && Math.abs(im.nw / im.nh - im.w / im.h) > 0.02 && im.fit !== 'cover' && im.fit !== 'contain') fail(`${v.tag}: 비율이 찌그러졌습니다 ${name}`);
   }
   errs.forEach(e => fail(`${v.tag}: ${e}`));
+  // Hero type scale: same rule on every site, decided by viewport width only (docs/DESIGN.md 5).
+  const hs = await page.evaluate(() => { const n = document.querySelector('.hero-name'), t = document.querySelector('.hero-tag'); if (!n) return null; const r = document.createRange(); if (t) r.selectNodeContents(t); return { n: parseFloat(getComputedStyle(n).fontSize), t: t ? parseFloat(getComputedStyle(t).fontSize) : 0, lines: t ? new Set([...r.getClientRects()].map(x => Math.round(x.top))).size : 0 }; });
+  if (hs) { const c = (a, b, x) => Math.min(Math.max(a, x), b), en = c(52, 96, v.w * .15), et = v.w >= 860 ? 32 : c(20, 26, v.w * .052);
+    if (Math.abs(hs.n - en) > .5 || (hs.t && Math.abs(hs.t - et) > .5)) fail(`${v.tag}: 첫 화면 글자 크기가 규칙과 다릅니다 (이름 ${hs.n}/${en.toFixed(1)}, 소개 ${hs.t}/${et.toFixed(1)})`);
+    if (v.w >= 860 && hs.lines > 2) fail(`${v.tag}: 한 줄 소개가 ${hs.lines}줄입니다`); }
   if (!process.argv.includes('--quick')) {
     // Screen-by-screen shots, exactly what a visitor sees while scrolling (full-page captures can drop lazy images).
     const sctx = await browser.newContext({ viewport: { width: v.w, height: v.h }, deviceScaleFactor: 1, isMobile: v.mobile, hasTouch: v.mobile, colorScheme: v.scheme });

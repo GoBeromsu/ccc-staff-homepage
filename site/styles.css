@@ -822,16 +822,16 @@ a.work-btn:hover b{color:var(--accent)}
 .hero.uncropped{width:min(1080px,100% - 2*var(--pad));grid-template-columns:auto minmax(0,1fr);justify-content:stretch;column-gap:64px;padding-block:24px 88px}
 .hero.uncropped .hero-photo{--hero-h:min(var(--hero-max,500px),62svh);width:min(100%,calc(var(--hero-h) * var(--ratio,.75)));height:auto;aspect-ratio:var(--portrait,3/4);max-width:none;justify-self:center;margin:0}
 .hero.uncropped .hero-text{max-width:none}
-.hero.uncropped .hero-name{font-size:clamp(52px,15vw,96px);line-height:1;margin-top:6px}
-.hero.uncropped .hero-tag{font-size:clamp(20px,5.2vw,26px);margin-top:16px}
+.hero.uncropped .hero-name{line-height:1;margin-top:6px}
+.hero.uncropped .hero-tag{margin-top:16px}
 .hero.uncropped .hero-role{font-size:14px}
 }
 @media(max-width:859px){
 .hero.uncropped{justify-items:stretch;text-align:left;gap:16px;padding-block:0 20px}
 .hero.uncropped .hero-role{justify-content:flex-start}.hero.uncropped .hero-role::before{display:block}
 .hero.uncropped .hero-photo{width:min(100%,calc(62svh * var(--ratio,.75)));height:auto;aspect-ratio:var(--portrait,3/4);max-width:none;justify-self:start;margin:0}
-.hero.uncropped .hero-name{font-size:clamp(52px,15vw,96px);line-height:1;margin-top:2px}
-.hero.uncropped .hero-tag{font-size:clamp(20px,5.2vw,26px);margin-top:12px}
+.hero.uncropped .hero-name{line-height:1;margin-top:2px}
+.hero.uncropped .hero-tag{margin-top:12px}
 }
 .hero.uncropped .hero-photo img{width:100%;height:100%;object-fit:contain}
 /* Footer prompt guide: short sentences staff can copy into an AI agent. Label + sentence + copy icon only. */
@@ -845,3 +845,8 @@ a.work-btn:hover b{color:var(--accent)}
 .letter-prose blockquote{margin:0 0 1.2em;padding-left:14px;border-left:3px solid var(--line)}
 .letter-prose blockquote p{margin:0}
 @media(min-width:860px){.foot-prompts ul{grid-template-columns:repeat(3,1fr)}}
+/* Hero type scale: one scale for every staff site, set only by viewport width, never by photo or person. Name : tagline = 3 : 1 on desktop (96 / 32). Mobile keeps the tagline on one line for a typical 10-18 character tagline. */
+:root{--hero-name:clamp(52px,15vw,96px);--hero-tag:clamp(20px,5.2vw,26px)}
+@media(min-width:860px){:root{--hero-tag:32px}}
+.hero .hero-name,.hero.uncropped .hero-name{font-size:var(--hero-name);line-height:1}
+.hero .hero-tag,.hero.uncropped .hero-tag{font-size:var(--hero-tag)}
