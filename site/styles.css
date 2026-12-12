@@ -817,15 +817,23 @@ a.work-btn:hover b{color:var(--accent)}
 .team-head{margin-top:44px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px}.team-head .eyebrow{flex-basis:100%;margin:0}
 .lt-new{font-size:14px;font-weight:700;color:var(--accent,var(--me))}
 .cms-go{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:4px 0 14px}.cms-go .btn{margin:0}
-/* Uncropped portraits: the photo's own ratio (site.photo width/height) sets the photo size, and the name and tagline scale with it. site.photo.heroHeight caps the photo height. */
+/* Uncropped portraits follow the same open composition as a cropped hero: text on the page's left edge, photo in the remaining space at its own ratio (site.photo width/height), never cropped. site.photo.heroHeight caps the photo height. */
 @media(min-width:860px){
-.hero.uncropped{--hero-h:min(var(--hero-max,560px),68svh,calc(520px / var(--ratio,.75)));grid-template-columns:max-content auto;justify-content:center;column-gap:clamp(56px,calc(var(--hero-h) * .2),112px)}
-.hero.uncropped .hero-photo{height:var(--hero-h);width:calc(var(--hero-h) * var(--ratio,.75));max-width:none;aspect-ratio:auto;justify-self:start;margin:0}
-.hero.uncropped .hero-photo img{width:100%;height:100%;object-fit:contain}
-.hero.uncropped .hero-text{max-width:calc(var(--hero-h) * 1.1)}
-.hero.uncropped .hero-name{font-size:calc(var(--hero-h) * .17)}
-.hero.uncropped .hero-tag{font-size:max(20px,calc(var(--hero-h) * .052))}
+.hero.uncropped{width:min(1080px,100% - 2*var(--pad));grid-template-columns:auto minmax(0,1fr);justify-content:stretch;column-gap:64px;padding-block:24px 88px}
+.hero.uncropped .hero-photo{--hero-h:min(var(--hero-max,500px),62svh);width:min(100%,calc(var(--hero-h) * var(--ratio,.75)));height:auto;aspect-ratio:var(--portrait,3/4);max-width:none;justify-self:center;margin:0}
+.hero.uncropped .hero-text{max-width:none}
+.hero.uncropped .hero-name{font-size:clamp(52px,15vw,96px);line-height:1;margin-top:6px}
+.hero.uncropped .hero-tag{font-size:clamp(20px,5.2vw,26px);margin-top:16px}
+.hero.uncropped .hero-role{font-size:14px}
 }
+@media(max-width:859px){
+.hero.uncropped{justify-items:stretch;text-align:left;gap:16px;padding-block:0 20px}
+.hero.uncropped .hero-role{justify-content:flex-start}.hero.uncropped .hero-role::before{display:block}
+.hero.uncropped .hero-photo{width:min(100%,calc(62svh * var(--ratio,.75)));height:auto;aspect-ratio:var(--portrait,3/4);max-width:none;justify-self:start;margin:0}
+.hero.uncropped .hero-name{font-size:clamp(52px,15vw,96px);line-height:1;margin-top:2px}
+.hero.uncropped .hero-tag{font-size:clamp(20px,5.2vw,26px);margin-top:12px}
+}
+.hero.uncropped .hero-photo img{width:100%;height:100%;object-fit:contain}
 /* Footer prompt guide: short sentences staff can copy into an AI agent. Label + sentence + copy icon only. */
 .foot-prompts{margin:4px 0 22px}
 .foot-pt{margin:0 0 10px;font-size:14px;font-weight:700;color:var(--soft)}
