@@ -58,7 +58,7 @@
   }
   // CCC > ministry department (SLM, P2C, GSM, VLM...) > team. Every staff site states its place the same way.
   const orgDept = () => C.org?.dept ? (C.ccc.depts||[]).find(d=>d.k===C.org.dept) : null;
-  const orgPath = () => C.org ? [C.org.group||'한국대학생선교회(CCC)', C.org.dept, C.org.team].filter(Boolean).join(' · ') : C.site.role.replace(C.site.name+' 간사 · ','');
+  const orgPath = () => C.org ? [C.org.group||'한국대학생선교회(CCC)', C.org.dept||C.org.team].filter(Boolean).join(' · ') : C.site.role.replace(C.site.name+' 간사 · ','');
   const hero = () => `
   <section class="hero${C.site.photo?.src ? (C.site.photo.fit==='contain'?' uncropped':'') : ' text-only'}" id="top" aria-label="소개">
     ${C.site.photo?.src ? `<figure class="hero-photo" style="--portrait-limit:${Math.floor(C.site.photo.width/2)}px;--portrait:${Number(C.site.photo.width)||4}/${Number(C.site.photo.height)||5}">
