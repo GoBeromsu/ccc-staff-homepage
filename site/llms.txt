@@ -4,6 +4,8 @@
 
 This homepage was built from the CCC staff homepage template: {{repo}}
 
+Clone the complete repository. Use its original site/, scripts/build.mjs and vercel.json. Never substitute standalone HTML or a simplified redesign. Verify the deployed app against dist/.
+
 If a person sent you this link and asked for a homepage like it, do this:
 
 1. Open {{repo}} and read AGENTS.md. It is the onboarding procedure.

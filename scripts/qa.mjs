@@ -127,7 +127,7 @@ for (const v of VIEWS) {
     };
     await tryOpen('[data-work]', '.sheet-root.on', '사역');
     await tryOpen('.lt-card', '.reader.on', '기도편지');
-    await tryOpen('#dock .dock-ic', '.sheet-root.on', '연락');
+    await tryOpen('#dock [data-sheet="contact"]', '.sheet-root.on', '연락');
   }
   await ctx.close();
 }

@@ -119,7 +119,7 @@
   </section>`; };
 
   const prayerList = (L, open = false) => `
-    <ol class="prayers" role="list">${L.prayers.map((p, i) => `<li><details${open ? ' open' : ''}><summary><span class="pn">${i + 1}</span><span class="pt">${esc(p.t)}</span>${ic('plus', 'i pm')}</summary>${p.d ? `<p>${esc(p.d)}</p>` : ''}</details></li>`).join('')}</ol>`;
+    <ol class="prayers" role="list">${L.prayers.map((p, i) => !p.d ? `<li class="prayer-line"><span class="pn">${i + 1}</span><span class="pt">${esc(p.t)}</span></li>` : `<li><details${open ? ' open' : ''}><summary><span class="pn">${i + 1}</span><span class="pt">${esc(p.t)}</span>${ic('plus', 'i pm')}</summary>${p.d ? `<p>${esc(p.d)}</p>` : ''}</details></li>`).join('')}</ol>`;
   const prayerTools = id => `<div class="pray-tools">
       <button type="button" class="ibtn ring" data-pcopy="${id}" aria-label="기도제목 복사">${ic('copy')}</button>
       <button type="button" class="ibtn ring" data-pshare="${id}" aria-label="기도제목 공유">${ic('share')}</button></div>`;
@@ -159,15 +159,15 @@
       <ol class="flow" role="list">${v.points.map((p, i) => `<li class="reveal" style="--d:${i * 60}ms"><p class="flow-k">${esc(p.k)} <b>${esc(p.t)}</b></p><p class="flow-d">${esc(p.d)}</p></li>`).join('')}</ol>
       <details class="disclose reveal"><summary><span>${esc(v.medTitle)}</span>${ic('plus', 'i pm')}</summary><div class="prose">${v.med}</div></details>
       <figure class="verse small reveal"><blockquote>${esc(v.verse2)}</blockquote><figcaption>${esc(v.verse2Ref)}</figcaption></figure>
-      <div class="pray reveal" id="pray">
+      ${v.formUrl ? `<div class="pray reveal" id="pray">
         <h3 class="h3">${esc(v.prayTitle)}</h3>
         <div class="prose">${v.prayIntro}</div>
         <button type="button" class="btn btn-me" data-sheet="pray" aria-haspopup="dialog">${ic('pen')}${esc(C.ui.vineBtn)}</button>
-      </div>
+      </div>` : ''}
     </div>
   </section>`; };
 
-  const support = () => { const s = C.support; return `
+  const support = () => { const s = C.support; if (!s) return ''; return `
   <section class="sec sec-support" id="support" data-theme="me">
     <div class="wrap narrow">
       ${head('support')}
@@ -482,7 +482,7 @@
       else box.scrollTo({ left: 0 });
     }, { rootMargin: '-35% 0px -55% 0px' });
     secs.forEach(s => io.observe(s));
-    const hero = $('.hero'), dock = $('#dock'), sup = $('#support');
+    const hero = $('.hero'), dock = $('#dock'), sup = $('#support') || $('.foot');
     const upd = () => {
       $('#topbar').classList.toggle('scrolled', scrollY > 8);
       const on = hero.getBoundingClientRect().bottom < 80 && sup.getBoundingClientRect().top > innerHeight * .6;
@@ -555,6 +555,22 @@
     $('#app').removeAttribute('aria-busy');
     C.nav = C.nav.filter(n => document.getElementById(n.id));
     $('#tabs').innerHTML = `<div class="tabs-in">${C.nav.map(n => `<a href="#${n.id}" data-jump="${n.id}" data-t="${n.id}">${esc(n.label)}</a>`).join('')}</div>`;
+    // Keep the original dock, but never send visitors to a missing form or account.
+    const pill = $('#dock .dock-pill'), main = $('#dock .dock-main');
+    if (!C.vine?.formUrl) {
+      if (LS.length) {
+        delete pill.dataset.sheet;
+        pill.dataset.read = LS[0].id;
+        pill.setAttribute('aria-label', C.nav.find(n => n.id === 'letter')?.label || '기도편지');
+        $('span', pill).textContent = pill.getAttribute('aria-label');
+      } else pill.remove();
+    }
+    if (!C.support) {
+      $('#dock .dock-ic').remove();
+      main.outerHTML = '<button type="button" class="dock-main" data-sheet="contact">' + ic('chat') + '<span>연락하기</span></button>';
+    }
+    const focus = C.site.photo.focusY;
+    if (Number.isFinite(focus)) $('.hero-photo img').style.objectPosition = '50% ' + Math.max(0, Math.min(100, focus)) + '%';
     paintMode(); spy(); reveal(); markLoaded();
     // a letter link: /letters/<id>/ (share pages) or the older /?letter=<id>
     const q = new URLSearchParams(location.search), h = location.hash.slice(1);

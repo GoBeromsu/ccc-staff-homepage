@@ -13,7 +13,16 @@ const need = (path, v) => { if (v === undefined || v === null || v === '') err(`
 need('site.name', P.site?.name); need('site.role', P.site?.role); need('site.tagline', P.site?.tagline);
 need('site.url', P.site?.url); need('site.photo.src', P.site?.photo?.src);
 need('theme.light.primary', P.theme?.light?.primary); need('calling.motto', P.calling?.motto);
-need('support', P.support);
+if (P.support !== null) need('support', P.support);
+// Guard against accidentally replacing the template with a stand-alone landing page.
+for (const [file, markers] of Object.entries({
+  'site/index.html': ['id="app"', 'id="dock"', 'data-mode-toggle', 'id="tabs"'],
+  'site/app.js': ['openReader(', 'openSheet(', 'prayerTools', 'makePrompt', 'paintMode('],
+  'site/styles.css': ['.hero-photo', '.dock', '.sec-ccc']
+})) {
+  const source = readFileSync(join(ROOT, file), 'utf8');
+  for (const marker of markers) if (!source.includes(marker)) err(file + ': 원본 기능 누락 ' + marker);
+}
 if (P.site?.url && !/^https:\/\//.test(P.site.url)) err('site.url 은 https:// 로 시작해야 합니다');
 if (P.site?.repo && P.site?.name && JSON.stringify(P).includes('심주영') && P.site.name !== '심주영') err('예시 간사(심주영)의 내용이 profile.json 에 남아 있습니다');
 
