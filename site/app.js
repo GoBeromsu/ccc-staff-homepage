@@ -216,7 +216,7 @@
       ${s.lead ? `<p class="sec-lead reveal">${esc(s.lead)}</p>`:''}
       ${s.intro && detailed ? `<div class="prose reveal">${s.intro}</div>`:''}
       ${s.plan ? `<article class="fund-plan"><b>${esc(s.plan.period)}</b><p>${esc(s.plan.text)}</p></article>`:''}
-      ${hasContact() ? `<div class="direct-contacts" aria-label="연락처">${directContacts()}</div>`:''}
+      ${inquiry() ? `<div class="direct-contacts">${directContacts()}</div>`:''}
       ${detailed ? `<div class="ways">
         ${s.regText ? way(s.regTitle||'정기후원',`<div class="prose">${telLinks(s.regText)}</div>`):''}
         ${s.online ? (()=>{const q=(s.cms||'').match(/<p><a [^>]*><img class="qr" src="([^"]+)" alt="([^"]*)"[^>]*><\/a><\/p>/);const rest=q?s.cms.replace(q[0],''):(s.cms||'');return way(s.cmsTitle||'온라인 후원',`<div class="cms-go">${q?`<a href="${esc(s.online)}" ${ext} aria-label="${esc(q[2])}">${fixed(q[1],120,q[2],'qr')}</a>`:''}<a class="btn btn-me" href="${esc(s.online)}" ${ext}>${ic('out')}${esc(s.onlineText||'온라인 신청')}</a></div><div class="prose cms">${rest}</div>`)})():''}
