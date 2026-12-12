@@ -66,7 +66,6 @@
       <p class="hero-role">${esc(C.site.role.replace(C.site.name+' 간사 · ',''))}</p>
       <h1 class="hero-name">${esc(C.site.name)}</h1>
       ${C.site.tagline ? `<p class="hero-tag"><span>${esc(C.site.tagline)}</span></p>` : ''}
-      ${hasContact()?`<div class="direct-contacts" aria-label="연락처">${directContacts()}</div>`:''}
     </div>
   </section>`;
 
@@ -91,7 +90,6 @@
       ${s.book?.length?`<div class="album-actions"><button type="button" class="btn btn-me" data-sheet="intro">사역 소개서</button></div>`:''}
       ${s.works?.length && !C.site.role.includes(s.name) && s.worksTitle ? `<h3 class="h3">${esc(s.worksTitle)}</h3>`:''}
       <ul class="works" role="list" style="--frame:${frame((s.works||[]).map(w=>w.photos[0]))}">${(s.works||[]).map(workCard).join('')}</ul>
-      ${C.posts?.length ? `<h3 class="h3 posts-title">${(()=>{const l=(C.site.links||[]).find(x=>x.type==='instagram'),h=l?.url.match(/instagram\.com\/([\w.]+)/i)?.[1];return h?`<a href="${esc(l.url)}" ${ext}>인스타그램 @${esc(h)}</a>`:'인스타그램'})()}</h3><ul class="works posts-grid" role="list" style="--frame:${frame(C.posts.map(p=>p.photo))}">${C.posts.map(p=>`<li class="work"><a class="work-btn" href="${esc(p.url)}" ${ext}>${p.photo?`<span class="work-cover">${pic('/'+p.photo,{alt:'',ws:[400,640,960],sizes:'(min-width:860px) 260px, 50vw'})}</span>`:''}<span class="work-txt"><b>${esc(p.title)}</b></span></a></li>`).join('')}</ul>` : ''}
       ${s.why ? `<figure class="pull reveal">
         <figcaption class="h3">${esc(s.why.title)}</figcaption>
         <blockquote>${esc(s.why.quote)}</blockquote>
@@ -217,7 +215,7 @@
       ${s.lead ? `<p class="sec-lead reveal">${esc(s.lead)}</p>`:''}
       ${s.intro && detailed ? `<div class="prose reveal">${s.intro}</div>`:''}
       ${s.plan ? `<article class="fund-plan"><b>${esc(s.plan.period)}</b><p>${esc(s.plan.text)}</p></article>`:''}
-      ${inquiry() ? `<div class="direct-contacts">${directContacts()}</div>`:''}
+      ${hasContact() ? `<div class="direct-contacts" aria-label="연락처">${directContacts()}</div>`:''}
       ${detailed ? `<div class="ways">
         ${s.regText ? way(s.regTitle||'정기후원',`<div class="prose">${telLinks(s.regText)}</div>`):''}
         ${s.online ? way(s.cmsTitle||'온라인 후원',`<div class="prose cms">${(s.cms||'').replace(/<img class="qr" src="([^"]+)" alt="([^"]*)"[^>]*>/, (_,u,al)=>fixed(u,120,al,'qr'))}</div><a class="btn btn-me" href="${esc(s.online)}" ${ext}>${ic('out')}${esc(s.onlineText||'후원 안내')}</a>`):''}
@@ -282,7 +280,7 @@
         ${w.photos.length ? gallery(w.photos.map(p => '/' + p), w.t) : ''}
         ${plain === w.d ? '' : `<p class="sheet-lead">${esc(w.d)}</p>`}
         <div class="prose">${w.detail||''}</div>
-        ${w.videos?.length ? `<div class="stack">${w.videos.map(v => `<a class="link-row" href="${esc(v.url)}" ${ext}>${ic('play')}<span>${esc(v.t)}</span>${ic('out', 'i sm')}</a>`).join('')}</div>` : ''}` };
+        ${w.videos?.length ? `<div class="stack">${w.videos.map(v => `<a class="link-row" href="${esc(v.url)}" ${ext}>${ic(/instagram\.com/.test(v.url)?LINK_IC.instagram:'play')}<span>${esc(v.t)}</span>${ic('out', 'i sm')}</a>`).join('')}</div>` : ''}` };
     },
     ccc() {
       const c = C.ccc;

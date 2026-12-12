@@ -788,7 +788,7 @@ p,li,dd,figcaption,.sec-lead,.prose p,.make-l{text-wrap:pretty}
 /* Album cards: one even frame, the whole photo inside it (never cropped). */
 .work-cover{display:block;aspect-ratio:var(--frame,4/3);height:auto;border-radius:14px;overflow:hidden;background:var(--card)}
 .work-cover img{display:block;width:100%;height:100%;object-fit:contain;transform:none}
-.posts-title{margin-top:44px}a.work-btn:hover b{color:var(--accent)}
+a.work-btn:hover b{color:var(--accent)}
 .direct-contacts{display:flex;flex-wrap:wrap;gap:0 22px;margin-top:24px;align-items:center}
 .contact-value{display:inline-flex;align-items:center;min-height:44px;gap:9px;min-width:0;font-size:16px;font-weight:600;overflow-wrap:anywhere}
 .contact-value .i{color:var(--accent);width:19px;height:19px}.contact-value:hover span{text-decoration:underline;text-underline-offset:4px}
@@ -811,3 +811,4 @@ p,li,dd,figcaption,.sec-lead,.prose p,.make-l{text-wrap:pretty}
 @media(min-width:512px){html:has(.message-rail){scrollbar-width:none}html:has(.message-rail)::-webkit-scrollbar{display:none}}
 .social.handles{display:flex;flex-wrap:wrap;gap:0 18px;justify-content:flex-end}.ministry-head{align-items:center}
 @media(max-width:620px){.ministry-head{flex-wrap:wrap;gap:4px}.social.handles{justify-content:flex-start}}
+.sheet-lead{white-space:pre-line}
