@@ -218,7 +218,7 @@
       ${hasContact() ? `<div class="direct-contacts" aria-label="연락처">${directContacts()}</div>`:''}
       ${detailed ? `<div class="ways">
         ${s.regText ? way(s.regTitle||'정기후원',`<div class="prose">${telLinks(s.regText)}</div>`):''}
-        ${s.online ? way(s.cmsTitle||'온라인 후원',`<div class="prose cms">${(s.cms||'').replace(/<img class="qr" src="([^"]+)" alt="([^"]*)"[^>]*>/, (_,u,al)=>fixed(u,120,al,'qr'))}</div><a class="btn btn-me" href="${esc(s.online)}" ${ext}>${ic('out')}${esc(s.onlineText||'후원 안내')}</a>`):''}
+        ${s.online ? way(s.cmsTitle||'온라인 후원',`<div class="prose cms">${(s.cms||'').replace(/<img class="qr" src="([^"]+)" alt="([^"]*)"[^>]*>/, (_,u,al)=>fixed(u,120,al,'qr'))}</div>`):''}
         ${s.acct ? way(s.lumpTitle||'일시후원',`<p class="prose-p">${esc(s.lumpText)}</p><div class="acct"><span><small>${esc(s.bank)}</small><b>${esc(s.acct.replace(/(\d{4})(\d{6})(\d+)/,'$1-$2-$3'))}</b></span><button type="button" class="ibtn solid" data-copy="${esc(s.acct)}" data-toast="${esc(C.ui.copiedAcct)}" aria-label="${esc(C.ui.supCopy)}">${ic('copy')}</button></div>`):''}
       </div>`:''}
     </div></section>`;
@@ -237,22 +237,12 @@
 
   const footer = () => {
     const {repo,maker,makerUrl}=C.site;
-    const makePrompt = (C.guide.start||'').replace('{repo}',repo);
     return `<footer class="foot"><div class="wrap">
       <div class="foot-top"><a class="foot-brand" href="#top"><img src="/icon.svg" width="30" height="30" alt=""><span><b>${esc(C.site.name)}</b></span></a></div>
-      <div class="template-actions">
-        <a class="foot-gh template-mail" href="mailto:${esc(C.guide.help)}?subject=${encodeURIComponent('CCC 간사 홈페이지 템플릿 문의')}" title="제작자에게 이메일 보내기">${ic('mail')}간사 템플릿 문의</a>
-        ${repo && makePrompt ? `<details class="template-help">
-        <summary>직접 만들기 ${ic('down')}</summary>
-        <div class="make-a"><button type="button" class="btn make-btn" data-copy="${esc(makePrompt)}" data-toast="${esc(C.ui.copiedPrompt)}">${ic('copy')}<span>문장 복사</span></button>
-        <a class="foot-gh" href="${esc(repo)}#readme" ${ext}>온보딩 ${ic('out','i sm')}</a></div>
-        <pre class="make-p">${esc(makePrompt)}</pre>
-        <div class="row-head"><a class="foot-gh" href="${esc(repo)}/blob/main/docs/LETTERS.md" ${ext}>기도편지 발행 ${ic('out','i sm')}</a>${action('copy','새 편지 요청 문장 복사',`data-copy="${esc(C.guide.letter)}" data-toast="${esc(C.ui.copiedPrompt)}"`)}</div>
-        </details>`:''}
-      </div>
       <div class="foot-bottom">
         ${maker ? `<span>제작 <a href="${esc(makerUrl)}" ${ext}>${esc(maker)}</a></span>`:''}
         <div class="community-links">
+          <a class="ibtn" href="mailto:${esc(C.guide.help)}?subject=${encodeURIComponent('CCC 간사 홈페이지 템플릿 문의')}" title="간사 템플릿 문의" aria-label="간사 템플릿 문의 메일">${ic('mail')}</a>
           <a class="ibtn" href="${esc(repo)}/blob/main/CONTRIBUTING.md" ${ext} title="기여 안내" aria-label="GitHub 기여 안내">${ic('gh')}</a>
         </div>
       </div>
