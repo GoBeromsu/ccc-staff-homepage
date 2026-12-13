@@ -4,8 +4,9 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-  // Keep a word, its (parenthesis) and the particle after it on one line: "운동(SLM)에" never splits. Text is unchanged.
-  const nb = html => String(html).replace(/([^\s<>()]*\((?:[^\s<>()]|<[^>]*>)+\)[^\s<>]*)|(<[^>]*>)/g, (m, w, tag) => tag || `<span class="nw">${w}</span>`);
+  // Keep the letter before a (parenthesis), the parenthesis and the particle after it together: "운동(SLM)에" never splits.
+  // Only one letter is wrapped, so a long word can still move as a whole (keep-all) instead of leaving a short first line. Text is unchanged.
+  const nb = html => String(html).replace(/([^\s<>()]?\((?:[^\s<>()]|<[^>]*>)+\)[^\s<>]*)|(<[^>]*>)/g, (m, w, tag) => tag || `<span class="nw">${w}</span>`);
   const ic = (n, c = 'i') => `<svg class="${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
   const ext = 'target="_blank" rel="noopener"';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
