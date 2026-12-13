@@ -231,8 +231,6 @@ details[open] > summary .pm{transform:rotate(45deg)}
 /* 후원 */
 .ways{margin-top:24px;border-top:1px solid var(--line)}
 .way .btn{margin:0 0 20px}
-.cms .qr{width:132px;height:auto;border-radius:12px;background:#fff;padding:6px;float:right;margin:0 0 10px 14px}
-@media (hover:none) and (pointer:coarse){.cms p:has(.qr),.cms-go:has(.qr) + .cms p:last-child{display:none}}
 .acct{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 20px;padding:14px 10px 14px 18px;border-radius:var(--r-sm);background:var(--card)}
 .acct small{display:block;font-size:14px;color:var(--soft)}
 .acct b{display:block;font-size:20px;letter-spacing:.01em;font-variant-numeric:tabular-nums}
@@ -816,7 +814,6 @@ a.work-btn:hover b{color:var(--accent)}
 .sec-head.dept-head{display:block}.dept-head .sec-title{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}.dept-t{font-size:.62em;font-weight:700;color:var(--soft)}.dept-en{margin:4px 0 0;font-size:14px;color:var(--faint);letter-spacing:.02em}
 .team-head{margin-top:44px;display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:8px 16px}.team-head .eyebrow{flex-basis:100%;margin:0}
 .lt-new{font-size:14px;font-weight:700;color:var(--accent,var(--me))}
-.cms-go{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin:4px 0 14px}.cms-go .btn{margin:0}
 /* Uncropped portraits follow the same open composition as a cropped hero: text on the page's left edge, photo in the remaining space at its own ratio (site.photo width/height), never cropped. site.photo.heroHeight caps the photo height. */
 @media(min-width:860px){
 .hero.uncropped{width:min(1080px,100% - 2*var(--pad));grid-template-columns:auto minmax(0,1fr);justify-content:stretch;column-gap:64px;padding-block:24px 88px}
@@ -844,7 +841,6 @@ a.work-btn:hover b{color:var(--accent)}
 .foot-prompts code{font-family:var(--sans);font-size:14px;line-height:1.5;color:var(--soft);white-space:pre-wrap;overflow-wrap:anywhere}
 .letter-prose blockquote{margin:0 0 1.2em;padding-left:14px;border-left:3px solid var(--line)}
 .letter-prose blockquote p{margin:0}
-@media(min-width:860px){.foot-prompts ul{grid-template-columns:repeat(3,1fr)}}
 /* Hero type scale: one scale for every staff site, set only by viewport width, never by photo or person. Name : tagline = 3 : 1 on desktop (96 / 32). Mobile keeps the tagline on one line for a typical 10-18 character tagline. */
 :root{--hero-name:clamp(52px,15vw,96px);--hero-tag:clamp(20px,5.2vw,26px)}
 @media(min-width:860px){:root{--hero-tag:32px}}

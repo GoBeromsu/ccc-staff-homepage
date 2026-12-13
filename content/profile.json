@@ -223,7 +223,7 @@
     "bank": "우리은행 심주영 CCC",
     "acct": "29923451718793",
     "cmsTitle": "CMS 자동이체 온라인 신청 안내",
-    "cms": "<p><a href=\"https://cs.kccc.org\" target=\"_blank\" rel=\"noopener\"><img class=\"qr\" src=\"img/brand/cms-qr.png\" alt=\"온라인 CMS 신청 QR코드 (cs.kccc.org)\" width=\"160\" height=\"160\"></a></p><p><b>01. 후원 정보 입력</b><br><a href=\"https://cs.kccc.org\" target=\"_blank\" rel=\"noopener\">cs.kccc.org</a>로 들어가셔서 본인 인증 후 계좌번호, 이체일, 후원금액을 입력해 주십시오.</p><p><b>02. 후원 간사 선택</b><br>간사명에서 <b>'심주영(GCTC훈련생)'</b>을 찾아 선택해 주십시오.</p><p><b>03. 후원 내역 안내</b><br>매월 후원 내역을 카카오톡 메시지로 안내받으실 수 있습니다.</p><p><b>04. 기부금 영수증 발급</b><br>CCC 후원금은 연말정산 시 세액공제를 위한 <b>기부금영수증을 발급</b>받으실 수 있습니다.</p><p>휴대폰 카메라로 QR코드를 비추면 신청 페이지로 바로 이동해요.</p>",
+    "cms": "<p><b>01. 후원 정보 입력</b><br><a href=\"https://cs.kccc.org\" target=\"_blank\" rel=\"noopener\">cs.kccc.org</a>로 들어가셔서 본인 인증 후 계좌번호, 이체일, 후원금액을 입력해 주십시오.</p><p><b>02. 후원 간사 선택</b><br>간사명에서 <b>'심주영(GCTC훈련생)'</b>을 찾아 선택해 주십시오.</p><p><b>03. 후원 내역 안내</b><br>매월 후원 내역을 카카오톡 메시지로 안내받으실 수 있습니다.</p><p><b>04. 기부금 영수증 발급</b><br>CCC 후원금은 연말정산 시 세액공제를 위한 <b>기부금영수증을 발급</b>받으실 수 있습니다.</p>",
     "mode": "details"
   },
   "letters": {

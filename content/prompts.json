@@ -8,14 +8,6 @@
     {
       "label": "내 홈페이지 만들기",
       "key": "start"
-    },
-    {
-      "label": "기도편지 올리기",
-      "key": "letter"
-    },
-    {
-      "label": "고칠 곳 말하기",
-      "key": "edit"
     }
   ]
 }

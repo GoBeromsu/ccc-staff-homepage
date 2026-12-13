@@ -219,14 +219,13 @@
       ${inquiry() ? `<div class="direct-contacts">${directContacts()}</div>`:''}
       ${detailed ? `<div class="ways">
         ${s.regText ? way(s.regTitle||'정기후원',`<div class="prose">${telLinks(s.regText)}</div>`):''}
-        ${s.online ? (()=>{const q=(s.cms||'').match(/<p><a [^>]*><img class="qr" src="([^"]+)" alt="([^"]*)"[^>]*><\/a><\/p>/);const rest=q?s.cms.replace(q[0],''):(s.cms||'');
-          if (!q && rest.startsWith('<p><b>') && rest.includes('</b><br>')) {
-            const apply = `<a class="cms-apply" href="${esc(s.online)}" ${ext}>${esc(s.onlineText||'온라인 신청')}${ic('out','i sm')}</a>`;
-            const steps = rest.replace(/^<p>(<b>.*?<\/b>)<br>/, (_,heading)=>`<p><span class="cms-first">${heading}${apply}</span>`)
-              .replace('<a href="https://cs.kccc.org" target="_blank" rel="noopener">cs.kccc.org</a>로 들어가셔서 ', '');
-            return way(s.cmsTitle||'온라인 후원',`<div class="prose cms">${steps}</div>`);
-          }
-          return way(s.cmsTitle||'온라인 후원',`<div class="cms-go">${q?`<a href="${esc(s.online)}" ${ext} aria-label="${esc(q[2])}">${fixed(q[1],120,q[2],'qr')}</a>`:''}<a class="btn btn-me" href="${esc(s.online)}" ${ext}>${ic('out')}${esc(s.onlineText||'온라인 신청')}</a></div><div class="prose cms">${rest}</div>`)})():''}
+        ${s.online ? (()=>{
+          const apply = `<a class="cms-apply" href="${esc(s.online)}" ${ext}>${esc(s.onlineText||'온라인 신청')}${ic('out','i sm')}</a>`;
+          const body = (s.cms||'').replace('<a href="https://cs.kccc.org" target="_blank" rel="noopener">cs.kccc.org</a>로 들어가셔서 ', '');
+          const first = /^<p>(<b>.*?<\/b>)<br>/;
+          const steps = first.test(body) ? body.replace(first, (_,heading)=>`<p><span class="cms-first">${heading}${apply}</span>`) : apply + body;
+          return way(s.cmsTitle||'온라인 후원',`<div class="prose cms">${steps}</div>`);
+        })():''}
         ${s.acct ? way(s.lumpTitle||'일시후원',`<p class="prose-p">${esc(s.lumpText)}</p><div class="acct"><span><small>${esc(s.bank)}</small><b>${esc(s.acct.replace(/(\d{4})(\d{6})(\d+)/,'$1-$2-$3'))}</b></span><button type="button" class="ibtn solid" data-copy="${esc(s.acct)}" data-toast="${esc(C.ui.copiedAcct)}" aria-label="${esc(C.ui.supCopy)}">${ic('copy')}</button></div>`):''}
       </div>`:''}
     </div></section>`;

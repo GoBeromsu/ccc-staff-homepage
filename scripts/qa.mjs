@@ -127,6 +127,8 @@ for (const v of VIEWS) {
   const shown=await page.evaluate(()=>document.body.innerText);
   if(/\d+\s*쪽/.test(shown) || await page.getByRole('button',{name:/^공유$/}).filter({hasText:'공유'}).count()) fail(v.tag+': 쪽수 표기나 글자 공유 버튼');
   if ((await page.locator('#letter .all-letters').innerText()).trim() !== '편지함') fail(v.tag+': 편지함 명칭 확인');
+  if (await page.locator('.cms .qr,.cms-go').count() || await page.locator('.cms:not(:has(.cms-apply))').count()) fail(v.tag+': CMS 신청 링크 확인');
+  if (await page.locator('.foot-prompts [data-copy]').count() !== 1 || !await page.locator('.foot-prompts').getByText('내 홈페이지 만들기',{exact:true}).count()) fail(v.tag+': 홈페이지 만들기만 표시하세요');
   const homeTabs=await page.locator('#tabs a:visible').allTextContents();
   const recent=await page.locator('#letter [data-read]').evaluateAll(ls=>ls.map(l=>l.dataset.read));
   if(!homeTabs.includes('기도편지') || !await page.locator('#letter .all-letters[href="/letters/"]').isVisible()) fail(v.tag+': 상단 메뉴 또는 편지함 누락');
