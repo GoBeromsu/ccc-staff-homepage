@@ -3,13 +3,16 @@ import { readFileSync, existsSync, readdirSync } from 'node:fs';
 import { join, extname } from 'node:path';
 
 import { root as ROOT, library, digest } from './library.mjs';
-const P = JSON.parse(readFileSync(join(ROOT, 'content/profile.json'), 'utf8'));
+import { decisions, reviewSupport } from './support.mjs';
+let P;
+try { P = JSON.parse(readFileSync(join(ROOT, 'content/profile.json'), 'utf8')); }
+catch { console.error('content/profile.json 형식을 확인하세요. 번호나 원문을 로그에 복사하지 마세요.'); process.exit(1); }
 const CCC = JSON.parse(readFileSync(join(ROOT, 'content/ccc.json'), 'utf8')).ccc;
 const errors = [], warns = [];
 const err = m => errors.push(m), warn = m => warns.push(m);
 
 /* required fields */
-const need = (path, v) => { if (v === undefined || v === null || v === '') err(`profile.json: ${path} 가 비어 있습니다`); };
+const need = (path, v) => { if (typeof v !== 'string' || !v.trim()) err(`profile.json: ${path} 가 비어 있습니다`); };
 need('site.name', P.site?.name); need('site.role', P.site?.role); // Do not invent a tagline just to pass validation.
 need('site.url', P.site?.url); need('site.desc', P.site?.desc);
 need('theme.light.primary', P.theme?.light?.primary);
@@ -22,7 +25,12 @@ for (const label of [P.support?.onlineText, ...[P.ui?.cccBtn,P.ui?.homeLabel,P.u
   if (label && /후원\s*하기|후원\s*사이트|바로가기|사이트\s*열기|문의하기/.test(label)) err('버튼은 행동을 재촉하지 말고 문의·후원 안내처럼 짧게 표시하세요: '+label);
 }
 const hasContact=!!(P.site.email || P.site.phone || P.site.links?.length);
+// A GitHub template copy still contains the live example. A different Git repo must not deploy it.
+const owner=process.env.VERCEL_GIT_REPO_OWNER, slug=process.env.VERCEL_GIT_REPO_SLUG;
+if (owner && slug && (owner+'/'+slug).toLowerCase()!=='goberomsu/ccc-staff-homepage' && /^https:\/\/simjuyeong\.vercel\.app\/?$/i.test(P.site?.url||''))
+  err('예시 운영본을 복제한 저장소입니다. 새 개인 폴더에서 본인 자료만 준비하세요.');
 const sup=P.support;
+try { reviewSupport(sup,decisions()).forEach(err); } catch(e) { err(e.message); }
 if (sup) {
   const mode = sup.mode || 'details';
   if (!['inquiry','plan','details'].includes(mode)) err('후원: null 또는 inquiry / plan / details를 선택하세요.');
@@ -31,13 +39,20 @@ if (sup) {
   if (mode!=='details' && Object.keys(sup).some(k=>!['mode','lead','plan','inquiry','title'].includes(k))) err('사용하지 않는 계좌·CMS 등 상세 필드를 JSON에 남기지 마세요.');
   if (mode==='inquiry' && sup.plan) err('문의 전용에서는 계획을 빼세요.');
   if (mode==='details' && !sup.regText && !sup.online && !sup.acct && !sup.inquiry) err('후원 상세 내역이 없습니다. 필요 없으면 support: null로 두세요.');
+  if (['acct','bank','lumpTitle','lumpText'].some(k=>Object.hasOwn(sup,k))) {
+    if (typeof sup.acct!=='string' || !/^\d+$/.test(sup.acct)) err('계좌번호는 앞의 0을 유지한 숫자 문자열로 입력하세요. 기호 없이 원본과 다시 대조하세요.');
+    if (typeof sup.bank!=='string' || !/\S\s+\S/.test(sup.bank.trim())) err('support.bank에 은행과 예금주를 함께 적으세요. 계좌만 표시할 수 없습니다.');
+  }
+  if ((sup.cms || sup.cmsTitle || sup.onlineText) && !sup.online) err('CMS 안내에는 신청 주소가 필요합니다. 제외한다면 관련 필드도 빼세요.');
+  if (sup.cms && /<img\b|QR\s*코드/i.test(sup.cms)) err('CMS에는 QR 없이 온라인 신청 링크만 둡니다.');
+  if ((sup.regTitle || sup.regPhone) && !sup.regText?.trim()) err('정기후원 안내 본문이 비었습니다. 제외한다면 제목과 번호도 빼세요.');
   if (sup.online && !/^https:\/\//.test(sup.online)) err('후원 주소는 https://로 시작해야 합니다.');
 }
 if (P.site.name !== '심주영' && (P.site.url?.includes('simjuyeong.vercel.app') || P.site.links?.some(l=>l.url?.includes('ju_zero_1115')))) err('예시 주소 또는 연락처를 개인 주소로 바꾸세요.');
 if (P.site.url && !/^https:\/\/[a-z0-9.-]+\/?$/i.test(P.site.url)) err('site.url은 경로 없는 공개 HTTPS 주소입니다.');
 // Guard against accidentally replacing the template with a stand-alone landing page.
 for (const [file, markers] of Object.entries({
-  'site/index.html': ['id="app"', 'id="dock"', 'data-mode-toggle', 'id="tabs"'],
+  'site/index.html': ['id="app"', 'id="dock"', 'data-mode-toggle', 'id="tabs"', 'pretendardvariable-dynamic-subset.min.css'],
   'site/app.js': ['openReader(', 'openSheet(', 'prayerTools', 'foot-prompts', 'paintMode('],
   'site/styles.css': ['.hero-photo', '.dock', '.sec-ccc']
 })) {
@@ -101,7 +116,7 @@ function hasGps(b) {
 const walk = d => existsSync(d) ? readdirSync(d, { withFileTypes: true }).flatMap(e => e.isDirectory() ? walk(join(d, e.name)) : [join(d, e.name)]) : [];
 const media = [...walk(join(ROOT, 'site/img')), ...walk(join(ROOT, 'letters'))].filter(f => ['.jpg', '.jpeg', '.png', '.webp'].includes(extname(f).toLowerCase()));
 for (const f of media) {
-  const b = readFileSync(f), rel = f.slice(ROOT.length);
+  const b = readFileSync(f), rel = f.slice(ROOT.length).replaceAll('\\','/');
   if (hasGps(b)) err(`${rel}: 위치정보(GPS)가 있습니다. 발행을 멈추고 공개 가능한 원본을 요청하세요.`);
   const kb = b.length / 1024;
   if (rel.startsWith('letters/') && !rel.endsWith('/og.jpg')) {
@@ -119,6 +134,7 @@ try {
   for (const issue of all) {
     if(hashes.has(issue.contentHash)) err(issue.id+': 동일한 편지 파일이 이미 있습니다.');
     hashes.add(issue.contentHash);
+    if (issue.pages.length && !issue.body.trim() && issue.meta.imageOnly!=='true') warn(issue.id+': 기존 이미지 전용 편지입니다. 원문·확인 기록을 임의로 고치지 마세요.');
     if(P.site.name!=='심주영' && (issue.body+JSON.stringify(issue.meta)).includes('심주영')) err(issue.id+': 예시 편지를 확인하세요.');
   }
 } catch(e) { err(e.message); }

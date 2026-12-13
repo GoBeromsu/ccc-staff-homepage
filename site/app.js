@@ -226,7 +226,7 @@
           const steps = first.test(body) ? body.replace(first, (_,heading)=>`<p><span class="cms-first">${heading}${apply}</span>`) : apply + body;
           return way(s.cmsTitle||'온라인 후원',`<div class="prose cms">${steps}</div>`);
         })():''}
-        ${s.acct ? way(s.lumpTitle||'일시후원',`<p class="prose-p">${esc(s.lumpText)}</p><div class="acct"><span><small>${esc(s.bank)}</small><b>${esc(s.acct.replace(/(\d{4})(\d{6})(\d+)/,'$1-$2-$3'))}</b></span><button type="button" class="ibtn solid" data-copy="${esc(s.acct)}" data-toast="${esc(C.ui.copiedAcct)}" aria-label="${esc(C.ui.supCopy)}">${ic('copy')}</button></div>`):''}
+        ${s.acct ? way(s.lumpTitle||'일시불 후원',`${s.lumpText ? `<p class="prose-p">${esc(s.lumpText)}</p>` : ''}<div class="acct"><span><small>${esc(s.bank)}</small><b>${esc(s.bank.startsWith('우리은행') ? s.acct.replace(/^(\d{4})(\d{6})(\d{4})$/,'$1-$2-$3') : s.acct)}</b></span><button type="button" class="ibtn solid" data-copy="${esc(s.acct)}" data-toast="${esc(C.ui.copiedAcct)}" aria-label="${esc(C.ui.supCopy)}">${ic('copy')}</button></div>`):''}
       </div>`:''}
     </div></section>`;
   };

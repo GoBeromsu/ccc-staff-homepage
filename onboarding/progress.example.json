@@ -56,7 +56,7 @@
     {
       "id": "support",
       "title": "본인 요청이 없으면 생략",
-      "check": "먼저 묻거나 권하지 않음. 기본 support: null. 요청 시 inquiry는 문의처, plan은 기간과 계획, details는 승인한 안내만 사용",
+      "check": "먼저 묻거나 권하지 않음. 기본 support: null. 상세 안내를 요청했다면 전화·CMS·일시불을 각각 원본, 허락, 화면과 대조. 번호를 기록하지 않고 guide.mjs --ready 확인",
       "done": false,
       "evidence": ""
     },
@@ -70,7 +70,7 @@
     {
       "id": "letters",
       "title": "첫 기도편지 (선택)",
-      "check": "없으면 빈 편지함. 발행일과 중복 확인 후 한 통만 원본 그대로 로컬 검토. format: plain, preview: text. 기존 주소 유지",
+      "check": "없으면 빈 편지함. 발행일과 중복 확인 후 한 통만 원본 그대로 로컬 검토. format: plain, preview: text. 이미지 편지는 글 보기까지 확인하고 qa.mjs --draft 날짜로 검사. 기존 주소 유지",
       "done": false,
       "evidence": ""
     },

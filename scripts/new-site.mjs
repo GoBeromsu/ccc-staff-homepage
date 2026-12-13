@@ -135,7 +135,7 @@ function create({ base, missing, path }, files) {
     for (const dir of dirs.reverse()) { try { rmdirSync(dir); } catch {} }
     throw error;
   }
-  console.log(`새 홈페이지 폴더를 만들었습니다: ${path}\ncontent/profile.json에 본인 정보를 입력하세요.`);
+  console.log(`새 홈페이지 폴더를 만들었습니다: ${path}\n이제 이 개인 폴더로 이동하고 node scripts/guide.mjs 를 실행하세요. 공용 원본은 수정하지 마세요.`);
 }
 
 try {

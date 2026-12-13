@@ -27,9 +27,13 @@ function main() {
   if (!existsSync(draft)) throw Error('먼저 new로 초안을 만드세요.');
   const x=inspectLetter(draft,id,true);
   if (!x.meta.title || !x.meta.kind) throw Error('초안 머리말에 title과 kind를 적으세요.');
+  if (x.meta.imageOnly !== undefined && x.meta.imageOnly !== 'true') throw Error('imageOnly는 이미지로만 공개하겠다고 지정했을 때만 true로 적으세요.');
+  if (x.meta.imageOnly === 'true' && (!x.pages.length || x.body.trim())) throw Error('imageOnly와 실제 이미지·본문 구성이 다릅니다.');
+  if (x.pages.length && !x.body.trim() && x.meta.imageOnly !== 'true') throw Error('글 보기가 빠졌습니다. 원문 또는 대조한 전사본을 넣으세요. 본인이 이미지로만 공개하기로 한 경우에만 imageOnly: true를 사용하세요.');
   const duplicate=current.find(y=>y.fingerprint===x.fingerprint || y.contentHash===x.contentHash);
   if (duplicate) throw Error(`${duplicate.id}의 편지와 파일 내용이 같습니다. 중복 발행하지 않았습니다.`);
   console.log(`${id} · ${x.meta.kind} · ${x.meta.title}\n공개할 파일: ${x.input.join(', ')}\n카카오: ${x.meta.cardTitle||x.meta.title} / ${x.meta.summary||'날짜와 종류만'} / ${x.meta.preview==='cover'?'첫 쪽 포함':'글자만'}\n기존 ${current.length}통은 유지합니다.`);
+  console.log('읽기 방식: '+[x.pages.length?'편지지':'',x.body.trim()?'글':''].filter(Boolean).join(' + '));
   if (op==='review') return console.log('공개 전 원문·사진·말씀·후원 정보·미리보기 동의를 확인하세요.');
   if (arg!=='--approved') throw Error('본인 공개 승인 후에만 --approved를 사용하세요.');
   const temp=mkdtempSync(join(local,'issue-'));

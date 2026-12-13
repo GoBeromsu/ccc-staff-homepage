@@ -6,12 +6,14 @@
 
 ## 처음이라면
 
-GitHub를 쓴다면 [Fork로 시작](https://github.com/GoBeromsu/ccc-staff-homepage/fork)할 수 있습니다. 공용 코드를 고치거나 업데이트를 따라갈 때 편합니다. **공개 Fork에 개인 자료를 올리지 마세요.** [내 홈페이지 분리하기](docs/ACCOUNTS.md#fork로-시작하기)
+처음이라면 아래 문장 하나로 시작하세요. 이미 홈페이지가 있다면 **내 작업 폴더**에서 [편지만 추가](#새-편지-올리기)하거나 [원하는 부분만 수정](docs/PROMPTS.md)하세요.
+
+이 저장소는 실제 예시 사이트입니다. **Fork나 Use this template을 눌러도 예시 사진과 편지가 남습니다.** 복사본을 바로 배포하지 마세요. AI가 예시와 분리한 개인 폴더를 만들고, 공개할 때 내 비공개 저장소에 연결합니다. [코드 업데이트용 Fork는 선택입니다.](docs/ACCOUNTS.md#fork로-시작하기)
 
 **1. 아래 문장을 복사하세요.** Claude Code, Codex, Antigravity, Aside처럼 파일을 열고 고칠 수 있는 AI에 붙여 넣으세요.
 
 ```text
-이 템플릿을 받아 온보딩을 진행해 줘.
+AGENTS.md부터 읽고 내 홈페이지를 만들어 줘. 하나씩 묻고 공개 전에 먼저 보여 줘.
 https://github.com/GoBeromsu/ccc-staff-homepage
 ```
 
@@ -26,7 +28,7 @@ https://github.com/GoBeromsu/ccc-staff-homepage
 기존 홈페이지 폴더나 개인 저장소를 열고, 직접 쓴 글이나 순서대로 놓은 쪽별 이미지와 함께 아래 문장을 보내세요. 다시 가입할 필요는 없습니다.
 
 ```text
-첨부한 기도편지 한 통만 원본 그대로 추가해 줘.
+기도편지 한 통만 추가해 줘. 원본 이미지는 유지하고 글도 그대로 옮겨서 공개 전에 보여 줘.
 ```
 
 공개 후에는 내 홈페이지의 **편지 한 통 주소**나 **편지함 주소**를 골라 보내세요. 자동으로 발송하지 않습니다. [한 통 예시](https://simjuyeong.vercel.app/letters/2026-12/) · [편지함 예시](https://simjuyeong.vercel.app/letters/)
@@ -42,6 +44,7 @@ https://github.com/GoBeromsu/ccc-staff-homepage
 <details><summary>에이전트와 개발자를 위한 안내</summary>
 
 - [공통 규칙](AGENTS.md) · [Claude Code](CLAUDE.md) · [계정 연결](docs/ACCOUNTS.md) · [편지 운영](docs/LETTERS.md) · [화면](docs/DESIGN.md) · [사진](docs/MEDIA.md)
+- 먼저 `node scripts/guide.mjs`로 예시·개인 폴더와 다음 질문을 확인합니다. 이 명령은 읽기 전용입니다.
 - 새 홈페이지에만 `node scripts/new-site.mjs ../my-homepage`를 실행합니다. 공용 저장소는 심주영 간사 홈페이지와 연결돼 있습니다. 개인 자료는 새 개인 폴더에서만 다루고, 예시를 그대로 배포하지 마세요.
 - `content/profile.json`은 공개 프로필, `content/ccc.json`은 공통 소개, `letters/<발행일>/`은 공개한 한 통, `site/`는 화면 원본입니다. `.private/`는 로컬 전용입니다. 비공개 저장소도 배포한 페이지는 누구나 읽을 수 있습니다.
 - 빌드: `node scripts/build.mjs`. 검증: `node scripts/test.mjs`, `node scripts/prepare.mjs`, `node scripts/qa.mjs`. 결과물 `dist/`는 직접 고치지 않습니다.
