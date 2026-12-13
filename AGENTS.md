@@ -25,7 +25,7 @@
 ## 3. 실행과 완료 기준
 
 - `.private/context.json`([예시](onboarding/context.example.json))과 `onboarding/progress.json`([예시](onboarding/progress.example.json))은 로컬 전용이다. 결정과 남은 질문만 기록하고 비공개 원문, 비밀번호, 인증번호, 키는 적지 않는다. 새 기기에서는 공개 자료와 본인 확인으로 재개한다.
-- `site/`, `scripts/`, `vercel.json`, `content/ccc.json`을 유지한다. 단일 HTML로 대체하거나 예시 인물의 자료를 복제하지 않는다. [화면 기준](docs/DESIGN.md)에 따라 홈에는 최신 기도편지를 최대 3통, `/letters/`에는 전체를 최신순으로 둔다. 전체 편지함 공유는 이 주소만 쓴다. 모든 화면 폭에서 홈과 편지함의 고정 상단 메뉴를 유지한다. Message Rail로 대체하지 않는다. 펼침 버튼은 해당 내용 아래 가운데에 두고 키보드와 화면 낭독기로 확인한다.
+- `site/`, `scripts/`, `vercel.json`, `content/ccc.json`을 유지한다. 단일 HTML로 대체하거나 예시 인물의 자료를 복제하지 않는다. [화면 기준](docs/DESIGN.md)에 따라 홈에는 최신 기도편지를 최대 3통, `/letters/`에는 전체를 최신순으로 둔다. 편지함 공유는 이 주소만 쓴다. 모든 화면 폭에서 홈과 편지함의 고정 상단 메뉴를 유지한다. Message Rail로 대체하지 않는다. 펼침 버튼은 해당 내용 아래 가운데에 두고 키보드와 화면 낭독기로 확인한다.
 - 초안 한 통은 `node scripts/preview.mjs <날짜>`로 로컬에서 본다. 승인 후 `node scripts/prepare.mjs`(신규·전반 수정) 또는 `node scripts/prepare.mjs <날짜>`(한 통), `node scripts/qa.mjs`, `node scripts/test.mjs`로 확인한다. [검사 환경](docs/LETTERS.md#검사-환경)을 참고한다. 원문 검증에 실패하면 멈춘다. `original.sha256`을 임의로 만들거나 지우거나 갱신하지 않는다.
 - **공개 전** 로컬에서 실제 화면, 공유 미리보기, 제외한 항목, 대상 주소와 변경 범위를 보여 드린다. 같은 범위는 반복 승인받지 않는다. [계정 연결과 배포](docs/ACCOUNTS.md)는 허락받은 대상에만 한다. `git add .` 대신 공개할 파일만 선별한다. 로그인·비용·권한 승인은 본인이 한다.
 - 배포 후 `node scripts/verify.mjs --live [날짜]`와 `node scripts/qa.mjs https://실제주소/`를 실행한다. 홈·`/letters/`·`/letters/<날짜>/`와 기존 주소를 직접 연다. 실제 휴대폰 확인과 카카오 수신은 관찰한 범위만 보고한다. 발송·구독·정기 실행·유료 신청은 별도 요청 없이 하지 않는다.

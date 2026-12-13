@@ -232,7 +232,7 @@ details[open] > summary .pm{transform:rotate(45deg)}
 .ways{margin-top:24px;border-top:1px solid var(--line)}
 .way .btn{margin:0 0 20px}
 .cms .qr{width:132px;height:auto;border-radius:12px;background:#fff;padding:6px;float:right;margin:0 0 10px 14px}
-@media (hover:none) and (pointer:coarse){.cms p:has(.qr),.cms p:last-child{display:none}}
+@media (hover:none) and (pointer:coarse){.cms p:has(.qr),.cms-go:has(.qr) + .cms p:last-child{display:none}}
 .acct{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:12px 0 20px;padding:14px 10px 14px 18px;border-radius:var(--r-sm);background:var(--card)}
 .acct small{display:block;font-size:14px;color:var(--soft)}
 .acct b{display:block;font-size:20px;letter-spacing:.01em;font-variant-numeric:tabular-nums}
@@ -854,3 +854,7 @@ a.work-btn:hover b{color:var(--accent)}
 @media(min-width:860px){.hero:not(.uncropped) .hero-photo{max-width:min(var(--portrait-limit,100%),400px)}}
 .hero-photo.has-focus img{object-position:var(--focus)}
 @media(max-width:859px){.hero-photo.has-focus img{object-position:var(--focus-m,var(--focus))}}
+
+.cms-first{display:flex;align-items:center;justify-content:space-between;gap:4px 10px;flex-wrap:wrap}
+.cms .cms-apply{display:inline-flex;align-items:center;gap:5px;min-height:44px;font-size:15px;font-weight:700;color:var(--me);text-decoration:none;white-space:nowrap}
+.cms .cms-apply:hover,.cms .cms-apply:focus-visible{text-decoration:underline;text-underline-offset:4px}

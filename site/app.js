@@ -172,7 +172,7 @@
       <header class="sec-head"><h2 class="sec-title" id="letters-heading">기도편지</h2></header>
       ${LS.length ? issueList(LS.slice(0,3)) : '<p class="empty-archive">아직 공개된 기도편지가 없습니다.</p>'}
       <div class="mailbox-row">
-        <a class="all-letters" href="/letters/">${ic('pages')}<b>전체 편지함</b>${ic('chev')}</a>
+        <a class="all-letters" href="/letters/">${ic('pages')}<b>편지함</b>${ic('chev')}</a>
       </div>
     </div>
   </section>`;
@@ -219,7 +219,14 @@
       ${inquiry() ? `<div class="direct-contacts">${directContacts()}</div>`:''}
       ${detailed ? `<div class="ways">
         ${s.regText ? way(s.regTitle||'정기후원',`<div class="prose">${telLinks(s.regText)}</div>`):''}
-        ${s.online ? (()=>{const q=(s.cms||'').match(/<p><a [^>]*><img class="qr" src="([^"]+)" alt="([^"]*)"[^>]*><\/a><\/p>/);const rest=q?s.cms.replace(q[0],''):(s.cms||'');return way(s.cmsTitle||'온라인 후원',`<div class="cms-go">${q?`<a href="${esc(s.online)}" ${ext} aria-label="${esc(q[2])}">${fixed(q[1],120,q[2],'qr')}</a>`:''}<a class="btn btn-me" href="${esc(s.online)}" ${ext}>${ic('out')}${esc(s.onlineText||'온라인 신청')}</a></div><div class="prose cms">${rest}</div>`)})():''}
+        ${s.online ? (()=>{const q=(s.cms||'').match(/<p><a [^>]*><img class="qr" src="([^"]+)" alt="([^"]*)"[^>]*><\/a><\/p>/);const rest=q?s.cms.replace(q[0],''):(s.cms||'');
+          if (!q && rest.startsWith('<p><b>') && rest.includes('</b><br>')) {
+            const apply = `<a class="cms-apply" href="${esc(s.online)}" ${ext}>${esc(s.onlineText||'온라인 신청')}${ic('out','i sm')}</a>`;
+            const steps = rest.replace(/^<p>(<b>.*?<\/b>)<br>/, (_,heading)=>`<p><span class="cms-first">${heading}${apply}</span>`)
+              .replace('<a href="https://cs.kccc.org" target="_blank" rel="noopener">cs.kccc.org</a>로 들어가셔서 ', '');
+            return way(s.cmsTitle||'온라인 후원',`<div class="prose cms">${steps}</div>`);
+          }
+          return way(s.cmsTitle||'온라인 후원',`<div class="cms-go">${q?`<a href="${esc(s.online)}" ${ext} aria-label="${esc(q[2])}">${fixed(q[1],120,q[2],'qr')}</a>`:''}<a class="btn btn-me" href="${esc(s.online)}" ${ext}>${ic('out')}${esc(s.onlineText||'온라인 신청')}</a></div><div class="prose cms">${rest}</div>`)})():''}
         ${s.acct ? way(s.lumpTitle||'일시후원',`<p class="prose-p">${esc(s.lumpText)}</p><div class="acct"><span><small>${esc(s.bank)}</small><b>${esc(s.acct.replace(/(\d{4})(\d{6})(\d+)/,'$1-$2-$3'))}</b></span><button type="button" class="ibtn solid" data-copy="${esc(s.acct)}" data-toast="${esc(C.ui.copiedAcct)}" aria-label="${esc(C.ui.supCopy)}">${ic('copy')}</button></div>`):''}
       </div>`:''}
     </div></section>`;
@@ -757,8 +764,8 @@
       document.body.classList.add('archive-page');
       const home=$('.mark');home.href='/';home.setAttribute('aria-label',C.site.name+' 홈'); sectionTabs(); $('#dock').hidden=true;
       const shareButton=$('[data-share]');
-      shareButton.setAttribute('aria-label','전체 편지함 공유');
-      shareButton.before(document.createRange().createContextualFragment(action('copy','전체 편지함 링크 복사',`data-copy="${location.origin}${archivePath}" data-toast="${esc(C.ui.copiedLink)}"`)));
+      shareButton.setAttribute('aria-label','편지함 공유');
+      shareButton.before(document.createRange().createContextualFragment(action('copy','편지함 링크 복사',`data-copy="${location.origin}${archivePath}" data-toast="${esc(C.ui.copiedLink)}"`)));
       $('#app').innerHTML=archive();
       messageRail(LS.map(x=>({el:document.getElementById('issue-'+x.id),label:x.date,detail:x.title})));
       if (!lid && q.has('kind')) history.replaceState(null,'',archivePath);

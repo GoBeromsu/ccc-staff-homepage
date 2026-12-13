@@ -126,9 +126,10 @@ for (const v of VIEWS) {
   // interactions (phone light only)
   const shown=await page.evaluate(()=>document.body.innerText);
   if(/\d+\s*쪽/.test(shown) || await page.getByRole('button',{name:/^공유$/}).filter({hasText:'공유'}).count()) fail(v.tag+': 쪽수 표기나 글자 공유 버튼');
+  if ((await page.locator('#letter .all-letters').innerText()).trim() !== '편지함') fail(v.tag+': 편지함 명칭 확인');
   const homeTabs=await page.locator('#tabs a:visible').allTextContents();
   const recent=await page.locator('#letter [data-read]').evaluateAll(ls=>ls.map(l=>l.dataset.read));
-  if(!homeTabs.includes('기도편지') || !await page.locator('#letter .all-letters[href="/letters/"]').isVisible()) fail(v.tag+': 상단 메뉴 또는 전체 편지함 누락');
+  if(!homeTabs.includes('기도편지') || !await page.locator('#letter .all-letters[href="/letters/"]').isVisible()) fail(v.tag+': 상단 메뉴 또는 편지함 누락');
   if(!await page.locator('.community-links a[href^="mailto:gobeumsu@gmail.com?"]').isVisible() || await page.locator('#i-star,.calling-source,.verse-source').count()) fail(v.tag+': 제작 메일 또는 비공개 표시 확인');
   if (v.tag === 'phone-390') {
     const tryOpen = async (sel, opened, label) => {
