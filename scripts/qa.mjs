@@ -234,7 +234,7 @@ for (const v of VIEWS) {
     await page.keyboard.press('Escape');await page.waitForURL(/\/letters\/$/);
     if(await page.locator('[data-kind],.archive-filter,.issue-kinds').count())fail(v.tag+': 불필요한 편지 분류');
     await page.goto(new URL(path,url).href,{waitUntil:'domcontentloaded'});await page.waitForSelector('.reader.on');
-    if(await page.locator('.pg-in img').count() && !await page.locator('.pg-in img').evaluateAll(imgs=>imgs.every(i=>!i.srcset && new URL(i.src).pathname.startsWith('/letters/') && getComputedStyle(i).objectFit==='contain')))fail(v.tag+': 원본 기도편지 대신 가공본이 표시됩니다');
+    if(await page.locator('.pg-in img').count() && !await page.locator('.pg-in img').evaluateAll(imgs=>imgs.every(i=>{const u=new URL(i.currentSrc||i.src),own=u.pathname==='/_vercel/image'?u.searchParams.get('url'):u.pathname,full=i.dataset.full||own;return own===full&&full.startsWith('/letters/')&&(!i.srcset||!!i.dataset.full)&&getComputedStyle(i).objectFit==='contain'})))fail(v.tag+': 원본 기도편지 대신 가공본이 표시됩니다');
     const letter=await page.evaluate(async()=>{
       const list=await (await fetch('/letters.json')).json();
       const issue=list.find(l=>location.pathname==='/letters/'+l.id+'/');

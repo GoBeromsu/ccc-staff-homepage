@@ -47,7 +47,12 @@
   const abs = u => /^(https?:)?\/\//.test(u) ? u : '/' + u.replace(/^\//, '');
   // Letter pages: read a resized copy, zoom swaps in the untouched original file.
   const PW = [640, 960, 1280, 1920];
-  const pageImg = p => sharedArt(p) ? `src="${esc(opt(abs(p), 1280, 85))}" srcset="${PW.map(x => `${esc(opt(abs(p), x, 85))} ${x}w`).join(', ')}" sizes="(min-width:860px) 900px, 100vw" data-full="${esc(p)}"` : `src="${esc(p)}"`;
+  const pageImg = (p, ow) => {
+    if (!sharedArt(p)) return `src="${esc(p)}"`;
+    // up to the first size that covers the original: a light AVIF/WebP copy even on 3x phones, never 1920 for a small scan
+    const top = PW.find(x => x >= (ow || 1280)) || PW.at(-1), ws = PW.filter(x => x <= top);
+    return `src="${esc(opt(abs(p), ws.at(-1), 85))}" srcset="${ws.map(x => `${esc(opt(abs(p), x, 85))} ${x}w`).join(', ')}" sizes="(min-width:860px) 900px, 100vw" data-full="${esc(p)}"`;
+  };
   const pic = (u, { ws = [480, 960], sizes = '100vw', alt = '', cls = '', eager = false, w = '', h = '' } = {}) =>
     `<img class="fade ${cls}" src="${esc(sharedArt(u) ? opt(abs(u), ws[0]) : abs(u))}"${sharedArt(u) ? ` srcset="${ws.map(x => `${opt(abs(u), x)} ${x}w`).join(', ')}" sizes="${sizes}"` : ''} alt="${esc(alt)}"${w ? ` width="${w}" height="${h}"` : ''}${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">`;
 
@@ -397,7 +402,7 @@
     document.title=L.title.includes(C.site.name) ? L.title : L.title+' · '+C.site.name;
     $('#reader-title').textContent = shortTitle(L);
     $('#reader-date').textContent = L.date;
-    track.innerHTML = L.pages.map((p, i) => `<div class="pg" data-i="${i}"><div class="pg-in"><img ${pageImg(p)} alt="${esc(L.date)} ${esc(L.kind)} ${i + 1}쪽" decoding="async" ${i ? (i > 1 ? 'loading="lazy"' : '') : 'fetchpriority="high"'} draggable="false"></div></div>`).join('') + (L.pages.length ? endCard(L) : '');
+    track.innerHTML = L.pages.map((p, i) => `<div class="pg" data-i="${i}"><div class="pg-in"><img ${pageImg(p, (L.widths || [])[i])} alt="${esc(L.date)} ${esc(L.kind)} ${i + 1}쪽" decoding="async" ${i ? (i > 1 ? 'loading="lazy"' : '') : 'fetchpriority="high"'} draggable="false"></div></div>`).join('') + (L.pages.length ? endCard(L) : '');
     thumbs.innerHTML = L.pages.map((p, i) => `<button type="button" data-rd-go="${i}" aria-label="${i + 1}쪽"><img src="${esc(sharedArt(p) ? opt(abs(p), 160) : p)}" alt="" loading="lazy" decoding="async"></button>`).join('');
     $('#rd-total').textContent = L.pages.length;
     $('#rd-text').innerHTML = renderText(L);

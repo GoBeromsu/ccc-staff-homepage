@@ -143,7 +143,9 @@ for (const { id, meta, body, pages } of issues) {
   letters.push({ id, y, m, d: d || null, date, kind, title: meta.title || date+' '+kind,
     label: meta.label || '', summary:meta.summary || '', cardTitle:meta.cardTitle || '',
     preview:meta.preview || 'text', ratio:w/h,
-    hasText:!!body.trim(), pages:pages.map(p => '/letters/'+id+'/'+p), ...(meta.format === 'plain'
+    hasText:!!body.trim(), pages:pages.map(p => '/letters/'+id+'/'+p),
+    // original pixel widths: the reader never asks the image service for a copy wider than the file
+    widths:pages.map(p => (imgSize(join(dir,p)) || [0])[0]), ...(meta.format === 'plain'
       ? {intro:body ? '<div class="original-text">'+esc(body)+'</div>' : '', body:'', figs:[], prayers:[], prayTitle:'', prayLead:''}
       : parseLetter(body)) });
 }
