@@ -4,6 +4,8 @@
   const $ = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => [...r.querySelectorAll(s)];
   const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  // Keep a word, its (parenthesis) and the particle after it on one line: "운동(SLM)에" never splits. Text is unchanged.
+  const nb = html => String(html).replace(/([^\s<>()]*\((?:[^\s<>()]|<[^>]*>)+\)[^\s<>]*)|(<[^>]*>)/g, (m, w, tag) => tag || `<span class="nw">${w}</span>`);
   const ic = (n, c = 'i') => `<svg class="${c}" aria-hidden="true"><use href="#i-${n}"/></svg>`;
   const ext = 'target="_blank" rel="noopener"';
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -76,7 +78,7 @@
     <div class="hero-text">
       <p class="hero-role">${esc(orgPath())}</p>${C.org?.status?`<p class="hero-status">${esc(C.org.status)}</p>`:''}
       <h1 class="hero-name">${esc(C.site.name)}</h1>
-      ${C.site.tagline ? `<p class="hero-tag"><span>${esc(C.site.tagline)}</span></p>` : ''}
+      ${C.site.tagline ? `<p class="hero-tag"><span>${nb(esc(C.site.tagline))}</span></p>` : ''}
     </div>
   </section>`;
 
@@ -96,8 +98,8 @@
         <h2 class="logo-title">${s.logo ? fixed(s.logo, 40, s.name) : `<span class="ministry-name">${esc(s.name)}</span>`}</h2>
         <div class="social">${linkBtns(s.links)}</div>
       </header>
-      ${s.lead ? `<p class="sec-lead reveal">${esc(s.lead)}</p>` : ''}
-      ${s.note ? `<p class="note reveal">${s.note}</p>` : ''}
+      ${s.lead ? `<p class="sec-lead reveal">${nb(esc(s.lead))}</p>` : ''}
+      ${s.note ? `<p class="note reveal">${nb(s.note)}</p>` : ''}
       ${s.book?.length?`<div class="album-actions"><button type="button" class="btn btn-me" data-sheet="intro">사역 소개서</button></div>`:''}
       ${s.works?.length && s.worksTitle ? `<h3 class="h3">${esc(s.worksTitle)}</h3>`:''}
       <ul class="works" role="list" style="--frame:${frame((s.works||[]).map(w=>w.photos[0]))}">${(s.works||[]).map(workCard).join('')}</ul>
@@ -137,7 +139,7 @@
     // Collapse only when the testimony is long on this screen; the text itself is never changed.
     return `<section class="sec sec-calling" id="calling" data-theme="me"><div class="wrap narrow">
       ${head('calling')}
-      ${k.lead ? `<p class="sec-lead reveal">${esc(k.lead)}</p>` : ''}
+      ${k.lead ? `<p class="sec-lead reveal">${nb(esc(k.lead))}</p>` : ''}
       ${k.motto ? `<figure class="motto reveal"><blockquote>${esc(k.motto)}</blockquote>${k.mottoLabel ? `<figcaption>${esc(k.mottoLabel)}</figcaption>` : ''}</figure>` : ''}
       <div class="prose fold" id="calling-body" data-open="true">${k.body}</div>
       <button type="button" class="readon" hidden data-fold="calling-body" aria-controls="calling-body" aria-expanded="false" aria-label="부르심 전체 펼치기">${ic('down')}</button>
@@ -201,7 +203,7 @@
   <section class="sec sec-vine" id="vine" data-theme="me">
     <div class="wrap narrow">
       ${head('vine')}
-      <p class="sec-lead reveal">${esc(v.lead)}</p>
+      <p class="sec-lead reveal">${nb(esc(v.lead))}</p>
       ${v.verse && v.verseRef ? `<figure class="verse reveal"><blockquote>${esc(v.verse)}</blockquote><figcaption>${esc(v.verseRef)}</figcaption></figure>` : ''}
       <ol class="flow" role="list">${(v.points||[]).map((p, i) => `<li class="reveal" style="--d:${i * 60}ms"><p class="flow-k">${esc(p.k)} <b>${esc(p.t)}</b></p><p class="flow-d">${esc(p.d)}</p></li>`).join('')}</ol>
       ${v.med ? `<details class="disclose reveal"><summary><span>${esc(v.medTitle)}</span>${ic('plus', 'i pm')}</summary><div class="prose">${v.med}</div></details>`:''}
@@ -221,7 +223,7 @@
     const way=(title,html)=>`<details class="way reveal"><summary><span>${esc(title)}</span>${ic('plus','i pm')}</summary>${html}</details>`;
     return `<section class="sec sec-support" id="support" data-theme="me"><div class="wrap narrow">
       ${head('support',`<h2 class="sec-title">${esc(s.title||supportLabel())}</h2>`)}
-      ${s.lead ? `<p class="sec-lead reveal">${esc(s.lead)}</p>`:''}
+      ${s.lead ? `<p class="sec-lead reveal">${nb(esc(s.lead))}</p>`:''}
       ${s.intro && detailed ? `<div class="prose reveal">${s.intro}</div>`:''}
       ${s.plan ? `<article class="fund-plan"><b>${esc(s.plan.period)}</b><p>${esc(s.plan.text)}</p></article>`:''}
       ${inquiry() ? `<div class="direct-contacts">${directContacts()}</div>`:''}

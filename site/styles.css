@@ -652,6 +652,7 @@ body{font-size:16.5px;line-height:1.75;font-feature-settings:'ss06' 0}
 
 /* ---- line breaks: no lone word on the last line; links break only at slashes ---- */
 h1,h2,h3,h4,.sec-title,.h3,.h4,.h5,.make-t,.lt-title,.flow-k,.sheet-head h2,.hero-tag span{text-wrap:balance}
+.hero-tag{text-wrap:balance}.sec-lead,.note{text-wrap:pretty}.nw{white-space:nowrap}
 p,li,dd,figcaption,.sec-lead,.prose p,.make-l{text-wrap:pretty}
 .make-p{overflow-wrap:break-word}
 .make-p .nw{white-space:nowrap}
