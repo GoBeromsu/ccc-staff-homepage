@@ -1,7 +1,7 @@
 // Rendered-page QA: opens the built site in Chrome at phone and desktop widths, light and dark,
 // and fails on what a person would notice: overflow, tiny text, blurry or broken images, console errors,
 // missing alt text, and interactions that do not open.
-// Needs Google Chrome and playwright-core:  npm i -D playwright-core
+// Needs Google Chrome and playwright-core:  npm i --no-save --package-lock=false playwright-core
 // Usage:  node scripts/build.mjs && node scripts/qa.mjs [url]     (default: serves dist/ itself)
 // Writes screen-by-screen screenshots to qa/ so a reviewer (person or a separate agent) can look at them.
 import { createServer } from 'node:http';
@@ -12,7 +12,7 @@ import { createRequire } from 'node:module';
 import { root as ROOT, validDate } from './library.mjs';
 const require = createRequire(import.meta.url);
 let chromium;
-try { ({ chromium } = require('playwright-core')); } catch { console.error('playwright-core 가 없습니다: npm i -D playwright-core'); process.exit(2); }
+try { ({ chromium } = require('playwright-core')); } catch { console.error('playwright-core 가 없습니다: npm i --no-save --package-lock=false playwright-core'); process.exit(2); }
 const CHROME = process.env.CHROME_PATH || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', 'C:/Program Files/Google/Chrome/Application/chrome.exe'].find(existsSync);
 
 /* serve dist/ unless a URL is given */

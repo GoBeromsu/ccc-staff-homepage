@@ -221,7 +221,7 @@ async function main() {
     highlight: color(theme?.light?.highlight, '#EEF530'), badge: color(ministry?.color?.base, '#eee') };
   let chromium;
   try { ({ chromium } = createRequire(import.meta.url)('playwright-core')); }
-  catch { throw Error('playwright-core 가 없습니다. npm i -D playwright-core 후 다시 실행하세요.'); }
+  catch { throw Error('playwright-core 가 없습니다. npm i --no-save --package-lock=false playwright-core 후 다시 실행하세요.'); }
   const chrome = process.env.CHROME_PATH || ['/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', 'C:/Program Files/Google/Chrome/Application/chrome.exe'].find(existsSync);
   const browser = await chromium.launch(chrome ? { executablePath: chrome } : {});
   try {

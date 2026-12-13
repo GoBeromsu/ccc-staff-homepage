@@ -140,7 +140,7 @@ function test() {
   save(); const checked=run('guide',['--ready']);
   assert(!checked.includes(profile.support.acct) && !checked.includes(secret));
   record({...choices,account:'omit'});run('check',[],/제외하기로/);
-  record({...choices,account:'pending'});run('check',[],/미결정/);
+  record({...choices,account:'pending'});run('check',[],/확인 대기\(pending\)/);
   record(choices);profile.support.acct=1234;save();run('check',[],/숫자 문자열/);
   profile.support.acct='00000000000000';profile.support.cms='<p>QR 코드</p>';save();run('check',[],/QR/);
   profile.support=null;record('off');save();

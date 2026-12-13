@@ -21,7 +21,7 @@ https://github.com/GoBeromsu/ccc-staff-homepage
 
 ### 1. 새 사이트인지 구분
 
-[AGENTS.md](../AGENTS.md)를 읽는다. 이미 운영 중이라면 개인 폴더의 이름·주소·연결을 대조하고 요청한 작업만 한다. 신규라면 받은 GitHub 주소의 저장소 전체를 내려받고 그 안에서 아래 순서로 진행한다. Fork와 Use this template도 예시 소스다.
+[AGENTS.md](../AGENTS.md)를 읽는다. 이미 운영 중이라면 개인 폴더의 이름·주소·연결을 대조하고 요청한 작업만 한다. 신규라면 받은 GitHub 주소의 저장소 전체를 내려받는다. 내려받은 원본에서는 아래 첫 두 줄만 실행하고, 개인 폴더를 만든 뒤에는 그 폴더에서만 진행한다. Fork와 Use this template도 예시 소스다.
 
 ```sh
 node scripts/guide.mjs
@@ -86,12 +86,12 @@ node scripts/guide.mjs
 { "publicDecisions": { "support": { "regular": "omit", "cms": "publish", "account": "pending" } } }
 ```
 
-`publish`는 확인된 공개, `omit`은 미요청·제외, `pending`은 확인 대기다. 대기 중에는 공개하지 않는다. 보류하고 나머지만 공개하기로 했다면 해당 방법을 `omit`으로 두고 데이터도 뺀다. `node scripts/guide.mjs --ready`는 결정과 프로필을 대조한다. **검사 통과는 사람의 동의나 실제 계좌 확인이 아니다.**
+`publish`는 확인된 공개, `omit`은 미요청·제외, `pending`은 확인 대기다. 대기 중에는 공개하지 않으며 `guide.mjs --ready`도 통과하지 않는다. 보류하고 나머지만 공개하기로 했다면 해당 방법을 `omit`으로 두고 데이터도 뺀다. `node scripts/guide.mjs --ready`는 결정과 프로필을 대조한다. **검사 통과는 사람의 동의나 실제 계좌 확인이 아니다.**
 
 ### 5. 첫 공개와 이어 하기
 
 1. 기도편지가 없으면 빈 편지함으로 시작한다. 예시나 미래 편지를 채우지 않는다. 첫 편지가 있다면 [로컬 초안](LETTERS.md#2-로컬-초안-한-통)으로만 준비한다.
-2. 개인 폴더에서 `node scripts/guide.mjs --ready`를 실행한다. 실패하면 빠진 값이나 결정만 보완한다. 신규 사이트는 `node scripts/prepare.mjs`로 홈 공유 이미지와 아이콘을 만들고 `node scripts/qa.mjs`로 검사한다. 첫 편지는 [별도 미리보기](LETTERS.md#3-공개-전-화면과-카드-검토)에서 확인한다. [검사 환경](LETTERS.md#검사-환경)을 참고해 회귀 검사를 한다. 휴대폰·PC 화면, 카카오 공유 이미지, 제외한 항목, 배포 대상과 범위를 보여 드린다.
+2. 개인 폴더에서 `node scripts/guide.mjs --ready`를 실행한다. 실패하면 빠진 값이나 결정만 보완한다. 신규 사이트는 `node scripts/prepare.mjs`로 홈 공유 이미지와 아이콘을 만들고 `node scripts/qa.mjs`와 `node scripts/test.mjs`로 검사한다. 첫 편지는 [별도 미리보기](LETTERS.md#3-공개-전-화면과-카드-검토)에서 확인한다. [검사 환경](LETTERS.md#검사-환경)을 참고해 회귀 검사를 한다. 휴대폰·PC 화면, 카카오 공유 이미지, 제외한 항목, 배포 대상과 범위를 보여 드린다.
 3. 자료 제공·계정 연결·문구 확인은 공개 승인이 아니다. 승인받은 첫 편지만 `node scripts/letters.mjs add <날짜> --approved`로 추가한다. 준비와 검사를 다시 거쳐 [개인 저장소와 첫 배포](ACCOUNTS.md) 절차를 따른다. 배포까지 승인된 경우에만 업로드한다. 승인 범위가 같으면 다시 묻지 않는다.
 4. 운영 주소와 승인 화면을 대조하고 확인한 주소와 [다음 편지 요청법](LETTERS.md)을 전달한다. 실제 기기나 카카오 수신은 관찰한 범위만 말한다.
 

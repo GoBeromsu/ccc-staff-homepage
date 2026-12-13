@@ -21,7 +21,8 @@ export function reviewSupport(s, choice, required = false) {
   if (choice === undefined) return ['.private/context.json의 publicDecisions.support에 결정만 기록하세요. 요청이 없으면 "off", 상세 안내는 docs/ONBOARDING.md 4절 참고.'];
   if (choice && typeof choice === 'object' && !Array.isArray(choice)) {
     for (const [key,label] of Object.entries(methods)) {
-      if (!['publish','omit'].includes(choice[key])) errors.push(`${label}: 공개 여부 미결정. 요청하지 않은 방법은 omit, 허락받은 방법만 publish.`);
+      if (choice[key] === 'pending') errors.push(`${label}: 확인 대기(pending)라 공개 준비가 끝나지 않았습니다. 간사님 답을 받아 publish로 바꾸거나, 이 방법만 보류하고 나머지를 공개하려면 omit으로 두고 데이터도 빼세요.`);
+      else if (!['publish','omit'].includes(choice[key])) errors.push(`${label}: 공개 여부 미결정. 요청하지 않은 방법은 omit, 허락받은 방법만 publish.`);
       else if (choice[key] === 'publish' && !actual[key]) errors.push(`${label}: 공개하기로 했지만 프로필에서 빠졌습니다.`);
       else if (choice[key] === 'omit' && actual[key]) errors.push(`${label}: 제외하기로 한 정보가 프로필에 있습니다.`);
     }
