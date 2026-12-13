@@ -39,6 +39,22 @@ GitHub는 홈페이지 파일을 보관하는 곳이고, Vercel은 사람들이 
 5. **Deployments**에서 승인한 버전과 **Production · Ready**, 실제 도메인을 대조한다. 예정과 다르면 주소를 잘못 안내하지 않는다. 주소 변경 범위를 확인하고 `site.url`을 맞춘 뒤 다시 준비·검토·배포한다. 연결된 저장소에 변경을 올리면 자동 배포될 수 있으므로 다음 편지도 승인부터 받는다.
 6. [운영 검증](LETTERS.md#4-승인-후-반영과-확인)을 따른다. 편지가 없으면 `node scripts/verify.mjs --live`와 `node scripts/qa.mjs https://<실제주소>/`로 홈과 빈 편지함을 확인한다. 화면과 실제 주소를 대조하기 전에는 성공으로 보고하지 않는다.
 
+### Vercel 설정 점검
+
+프로젝트를 처음 연결했거나 넘겨받은 뒤 한 번 확인한다. 화면 위치는 프로젝트의 **Settings**다. 바꾸는 것은 간사님이 승인한 범위만이다.
+
+| 항목 | 맞는 상태 | 하지 않는 일 |
+|---|---|---|
+| 빌드 (**Build and Deployment**) | Framework Preset `Other`, Root Directory는 `vercel.json`이 있는 폴더. 빌드·출력 명령은 비워 두어 `vercel.json`의 `check → build → verify`, `dist`를 쓴다 | 대시보드에서 명령을 덮어써 검사를 건너뛰기 |
+| 주소 (**Domains**) | 운영 주소 하나를 정해 `site.url`과 같게 둔다. 도메인을 샀다면 `www`와 `<프로젝트>.vercel.app`은 **Edit → Redirect to**에서 그 주소로 보내고 영구 이동을 고른다. 카톡 카드와 검색이 한 주소로 모인다 | 같은 사이트를 여러 주소로 따로 공유하기 |
+| 도메인 구매 | 간사님 본인 팀에서 본인 명의로 사고 자동 갱신을 켠다. 결제와 등록자 정보 입력은 본인이 한다 | 에이전트가 대신 결제하거나 다른 사람 명의로 등록 |
+| 접근 보호 (**Deployment Protection**) | 기본값 **Standard Protection + Vercel Authentication** 유지. 운영 도메인만 공개되고 미리보기·배포별 고유 주소는 로그인해야 열린다 | 미리보기 주소를 지인에게 공유하기(로그인 화면이 뜬다), 보호 끄기, 유료 비밀번호 보호 켜기 |
+| 이미지 최적화 | `vercel.json`의 `images`가 사진과 편지를 화면 크기에 맞는 AVIF·WebP로 보낸다([사진 안내](MEDIA.md#사진이-많을-때-vercel-이미지-최적화)). Hobby는 월 변환 5천 건이 무료이고 넘으면 새 변환만 실패한다. **Usage**에서 가끔 본다 | `images` 설정을 지우거나 원본을 압축해 해결하기 |
+| 캐시 | `app.js`·`styles.css`·JSON·편지 HTML은 매번 새로 확인하고, `img/`·`letters/` 파일은 7일, 변환본은 최대 31일 남는다 | 공개한 사진을 **같은 파일 이름으로 교체**하기. 재방문자가 옛 사진을 본다. 새 이름으로 넣고 경로를 바꾼다 |
+| 소유권 | 다른 사람이 대신 만든 프로젝트는 간사님 팀으로 [이전](https://vercel.com/docs/projects/transferring-projects)받는다. 이전 링크는 24시간 유효하고 받은 사람만 써야 한다. 이전 뒤 도메인·Git 연결·접근 보호를 이 표대로 다시 본다 | 이전 링크를 공개 채팅이나 게시판에 올리기 |
+
+운영에 올리기 직전에는 현재 **Production** 배포 주소를 적어 둔다. 문제가 생기면 그 배포로 [Instant Rollback](https://vercel.com/docs/instant-rollback)한다. 사진이나 편지를 내렸다면 운영 주소에서 그 경로가 404인지 확인한다. 이전 배포의 고유 주소에는 파일이 남고 접근 보호로만 막힌다. 그 배포까지 지울지는 간사님과 따로 정한다.
+
 ### 복구와 재개
 
 한 통만 잘못됐다면 [편지 수정과 복구](LETTERS.md#수정과-복구)를 따른다. 민감한 자료는 해당 통 전체를 비공개로 돌리는 범위부터 확인한다. 사이트 전체 복구가 필요하면 현재 버전과 이전 정상 버전, 함께 사라질 수 있는 새 편지와 변경을 먼저 확인한다. 승인받은 범위에서만 **Instant Rollback**을 사용하고 실제 도메인과 편지 주소를 확인한다. 저장소의 원인도 따로 고친다. 자동 공개가 멈춘 경우 수정본 검토와 승인 뒤 [복구와 재개 안내](https://vercel.com/docs/instant-rollback)에 따라 올바른 배포를 선택해 재개하고 다시 검증한다.
@@ -46,4 +62,4 @@ GitHub는 홈페이지 파일을 보관하는 곳이고, Vercel은 사람들이 
 ### 공식 안내
 
 - GitHub: [가입](https://docs.github.com/en/get-started/start-your-journey/creating-an-account-on-github) · [빈 저장소 만들기](https://docs.github.com/en/repositories/creating-and-managing-repositories/creating-a-new-repository)
-- Vercel: [가입과 로그인](https://vercel.com/docs/accounts) · [GitHub 연결과 권한](https://vercel.com/docs/git/vercel-for-github) · [자동 배포](https://vercel.com/docs/git) · [접근 보호](https://vercel.com/docs/deployment-protection) · [배포 확인](https://vercel.com/docs/deployments) · [복구와 재개](https://vercel.com/docs/instant-rollback)
+- Vercel: [가입과 로그인](https://vercel.com/docs/accounts) · [GitHub 연결과 권한](https://vercel.com/docs/git/vercel-for-github) · [자동 배포](https://vercel.com/docs/git) · [접근 보호](https://vercel.com/docs/deployment-protection) · [도메인](https://vercel.com/docs/domains/managing-domains) · [주소 이동](https://vercel.com/docs/domains/working-with-domains/deploying-and-redirecting) · [이미지 한도](https://vercel.com/docs/image-optimization/limits-and-pricing) · [프로젝트 이전](https://vercel.com/docs/projects/transferring-projects) · [배포 확인](https://vercel.com/docs/deployments) · [복구와 재개](https://vercel.com/docs/instant-rollback)

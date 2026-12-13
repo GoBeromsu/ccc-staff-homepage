@@ -158,7 +158,10 @@ const imageVersion = file => '?v=' + digest(readFileSync(file)).slice(0,12);
 const homeCover = '/og.jpg' + (existsSync(homeImage) ? imageVersion(homeImage) : '');
 const indexPath = join(DIST,'index.html');
 let indexHtml = fill(readFileSync(indexPath,'utf8'), { themeCss });
-if (!SITE.photo?.src || SITE.photo.src!=='img/portrait.jpg') indexHtml=indexHtml.replace(/<link rel="preload" as="image"[^>]*>/,'');
+// Preload the same optimized copy the hero <img> asks for (app.js pic, widths 640/960/1280), never a second original.
+{ const src=SITE.photo?.src, raster=src && /^img\//.test(src) && /\.(jpe?g|png|webp|avif)$/i.test(src);
+  const v=w=>'/_vercel/image?url='+encodeURIComponent('/'+src)+'&amp;w='+w+'&amp;q=72';
+  indexHtml=indexHtml.replace(/<link rel="preload" as="image"[^>]*>/,()=>raster?`<link rel="preload" as="image" href="${v(640)}" imagesrcset="${[640,960,1280].map(w=>v(w)+' '+w+'w').join(', ')}" imagesizes="(min-width:860px) 520px, 100vw" fetchpriority="high">`:''); }
 const manifest=join(DIST,'manifest.webmanifest');
 const appManifest=JSON.parse(readFileSync(manifest,'utf8'));
 Object.assign(appManifest,{name:SITE.name,short_name:SITE.name,description:SITE.desc,theme_color:T.light.primary});

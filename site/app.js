@@ -45,6 +45,9 @@
   // Only shared CCC artwork uses the image service. Never rewrite the staff member's own files.
   const sharedArt = u => OPT && /^\/?(?:img|letters)\//.test(u) && !/\.svg$/i.test(u);
   const abs = u => /^(https?:)?\/\//.test(u) ? u : '/' + u.replace(/^\//, '');
+  // Letter pages: read a resized copy, zoom swaps in the untouched original file.
+  const PW = [640, 960, 1280, 1920];
+  const pageImg = p => sharedArt(p) ? `src="${esc(opt(abs(p), 1280, 85))}" srcset="${PW.map(x => `${esc(opt(abs(p), x, 85))} ${x}w`).join(', ')}" sizes="(min-width:860px) 900px, 100vw" data-full="${esc(p)}"` : `src="${esc(p)}"`;
   const pic = (u, { ws = [480, 960], sizes = '100vw', alt = '', cls = '', eager = false, w = '', h = '' } = {}) =>
     `<img class="fade ${cls}" src="${esc(sharedArt(u) ? opt(abs(u), ws[0]) : abs(u))}"${sharedArt(u) ? ` srcset="${ws.map(x => `${opt(abs(u), x)} ${x}w`).join(', ')}" sizes="${sizes}"` : ''} alt="${esc(alt)}"${w ? ` width="${w}" height="${h}"` : ''}${eager ? ' fetchpriority="high"' : ' loading="lazy"'} decoding="async">`;
 
@@ -379,7 +382,7 @@
     return `<div class="pg pg-end" data-i="${L.pages.length}"><div class="rd-end">
       <p class="rd-end-k">${esc(L.date)}</p>
       ${older ? `<a class="rd-end-card" href="${letterPath(older.id)}" data-rd-letter="${esc(older.id)}" aria-label="이전 편지 보기: ${esc(older.title)}">
-          ${older.pages[0] ? `<span class="rd-end-cover" style="aspect-ratio:${older.ratio}"><img src="${esc(older.pages[0])}" alt="" loading="lazy" draggable="false"></span>` : ''}
+          ${older.pages[0] ? `<span class="rd-end-cover" style="aspect-ratio:${older.ratio}"><img src="${esc(sharedArt(older.pages[0]) ? opt(abs(older.pages[0]), 320) : older.pages[0])}" alt="" loading="lazy" decoding="async" draggable="false"></span>` : ''}
           <small>이전 편지 · ${esc(older.date)}</small><b>${esc(shortTitle(older))}</b></a>
         <a class="rd-end-btn" href="${letterPath(older.id)}" data-rd-letter="${esc(older.id)}">이전 편지${ic('chev')}</a>`
       : `<button type="button" class="rd-end-btn quiet" data-rd-close>닫기</button>`}
@@ -394,8 +397,8 @@
     document.title=L.title.includes(C.site.name) ? L.title : L.title+' · '+C.site.name;
     $('#reader-title').textContent = shortTitle(L);
     $('#reader-date').textContent = L.date;
-    track.innerHTML = L.pages.map((p, i) => `<div class="pg" data-i="${i}"><div class="pg-in"><img src="${esc(p)}" alt="${esc(L.date)} ${esc(L.kind)} ${i + 1}쪽" decoding="async" ${i > 1 ? 'loading="lazy"' : ''} draggable="false"></div></div>`).join('') + (L.pages.length ? endCard(L) : '');
-    thumbs.innerHTML = L.pages.map((p, i) => `<button type="button" data-rd-go="${i}" aria-label="${i + 1}쪽"><img src="${esc(p)}" alt="" loading="lazy"></button>`).join('');
+    track.innerHTML = L.pages.map((p, i) => `<div class="pg" data-i="${i}"><div class="pg-in"><img ${pageImg(p)} alt="${esc(L.date)} ${esc(L.kind)} ${i + 1}쪽" decoding="async" ${i ? (i > 1 ? 'loading="lazy"' : '') : 'fetchpriority="high"'} draggable="false"></div></div>`).join('') + (L.pages.length ? endCard(L) : '');
+    thumbs.innerHTML = L.pages.map((p, i) => `<button type="button" data-rd-go="${i}" aria-label="${i + 1}쪽"><img src="${esc(sharedArt(p) ? opt(abs(p), 160) : p)}" alt="" loading="lazy" decoding="async"></button>`).join('');
     $('#rd-total').textContent = L.pages.length;
     $('#rd-text').innerHTML = renderText(L);
     $('.rd-seg').hidden = !L.pages.length || !L.hasText;
@@ -448,6 +451,8 @@
   const curImg = () => track.children[page]?.querySelector('.pg-in');
   function applyZoom(anim) {
     const el = curImg(); if (!el) return;
+    // zoomed in: swap the resized copy for the original file once, so small print stays sharp
+    if (Z.s > 1) { const im = el.querySelector('img[data-full]'); if (im) { im.removeAttribute('srcset'); im.src = im.dataset.full; im.removeAttribute('data-full'); } }
     el.style.transition = anim && !reduce ? 'transform .25s cubic-bezier(.2,.8,.2,1)' : 'none';
     el.style.transform = Z.s === 1 ? '' : `translate(${Z.x}px,${Z.y}px) scale(${Z.s})`;
     rd.classList.toggle('zoomed', Z.s > 1);

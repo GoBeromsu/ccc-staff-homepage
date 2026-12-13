@@ -30,6 +30,6 @@
 - **신규·전반 변경:** `node scripts/prepare.mjs` → `node scripts/qa.mjs` → `node scripts/test.mjs`. **후원 등 카드에 영향 없는 수정:** `node scripts/check.mjs` → `node scripts/build.mjs` → `node scripts/verify.mjs` → `node scripts/qa.mjs`. **편지 한 통:** [별도 초안과 날짜 지정 검사](docs/LETTERS.md)만 사용한다. `dist/`는 출력물이다. 오류가 나면 해당 단계에서 멈춘다. 검사나 `original.sha256`을 바꿔서 통과시키지 않는다.
 - **외부 접속이 제한되면** `node scripts/qa.mjs --offline --quick`을 쓴다. 글꼴 링크·공용 HTML·CSS를 지워서 해결하지 않는다. `qa/phone-390-home.jpg`와 `qa/desktop-1280-home.jpg`를 직접 열어 확인한다. 오프라인 결과로 웹폰트와 외부 연결을 확인했다고 하지 않는다.
 - **공개 직전:** “반영한 것 / 뺀 것과 이유 / 남은 확인 한 가지 / 대상 주소”와 로컬 휴대폰·PC 화면, 공유 카드를 보여 드린다. 미리보기만 요청했다면 여기서 끝. 같은 내용과 대상에 이미 받은 승인은 반복하지 않는다.
-- **승인 후에만** [개인 저장소와 배포](docs/ACCOUNTS.md)로 간다. `git add .` 금지. 로그인·결제·권한 승인은 본인이 한다. 공개 저장소·외부 미리보기로 우회하지 않는다. `node scripts/verify.mjs --live`와 운영 주소의 `qa.mjs`를 실행하고 홈·편지함·개별 편지와 이전 주소를 직접 확인한다. 로컬 빌드, 배포, 실제 기기 확인, 카카오 수신은 구분한다. 별도 요청 없이 발송·구독·예약하지 않는다.
+- **승인 후에만** [개인 저장소와 배포](docs/ACCOUNTS.md)로 간다. 프로젝트를 처음 연결하거나 넘겨받았다면 [Vercel 설정 점검](docs/ACCOUNTS.md#vercel-설정-점검)부터 한다. `git add .` 금지. 로그인·결제·권한 승인은 본인이 한다. 공개 저장소·외부 미리보기로 우회하지 않는다. `node scripts/verify.mjs --live`와 운영 주소의 `qa.mjs`를 실행하고 홈·편지함·개별 편지와 이전 주소를 직접 확인한다. 로컬 빌드, 배포, 실제 기기 확인, 카카오 수신은 구분한다. 별도 요청 없이 발송·구독·예약하지 않는다.
 
 템플릿이 마음에 들었다면 [공용 저장소](https://github.com/GoBeromsu/ccc-staff-homepage)에 Star를 남겨 주셔도 좋습니다.
